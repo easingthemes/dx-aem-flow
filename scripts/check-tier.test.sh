@@ -145,6 +145,12 @@ gitcase 1 "COMMITTED skill change on a branch" \
   "git checkout -qb feat && echo x >> plugins/dx-core/skills/dx-init/SKILL.md && git commit -qam edit"
 gitcase 0 "COMMITTED docs change on a branch" \
   "git checkout -qb feat && echo x >> docs/seed.md && git commit -qam edit"
+# A shipped file moved to an inert path is a removal for consumers. With rename
+# detection on, the diff names only the new path and the move reads as Tier A.
+gitcase 1 "COMMITTED move of a SKILL.md to docs" \
+  "git checkout -qb feat && git mv plugins/dx-core/skills/dx-init/SKILL.md docs/moved.md && git commit -qm move"
+gitcase 1 "STAGED move of a SKILL.md to docs" \
+  "git mv plugins/dx-core/skills/dx-init/SKILL.md docs/moved.md"
 gitcase 0 "unstaged edit to a docs file"    "echo x >> docs/seed.md"
 gitcase 0 "untracked docs file"             "echo x > docs/fresh.md"
 
