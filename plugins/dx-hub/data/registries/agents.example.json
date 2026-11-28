@@ -3,7 +3,8 @@
   "bugfix": { "workerPipelineId": "TBD-set-in-Part-B", "event": "workitem.commented", "writes": true },
   "dev": { "workerPipelineId": "TBD-set-in-Part-B", "event": "workitem.commented", "writes": true },
   "dod-fix": { "workerPipelineId": "TBD-set-in-Part-B", "event": "workitem.commented", "writes": true },
-  "dor": { "workerPipelineId": "TBD-set-in-Part-B", "event": "workitem.commented", "writes": false },
+  "dod": { "workerPipelineId": "TBD-set-in-Part-B", "event": "workitem.commented", "writes": false, "fanOut": false },
+  "dor": { "workerPipelineId": "TBD-set-in-Part-B", "event": "workitem.commented", "writes": false, "fanOut": false },
   "qa": { "workerPipelineId": "TBD-set-in-Part-B", "event": "workitem.commented", "writes": false },
   "doc": { "workerPipelineId": "TBD-set-in-Part-B", "event": "workitem.commented", "writes": false },
   "estimation": { "workerPipelineId": "TBD-set-in-Part-B", "event": "workitem.commented", "writes": false }

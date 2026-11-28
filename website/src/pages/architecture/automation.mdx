@@ -231,6 +231,7 @@ export const base = import.meta.env.BASE_URL;
     <ContentCard icon="mdi:router-network" iconColor="bg-brand-700" title="Central Router">
       One webhook entry point. Parses <code>@kai-&lt;agent&gt;</code>, looks up the worker in
       <code>agents.json</code>, and fans it out per resolved repo (cross-project, Basic PAT auth).
+      Story-level agents (<code>fanOut: false</code> — DoR, DoD) run once per work item instead.
     </ContentCard>
 
     <ContentCard icon="mdi:swap-horizontal-bold" iconColor="bg-cyan" title="Dual-Mode Workers">

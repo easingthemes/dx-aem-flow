@@ -13,6 +13,11 @@ pr: none
 #   4. fans the agent's ONE worker pipeline out — one run per resolved repo,
 #      passing targetRepo so the worker clones that repo dynamically.
 #
+# Story-level agents (agents.json "fanOut": false — DoR, DoD) skip 3-4: they
+# judge the work item as a whole and edit ONE comment on it, so N parallel
+# per-repo runs would each post their own comment (both list the comments, find
+# none, both add). The hub queues their worker exactly once, without targetRepo.
+#
 # Cheap by design: it installs claude-code only for the discovery step and does
 # no build / browser work. The heavy lifting happens in the workers.
 #
@@ -118,11 +123,17 @@ steps:
       }
       WORKER=$(printf '%s' "$AJSON" | jq -r '.workerPipelineId')
       WRITES=$(printf '%s' "$AJSON" | jq -r '.writes')
+      # fanOut defaults to true; only an explicit false makes it a single run.
+      # (Not `.fanOut // true` — jq's // treats false as missing.)
+      FAN_OUT=$(printf '%s' "$AJSON" | jq -r 'if .fanOut == false then "false" else "true" end')
+      WORKER_PROJECT=$(printf '%s' "$AJSON" | jq -r '.adoProject // ""')
       echo "##vso[task.setvariable variable=AGENT_TAG]$TAG"
       echo "##vso[task.setvariable variable=WORKER_PIPELINE_ID]$WORKER"
       echo "##vso[task.setvariable variable=AGENT_WRITES]$WRITES"
+      echo "##vso[task.setvariable variable=FAN_OUT]$FAN_OUT"
+      echo "##vso[task.setvariable variable=WORKER_PROJECT]$WORKER_PROJECT"
       echo "##vso[task.setvariable variable=ROUTE_STATUS]ok"
-      echo "Routing @kai-$TAG -> worker pipeline $WORKER (writes=$WRITES), work item $WI_ID, comment $CID"
+      echo "Routing @kai-$TAG -> worker pipeline $WORKER (writes=$WRITES, fanOut=$FAN_OUT), work item $WI_ID, comment $CID"
     displayName: "Parse @kai tag + resolve agent"
     env:
       # Webhook payload goes through env, never into the script text: ADO expands
@@ -184,7 +195,7 @@ steps:
   - bash: |
       npm install -g @anthropic-ai/claude-code
     displayName: "Install Claude Code (for discovery)"
-    condition: eq(variables['ROUTE_STATUS'], 'ok')
+    condition: and(eq(variables['ROUTE_STATUS'], 'ok'), ne(variables['FAN_OUT'], 'false'))
 
   - bash: |
       set -e
@@ -200,7 +211,7 @@ steps:
       echo "Discovery output:"; cat "$OUT"
       cp "$OUT" "$(Pipeline.Workspace)/discover-repos.json"
     displayName: "Discover target repos (/dx-discover-repos)"
-    condition: eq(variables['ROUTE_STATUS'], 'ok')
+    condition: and(eq(variables['ROUTE_STATUS'], 'ok'), ne(variables['FAN_OUT'], 'false'))
     env:
       ANTHROPIC_API_KEY: $(ANTHROPIC_API_KEY)
       ADO_MCP_AUTH_TOKEN: $(ADO_PAT)
@@ -270,9 +281,35 @@ steps:
         exit 1
       fi
     displayName: "Queue workers (fan-out, one run per repo)"
-    condition: eq(variables['ROUTE_STATUS'], 'ok')
+    condition: and(eq(variables['ROUTE_STATUS'], 'ok'), ne(variables['FAN_OUT'], 'false'))
     env:
       ADO_PAT: $(ADO_PAT)
+
+  # Story-level agent (fanOut: false): one run for the whole work item, no
+  # targetRepo, no discovery. Queued in agents.json's adoProject, else the hub's.
+  - bash: |
+      set -e
+      [ "$ROUTE_STATUS" = "ok" ] && [ "$FAN_OUT" = "false" ] || { echo "not a story-level agent — skip."; exit 0; }
+      ORG_URL="$(System.CollectionUri)"
+      PROJECT="${WORKER_PROJECT:-$(System.TeamProject)}"
+      API_URL="${ORG_URL}$(printf '%s' "$PROJECT" | jq -sRr @uri)/_apis/pipelines/${WORKER_PIPELINE_ID}/runs?api-version=7.1-preview.1"
+      # Only parameters every story-level worker declares — ADO rejects unknown ones.
+      BODY=$(jq -n --arg wid "$WI_ID" --arg cid "$COMMENT_ID" --arg eid "$HUB_EVENT_ID" \
+        '{templateParameters: {workItemId:$wid, commentId:$cid, eventId:$eid}}')
+      echo "##[section]Queuing @kai-$AGENT_TAG once for work item $WI_ID (project '$PROJECT', pipeline $WORKER_PIPELINE_ID)"
+      HTTP=$(curl -s -o /tmp/resp.json -w '%{http_code}' -X POST "$API_URL" \
+        -u ":$ADO_PAT" -H "Content-Type: application/json" -d "$BODY")
+      if [ "$HTTP" -ge 200 ] && [ "$HTTP" -lt 300 ]; then
+        echo "queued run $(jq -r '.id // "?"' /tmp/resp.json)"
+      else
+        echo "##[error]queue failed: HTTP $HTTP"; cat /tmp/resp.json 2>/dev/null || true
+        exit 1
+      fi
+    displayName: "Queue worker once (story-level agent)"
+    condition: and(eq(variables['ROUTE_STATUS'], 'ok'), eq(variables['FAN_OUT'], 'false'))
+    env:
+      ADO_PAT: $(ADO_PAT)
+      HUB_EVENT_ID: ${{ parameters.eventId }}
 
   # Failure comment — the hub failed before any worker started. Mirrors the
   # workers' fallback step so the ticket never goes silent.
