@@ -1,3 +1,10 @@
+## [6.11.2](https://github.com/easingthemes/dx-aem-flow/compare/v6.11.1...v6.11.2) (2026-11-28)
+
+
+### Bug Fixes
+
+* **dx-automation:** queue story-level hub agents (dor, dod) once instead of per repo ([#294](https://github.com/easingthemes/dx-aem-flow/issues/294)) ([facb9e8](https://github.com/easingthemes/dx-aem-flow/commit/facb9e8fad62fb3fbdb91716562ae224fe571370))
+
 ## [6.11.1](https://github.com/easingthemes/dx-aem-flow/compare/v6.11.0...v6.11.1) (2026-11-27)
 
 
