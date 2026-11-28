@@ -84,10 +84,13 @@ else
   # "PASS — cannot change behaviour in a consumer project", which is the exact false
   # negative this script exists to prevent. CONTRIBUTING tells people to run it BEFORE
   # pushing, so the dirty tree is the normal case, not the edge case.
+  #
+  # --no-renames: a move lists the old path too. Otherwise moving a shipped file to an
+  # inert path names only the new one, and a removal from consumers reads as Tier A.
   files=$(
     {
-      git diff --name-only "$BASE"...HEAD
-      git diff --name-only HEAD          # staged + unstaged
+      git diff --no-renames --name-only "$BASE"...HEAD
+      git diff --no-renames --name-only HEAD          # staged + unstaged
       git ls-files --others --exclude-standard   # untracked
     } | sort -u
   )
