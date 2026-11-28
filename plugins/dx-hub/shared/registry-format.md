@@ -58,7 +58,8 @@ temporary `repos:` YAML block from `repos.json`** and passes it as `CONFIG_FILE`
 ```json
 {
   "simple": { "workerPipelineId": "<id>", "event": "workitem.commented", "writes": true },
-  "dor":    { "workerPipelineId": "<id>", "event": "workitem.commented", "writes": false }
+  "dor":    { "workerPipelineId": "<id>", "event": "workitem.commented", "writes": false, "fanOut": false },
+  "dod":    { "workerPipelineId": "<id>", "event": "workitem.commented", "writes": false, "fanOut": false }
 }
 ```
 
@@ -67,11 +68,14 @@ temporary `repos:` YAML block from `repos.json`** and passes it as `CONFIG_FILE`
 | `workerPipelineId` | yes | ADO pipeline id of this agent's dynamic-checkout worker. **One per agent**, not one per repo — the hub fans the same pipeline out per resolved repo alias. |
 | `event` | yes | service-hook event the hub listens for (`workitem.commented`) |
 | `writes` | yes | `true` = pushes code / authors content (needs a writable target clone); `false` = read-only (analyzes + comments only) |
+| `fanOut` | no | Default `true` = one worker run per resolved repo. `false` = **story-level** agent (DoR, DoD): no repo discovery, the worker is queued **once**, without `targetRepo`. Set it for any agent that judges the work item as a whole and keeps one comment on it — fanned out, parallel runs each post their own comment. |
+| `adoProject` | no | Only with `fanOut: false` — ADO project to queue the single run in. Defaults to the hub's project. |
 
 The agent tag is the `@kai-<tag>` trigger token (e.g. `@kai-simple`,
 `@kai-bugfix`). The hub parses the tag from the comment, looks up
 `workerPipelineId` + `writes`, then queues that one worker once per repo alias
-returned by `dx-discover-repos`.
+returned by `dx-discover-repos` — or exactly once, with no discovery, when
+`fanOut` is `false`.
 
 ---
 

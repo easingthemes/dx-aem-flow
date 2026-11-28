@@ -130,7 +130,8 @@ import CommandBlock from '../../components/CommandBlock.astro';
     <CommandBlock label="agents.json">
 {`{
   "simple": { "workerPipelineId": "<id>", "event": "workitem.commented", "writes": true },
-  "dor":    { "workerPipelineId": "<id>", "event": "workitem.commented", "writes": false }
+  "dor":    { "workerPipelineId": "<id>", "event": "workitem.commented", "writes": false, "fanOut": false },
+  "dod":    { "workerPipelineId": "<id>", "event": "workitem.commented", "writes": false, "fanOut": false }
 }`}
     </CommandBlock>
   </HighlightBox>
@@ -168,6 +169,11 @@ import CommandBlock from '../../components/CommandBlock.astro';
         <td class="p-3"><code>writes</code></td>
         <td class="p-3"><code>agents.json</code></td>
         <td class="p-3"><code>true</code> = pushes code / authors content (needs a writable clone); <code>false</code> = read-only</td>
+      </tr>
+      <tr class="border-t border-gray-200">
+        <td class="p-3"><code>fanOut</code></td>
+        <td class="p-3"><code>agents.json</code></td>
+        <td class="p-3">Default <code>true</code> = one run per resolved repo. <code>false</code> = story-level agent (DoR, DoD): queued once, no discovery, no <code>targetRepo</code> — one comment per work item</td>
       </tr>
     </tbody>
   </table>

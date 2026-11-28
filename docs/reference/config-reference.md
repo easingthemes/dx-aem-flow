@@ -405,7 +405,7 @@ in the AI/automation repo:
 
 ```
 .ai/automation/registries/repos.json    # alias -> {repoId, adoProject, cloneUrl, defaultBranch, platform, brand, role}
-.ai/automation/registries/agents.json   # tag   -> {workerPipelineId, event, writes}
+.ai/automation/registries/agents.json   # tag   -> {workerPipelineId, event, writes, fanOut?, adoProject?}  (fanOut: false = queue once, e.g. dor/dod)
 ```
 
 The hub parses the `@kai-<agent>` tag, runs `/dx-discover-repos` to resolve the

@@ -12,6 +12,10 @@ parameters:
     displayName: "Dry run (analyze only, don't post ADO comments)"
     type: boolean
     default: false
+  - name: commentId
+    displayName: "Triggering comment ID (for dedup/tracing; set by KAI-HUB)"
+    type: string
+    default: ""
   - name: eventId
     displayName: "Webhook event ID (for tracing)"
     type: string

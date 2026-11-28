@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://dx-aem-flow/dx-hub/agents.schema.json",
   "title": "KAI-Hub agent registry",
-  "description": "Maps an agent tag (the @kai-<tag> trigger token) to its single central worker pipeline. The hub fans this one pipeline out per resolved repo alias, so there is exactly one worker pipeline id per agent (not one per repo).",
+  "description": "Maps an agent tag (the @kai-<tag> trigger token) to its single central worker pipeline. The hub fans this one pipeline out per resolved repo alias (or runs it once when fanOut is false), so there is exactly one worker pipeline id per agent (not one per repo).",
   "type": "object",
   "minProperties": 1,
   "additionalProperties": {
@@ -22,6 +22,15 @@
       "writes": {
         "type": "boolean",
         "description": "true = agent pushes code / authors content (needs a target clone with write creds); false = read-only (analyzes + comments only, never pushes or opens PRs)."
+      },
+      "fanOut": {
+        "type": "boolean",
+        "default": true,
+        "description": "true (default) = one worker run per resolved repo. false = story-level agent (DoR, DoD): the hub skips repo discovery and queues the worker once, without targetRepo, so the work item gets one comment instead of one per repo."
+      },
+      "adoProject": {
+        "type": "string",
+        "description": "Only with fanOut: false — ADO project the single run is queued in. Defaults to the hub pipeline's own project."
       }
     }
   }
