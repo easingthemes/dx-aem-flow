@@ -12,6 +12,12 @@
 # alone does not mean "not reviewed": automation casts NoVote for a MUST-FIX
 # verdict, so without this check every sweep re-reviews the same commit. The
 # check lives on ADO, not in the workspace, because each run starts fresh.
+# Exception: the PR is kept when someone else replied on a thread a
+# REVIEWER_IDENTITIES identity started (not its "[AI Review]" summary thread)
+# after that identity's newest comment anywhere on the PR. The author may have
+# answered a review comment without pushing (the concern did not apply), and
+# only a follow-up run answers that. The follow-up always leaves a newer
+# comment (a reply, or a note on the summary thread), so it is not re-queued.
 # If the threads or iterations can't be fetched, the PR is kept (fail-open).
 #
 # Usage:
@@ -78,18 +84,32 @@ jq -r --argjson ids "$IDS_JSON" --arg own "$REVIEW_OWN" '
     REVIEWED=$(printf '%s\n%s\n' "$ITER" "$THREADS" | jq -rs --argjson ids "$IDS_JSON" '
       def lc: (. // "") | ascii_downcase;
       def epoch: sub("\\.[0-9]+"; "") | sub("Z$"; "") + "Z" | fromdateiso8601;
+      def mine: (.author.uniqueName | lc) as $u | (.author.displayName | lc) as $d
+                | ($ids | any(. == $u or . == $d));
+      def human: (.commentType // "text") != "system";
       .[0] as $iter | .[1] as $threads
       | ([ $iter.value[]?.createdDate | select(.) | epoch ] | max) as $push
       | ([ $threads.value[]?.comments[]?
            | select((.content // "") | contains("[AI Review]"))
-           | select((.author.uniqueName | lc) as $u | (.author.displayName | lc) as $d
-                    | ($ids | any(. == $u or . == $d)))
+           | select(mine)
            | .publishedDate | select(.) | epoch ] | max) as $review
-      | if $push != null and $review != null and $review >= $push then "yes" else "no" end
+      | ([ $threads.value[]?.comments[]? | select(human) | select(mine)
+           | .publishedDate | select(.) | epoch ] | max) as $last_mine
+      | ([ $threads.value[]?
+           | select((.comments[0] // {}) | mine)
+           | select(((.comments[0].content // "") | contains("[AI Review]")) | not)
+           | .comments[]? | select(human) | select(mine | not)
+           | .publishedDate | select(.) | epoch ] | max) as $reply
+      | if $push != null and $review != null and $review >= $push then
+          (if $reply != null and $last_mine != null and $reply > $last_mine then "replied" else "yes" end)
+        else "no" end
     ') || REVIEWED="no"
     if [ "$REVIEWED" = "yes" ]; then
       echo "skip PR ${PRID}: already reviewed since its last push" >&2
       continue
+    fi
+    if [ "$REVIEWED" = "replied" ]; then
+      echo "queue PR ${PRID}: reply on a review thread since the last review comment (follow-up)" >&2
     fi
   else
     echo "WARN: could not read iterations/threads for PR ${PRID}; queueing it" >&2
