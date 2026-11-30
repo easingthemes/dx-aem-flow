@@ -46,7 +46,7 @@ mcp__ado__repo_repository
 
 ### Idempotency — skip threads you already posted
 
-**Before posting anything**, fetch the PR's existing threads so a re-run never double-posts. A re-run happens on a manual or build-validation run of a PR already reviewed, or when the queue re-selects a PR that has had a new push since the last `[AI Review]` summary, or a reply on one of the bot's threads newer than the bot's last comment (that run is a follow-up, see `SKILL.md` 4-F). (The queue skips a PR with no push since that summary and no such reply, so a run that crashed before voting, or a `NoVote` verdict, is not retried on the same commit: re-run it with an explicit `prUrl`.)
+**Before posting anything**, fetch the PR's existing threads so a re-run never double-posts. A re-run happens on a manual or build-validation run of a PR already reviewed, or when the queue re-selects a PR that has had a new push since the last `[AI Review]` summary, or a reply on one of the bot's threads newer than the `Threads read:` stamp of the bot's newest `[AI Review] Follow-up` note (else its newest comment) — that run is a follow-up, see `SKILL.md` 4-F and 5-F step 6. (The queue skips a PR with no push since that summary and no such reply, so a run that crashed before voting, or a `NoVote` verdict, is not retried on the same commit: re-run it with an explicit `prUrl`.)
 
 ```
 mcp__ado__repo_pull_request_thread
@@ -118,7 +118,7 @@ If a thread fails to post: log the error and continue with remaining issues.
 
 Post a general PR comment (no `filePath`) with the review summary:
 
-Keep the `Reviewed commit:` line: a pipeline run has no session file, so a later follow-up rebuilds its diff anchor from it (`SKILL.md` 4F-1).
+Keep the `Reviewed commit:` line: a pipeline run has no session file, so a later follow-up rebuilds its diff anchor from it (`SKILL.md` 4F-1). Later follow-ups move the anchor with the same line in their `[AI Review] Follow-up` note; the summary itself is never re-posted.
 
 ### Without patches
 

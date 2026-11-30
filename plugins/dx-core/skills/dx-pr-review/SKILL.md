@@ -804,10 +804,10 @@ Read `.ai/pr-reviews/pr-<id>.md`. Extract:
 - **My threads** — thread IDs, files, lines, severities, comments, `Comment count at save`, `Follow-up status`
 
 **No session file (rebuilt from ADO)** — build the same data from the threads fetched in step 3:
-- **Review commit** — the `Reviewed commit:` line of my `**[AI Review]` summary comment. Older summaries lack it: fall back to `git -C <repoPath> log -1 --format=%H --before=<summary publishedDate> origin/<sourceBranch>` (commit date, not push date — good enough as an anchor).
+- **Review commit** — the `Reviewed commit:` line of my **newest** `**[AI Review]` comment that has one: a `**[AI Review] Follow-up**` note on the summary thread (step 5-F.6) wins over the summary itself, because the summary is never re-posted and only the note moves the anchor. Older summaries lack the line: fall back to `git -C <repoPath> log -1 --format=%H --before=<summary publishedDate> origin/<sourceBranch>` (commit date, not push date — good enough as an anchor).
 - **Comment count at save** — per thread, the number of comments up to and including **my last comment** in it. So everything another person wrote after my last comment counts as new.
 - **Severity** — the `MUST-FIX` / `QUESTION` label in my first comment, or the summary table row for that file and line.
-- **Follow-up status** — `countered` if I already replied to the thread after its first comment, otherwise `pending`.
+- **Follow-up status** — `countered` if one of my replies in the thread starts with `**[AI Review] Counter**` (5-F); `accepted` if the thread status is `Fixed` and my last reply came after the author's; otherwise `pending`. Other replies of mine (a ping, an acknowledgement) do **not** make it `countered`.
 
 #### 4F-2. Fetch New Changes
 
@@ -820,7 +820,7 @@ git -C <repoPath> log --oneline <review_commit>..origin/<sourceBranch>
 
 | New commits | New replies | Do |
 |---|---|---|
-| no | no | "No new commits or replies since your last review. Nothing to follow up on." — stop (still write session + run result, see [Before you stop](#before-you-stop)) |
+| no | no | "No new commits or replies since your last review. Nothing to follow up on." — in automation still post the follow-up note (5-F step 6), then stop (still write session + run result, see [Before you stop](#before-you-stop)) |
 | no | yes | **Replies-only follow-up** — skip the diff, 4F-5 and 4F-6. Run 4F-3, 4F-4 (every thread is "code changed: NO"), 4F-5b, then 5-F |
 | yes | any | Full follow-up — get the diff below and run every step |
 
@@ -970,13 +970,13 @@ Decision meaning:
 
 **Skipped in a replies-only follow-up** (no new commits — nothing new to review).
 
-Identify files in the new diff NOT covered by my existing threads:
+Review **every** file in the new diff — a file that already has my thread can still get a new bug in another hunk. Only the lines my existing threads cover are excluded (they are judged by 4F-4/4F-5, and `post-findings.md` idempotency skips a finding on an already-threaded `(file, line)`):
 
 ```bash
 git -C <repoPath> diff --name-only <review_commit>..origin/<sourceBranch>
 ```
 
-Subtract files where I already have threads. If remaining files have new changes, spawn `dx-pr-reviewer` on just those:
+If the new diff changes any file, spawn `dx-pr-reviewer` on it:
 
 ```
 Task(
@@ -995,7 +995,8 @@ Task(
     existingThreadsSummary: <existing threads summary>
 
     IMPORTANT: Only review changes between <review_commit> and origin/<sourceBranch>.
-    Ignore files already covered by existing threads: <list of files>
+    Review all changed files. Do not re-report the concerns of existing threads (file + line range):
+    <list of file:Lstart-Lend per existing thread>. A different issue in the same file is in scope.
 
     ## Persona
     <Use the result of the Step 1 .ai/me.md check — do not re-check. If NO_PERSONA, omit.>"
@@ -1014,7 +1015,7 @@ Task(
    | Decision | Action | `Follow-up status` |
    |---|---|---|
    | ACCEPT, confidence ≥ 80 | Reply with the agent's short `Reply`, then set the thread to `Fixed` (`update_status`, below). Drop the issue from the verdict | `accepted` |
-   | COUNTER, confidence ≥ 80 | Reply once with the agent's `Reply` and evidence. Leave the thread `Active`; the issue stays in the verdict | `countered` |
+   | COUNTER, confidence ≥ 80 | Reply once, starting with `**[AI Review] Counter** — `, then the agent's `Reply` and evidence. The marker is how a rebuilt session (4F-1) knows this thread was already countered. Leave the thread `Active`; the issue stays in the verdict | `countered` |
    | UNCLEAR, or confidence < 80 | No reply. The issue stays in the verdict | `needs-human` |
 
    ```
@@ -1029,12 +1030,16 @@ Task(
 3. Leave IGNORED threads as-is.
 4. **Recompute the verdict** from what is still open: my threads not `FIXED+REPLIED`, not verified `SILENTLY FIXED`, not `accepted` — plus new issues. Any MUST-FIX left → `changes-requested`; only QUESTIONs → `approved-with-suggestions`; nothing → `approved`.
 5. **Re-vote** with the same clamps as the first review (`references/post-findings.md` step 6). When the previous vote was `NoVote` or `WaitingForAuthor` because of a MUST-FIX that is now accepted or fixed, and no MUST-FIX remains, this replaces it. A local run without `preferences.auto-vote: true` skips the vote as usual.
-6. **Follow-up note** — when this run evaluated at least one ARGUED thread, reply once to my `**[AI Review]` summary thread:
+6. **Follow-up note** — on **every** automated follow-up run (also the no-new-commits-no-replies stop in 4F-2, and when every ARGUED thread was skipped as `needs-human`), reply once to my `**[AI Review]` summary thread:
    ```markdown
    **[AI Review] Follow-up** — verdict now: <verdict>
    Accepted: <N> · Countered: <N> · Needs a human: <thread links or "none">
+   Reviewed commit: `<first 12 chars of review commit>`
+   Threads read: `<newest publishedDate among all comments fetched in step 3, as returned by ADO>`
    ```
-   In a pipeline the session file does not survive the run, so this note is the only place a human sees the `needs-human` threads. It is also the anchor the reviewer queue uses to tell "already answered" from "author replied since" (`scripts/discover-review-queue.sh`).
+   `Reviewed commit` is the current `origin/<sourceBranch>` SHA when this run reviewed new commits, else the previous anchor unchanged (replies-only follow-up). `Threads read` is ADO time, not the agent clock, so skew cannot hide a reply. Skip the note only when the summary thread's last comment is already a note of mine with the same verdict, `Reviewed commit` and `Threads read`.
+
+   Why every run: in a pipeline the session file does not survive, so the note is (a) the only place a human sees the `needs-human` threads, (b) the diff anchor the next rebuilt session reads (4F-1), and (c) what the reviewer queue (`scripts/discover-review-queue.sh`) reads to tell "already handled" from "replied since": it carries `[AI Review]`, so it is newer than the push it answered, and a reply newer than `Threads read` — even one posted while this run was in progress — re-queues the PR. A run that posts nothing would be picked again on every sweep.
 
 Then emit the `## Return` verdict block and stop.
 
@@ -1067,7 +1072,7 @@ Then emit the `## Return` verdict block and stop.
 
 **For ARGUED threads**, show the 4F-5b decision, confidence and evidence under the thread details, then use AskUserQuestion per thread. Put the recommended option first, marked `(Recommended)`: **Agree** for ACCEPT ≥ 80, **Counter** for COUNTER ≥ 80, none for UNCLEAR.
 - **Agree** — post the agent's ACCEPT reply (or "fair point, thanks for explaining"), set the thread to `Fixed`, drop the issue from the verdict → `accepted`
-- **Counter** — post the agent's COUNTER reply (edit first if wanted) → `countered`
+- **Counter** — post the agent's COUNTER reply with the `**[AI Review] Counter** — ` prefix (edit first if wanted) → `countered`
 - **Propose fix** — generate a fix patch for what you still think is wrong
 - **Skip** — leave as-is → `needs-human`
 
