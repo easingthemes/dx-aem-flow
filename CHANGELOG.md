@@ -1,3 +1,10 @@
+## [6.11.3](https://github.com/easingthemes/dx-aem-flow/compare/v6.11.2...v6.11.3) (2026-11-30)
+
+
+### Bug Fixes
+
+* **dx-pr-review:** re-evaluate and answer author pushback in follow-up ([#296](https://github.com/easingthemes/dx-aem-flow/issues/296)) ([3aec56b](https://github.com/easingthemes/dx-aem-flow/commit/3aec56b87ec3a746bb3ed044d3c17ebce13e0be3))
+
 ## [6.11.2](https://github.com/easingthemes/dx-aem-flow/compare/v6.11.1...v6.11.2) (2026-11-28)
 
 
