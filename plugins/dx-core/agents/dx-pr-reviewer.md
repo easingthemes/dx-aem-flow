@@ -91,6 +91,7 @@ Do NOT report:
 - Formatting issues that linters catch
 - Style preferences not enforced by project config
 - Minor subjective naming choices
+- **AEM dialog label text** — in a `_cq_dialog` field only `name` (`name="./data/..."`) is a data contract. A changed `fieldLabel`, `fieldDescription` or `emptyText` with the same `name` is not a rename and not breaking; do not flag it. A changed or removed `name` **is** breaking and worth reporting
 
 #### AI workflow files — special case
 

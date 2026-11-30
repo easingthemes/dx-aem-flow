@@ -8,6 +8,12 @@ pr: none
 #      with NO vote yet and no "[AI Review]" comment from that identity since
 #      the last push, and reviews each headless: post comments + inline fix
 #      patches, then auto-vote from the verdict. No human in the loop.
+#      A PR with no new push is also queued when someone replied on one of the
+#      bot's review threads after the bot last read them (the "Threads read"
+#      stamp of its newest "[AI Review] Follow-up" note): that run is a
+#      follow-up which re-evaluates the reply, answers it and re-votes.
+#      REVIEWER_IDENTITIES must match the author of the bot's comments
+#      (uniqueName, display name or identity id), or follow-ups never queue.
 #      The queue only sees PRs where that identity is an INDIVIDUAL reviewer
 #      (a group it belongs to does not count). Add it with an optional-reviewer
 #      branch policy, or the sweep finds nothing.

@@ -50,6 +50,8 @@ Reference checklist for the dx-pr-reviewer agent. Loaded on demand during review
 | Component dialog field without fieldLabel | Suggestion | Missing accessibility for authors |
 | Hardcoded content paths | Important | `/content/brand-a/...` → use resource resolver |
 
+**Dialog data contract:** in a `_cq_dialog` / `_cq_design_dialog` field, only the `name` attribute (`name="./data/cta/label"`) is a data contract — the JCR property that content, Sling models and FE templates read. Changing `name` (or removing the field) is breaking. Changing `fieldLabel`, `fieldDescription` or `emptyText` is author-facing text only: **never** flag it as a rename or a breaking change, whatever the label said before.
+
 ## Severity Reference
 
 | Level | Confidence Range | Meaning | PR Action |
