@@ -516,8 +516,8 @@ bash .ai/lib/ensure-feature-branch.sh .ai/specs/<id>-<slug>
 ```
 
 The script:
-- No-ops if already on a `feature/*` or `bugfix/*` branch
-- Creates `feature/<id>-<slug>` if on any other branch
+- No-ops if already on this ticket's branch (`feature/<id>-…`, `bugfix/<id>-…` or `bugfix/<id>`)
+- Otherwise switches to or creates `feature/<id>-<slug>`; when leaving another ticket's branch, a new branch starts from `origin/<scm.base-branch>`
 - Saves the branch name to `.ai/specs/<id>-<slug>/.branch` for downstream skills
 
 Print: `Phase 2.5: Feature Branch — (<N>/<total>) <BRANCH> (<BRANCH_ACTION>)`
