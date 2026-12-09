@@ -8,6 +8,7 @@
   "homepage": "https://easingthemes.github.io/dx-aem-flow",
   "repository": "https://github.com/easingthemes/dx-aem-flow",
   "license": "MIT",
+  "privacyPolicyUrl": "https://github.com/easingthemes/dx-aem-flow/blob/main/PRIVACY.md",
   "logo": "./assets/logo.png",
   "keywords": ["claude-code", "claude-plugin", "agent-skills", "copilot-cli", "cursor", "codex", "aem", "adobe", "adobe-experience-manager", "component", "dialog", "verification", "qa", "seed-data", "multi-platform", "mcp", "skill-marketplace"],
   "dependencies": ["dx-core"]
