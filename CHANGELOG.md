@@ -1,3 +1,10 @@
+# [6.12.0](https://github.com/easingthemes/dx-aem-flow/compare/v6.11.6...v6.12.0) (2026-12-09)
+
+
+### Features
+
+* worktree-safe branch guard, branch scripts, run results and hub launch ([#304](https://github.com/easingthemes/dx-aem-flow/issues/304)) ([e341a37](https://github.com/easingthemes/dx-aem-flow/commit/e341a37bb5948f00292b7e60b8eb95334f25050f))
+
 ## [6.11.6](https://github.com/easingthemes/dx-aem-flow/compare/v6.11.5...v6.11.6) (2026-12-09)
 
 
