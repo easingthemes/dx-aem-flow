@@ -2,8 +2,8 @@
   "mcpServers": {
     "AEM": {
       "type": "stdio",
-      "command": "bash",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/data/lib/aem-mcp-launch.sh"],
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/data/lib/aem-mcp-launch.cjs"],
       "env": { "DX_USERCFG_AEM_INSTANCES": "${user_config.aem_instances}" }
     }
   }

@@ -222,7 +222,6 @@ steps:
       if [ -s "$NVM_DIR/nvm.sh" ]; then
         \. "$NVM_DIR/nvm.sh"
         HAVE_NVM=1
-        nvm alias default node >/dev/null 2>&1 || true
       fi
       echo "Node: $(node --version) (nvm available: $HAVE_NVM)"
 
@@ -240,6 +239,9 @@ steps:
       if [ -n "$FE_DIR" ]; then
         echo "Frontend module: $FE_DIR"
         # Use the module's pinned Node if it declares one.
+        if [ -f "$FE_DIR/.nvmrc" ] && [ "$HAVE_NVM" != 1 ]; then
+          echo "WARN: $FE_DIR/.nvmrc pins Node $(tr -d '[:space:]' < "$FE_DIR/.nvmrc") but this image has no nvm — using the image's Node $(node --version)."
+        fi
         if [ -f "$FE_DIR/.nvmrc" ] && [ "$HAVE_NVM" = 1 ]; then
           NVMRC_VERSION="$(tr -d '[:space:]' < "$FE_DIR/.nvmrc")"
           nvm install "$NVMRC_VERSION" >/dev/null
@@ -263,7 +265,6 @@ steps:
       # Pre-warm the Maven local repo so the agent's build is mostly offline.
       # Non-fatal: go-offline is flaky on some plugin graphs, and the agent can
       # still resolve any remaining artifacts live at build time.
-      if [ "$HAVE_NVM" = 1 ]; then nvm use default >/dev/null 2>&1 || true; fi
       if [ -f "$SRC/pom.xml" ]; then
         if ( cd "$SRC" && mvn -B dependency:go-offline ); then
           echo "OK: Maven dependencies cached in ~/.m2"
