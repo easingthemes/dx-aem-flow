@@ -1,3 +1,10 @@
+## [6.11.6](https://github.com/easingthemes/dx-aem-flow/compare/v6.11.5...v6.11.6) (2026-12-09)
+
+
+### Bug Fixes
+
+* **dx-pr-review-all:** post, vote and save session the dx-pr-review way ([#303](https://github.com/easingthemes/dx-aem-flow/issues/303)) ([fe45dcf](https://github.com/easingthemes/dx-aem-flow/commit/fe45dcf4baf7c3346a77e3b1dba6f0cd4259461d))
+
 ## [6.11.5](https://github.com/easingthemes/dx-aem-flow/compare/v6.11.4...v6.11.5) (2026-12-09)
 
 
