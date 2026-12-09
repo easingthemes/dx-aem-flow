@@ -6,7 +6,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { usable, resolveInstances } = require('./aem-mcp-launch.cjs');
+const { usable, resolveInstances, npxCommand } = require('./aem-mcp-launch.cjs');
 
 const LAUNCHER = path.join(__dirname, 'aem-mcp-launch.cjs');
 const posix = process.platform !== 'win32';
@@ -51,4 +51,40 @@ test('nothing configured: warns and starts without -I (server defaults)', { skip
   const r = run({ DX_USERCFG_AEM_INSTANCES: '${user_config.aem_instances}' });
   assert.deepStrictEqual(r.argv, ['-y', 'aem-mcp-server@1.7.3', '-t', 'stdio']);
   assert.match(r.stderr, /no instances configured/);
+});
+
+test('windows: runs npx-cli.js with node, no shell, args untouched', () => {
+  const pw = 'a:http://h:u:p"w%PATH%^&x';
+  const r = npxCommand(true, ['-I', pw], 'C:\\node\\node.exe', () => true);
+  assert.strictEqual(r.shell, false);
+  assert.strictEqual(r.cmd, 'C:\\node\\node.exe');
+  assert.strictEqual(r.args[r.args.length - 1], pw);
+  assert.match(r.args[0], /npx-cli\.js$/);
+});
+
+test('windows without npx-cli.js: refuses cmd.exe-unsafe values, quotes safe ones', () => {
+  assert.throws(() => npxCommand(true, ['-I', 'a&b'], 'C:\\node\\node.exe', () => false), /cmd\.exe/);
+  const ok = npxCommand(true, ['-I', 'a:h:u:p'], 'C:\\node\\node.exe', () => false);
+  assert.strictEqual(ok.shell, true);
+  assert.deepStrictEqual(ok.args, ['"-I"', '"a:h:u:p"']);
+});
+
+test('SIGTERM to the launcher reaches the child', { skip: !posix }, async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aem-sig-'));
+  const mark = path.join(dir, 'got-term');
+  const ready = path.join(dir, 'ready');
+  fs.writeFileSync(path.join(dir, 'npx'),
+    `#!/bin/sh\ntrap 'echo 1 > "${mark}"; exit 0' TERM\necho 1 > "${ready}"\nsleep 30 &\nwait $!\n`, { mode: 0o755 });
+  const child = require('child_process').spawn(process.execPath, [LAUNCHER], {
+    env: { PATH: `${dir}${path.delimiter}${process.env.PATH}`, HOME: dir },
+    stdio: 'ignore',
+  });
+  const exited = new Promise((res) => child.on('exit', (code, sig) => res({ code, sig })));
+  for (let i = 0; i < 100 && !fs.existsSync(ready); i++) await new Promise((r) => setTimeout(r, 50));
+  assert.ok(fs.existsSync(ready), 'fake npx did not start');
+  child.kill('SIGTERM');
+  const res = await Promise.race([exited, new Promise((r) => setTimeout(() => r('timeout'), 5000))]);
+  assert.notStrictEqual(res, 'timeout', 'launcher did not exit');
+  assert.ok(fs.existsSync(mark), 'child never received SIGTERM');
+  fs.rmSync(dir, { recursive: true, force: true });
 });
