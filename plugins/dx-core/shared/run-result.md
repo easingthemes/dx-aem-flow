@@ -23,7 +23,7 @@ bash "${CLAUDE_PLUGIN_ROOT}/data/lib/run-result.sh" --start --skill <skill-name>
   [--progress-file <progress file name>] [--spec-dir <spec dir, if not .ai/specs/<id>-*/>]
 ```
 
-It writes `.ai/run-results/<skill>-<id>.running.json`: `run_id` (the caller's `DX_RUN_ID`; for a manual run `<session id>.<n>`), `started_at`, `progress_file`, `spec_dir` (found as the one `.ai/specs/<id>-*/` when not passed). Pass `--progress-file` whenever the skill keeps one (step 2) — the SessionEnd hook reads it to name the step a run was interrupted in.
+It writes `.ai/run-results/<skill>-<id>.running.json`: `run_id` (the caller's `DX_RUN_ID`; for a manual run `<session id>.<n>`), `started_at`, `progress_file`, `spec_dir` (found as the one `.ai/specs/<id>-*/` when not passed), `branch` and `cwd` (git branch and toplevel — the worktree, in a linked worktree — of the directory it runs in). Pass `--progress-file` whenever the skill keeps one (step 2) — the SessionEnd hook reads it to name the step a run was interrupted in.
 
 ## 2. Steps — the progress file
 
