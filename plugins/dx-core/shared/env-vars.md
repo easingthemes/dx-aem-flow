@@ -3,6 +3,8 @@
 All secrets and sensitive credentials are stored as environment variables. Two options (either works for Claude Code, shell is required for Copilot CLI):
 
 1. **Shell profile** (`~/.bashrc` or `~/.zshrc`) — `export VAR=value`. Works for both Claude Code and Copilot CLI. Best for machine-wide settings like `AEM_INSTANCES`.
+**Claude Code plugin option (alternative for `AEM_INSTANCES` and `BASIC_AUTH_SITES`).** dx-aem declares an `aem_instances` and dx-core a `basic_auth_sites` option (`sensitive`, stored in secure storage, set via `/plugin configure`). It only feeds the MCP servers (AEM MCP, Playwright Basic Auth). The shell env var wins when both are set, and Copilot CLI ignores the option. Skills and `dx-common.sh` still read the env var, so set it in the shell if you use those.
+
 2. **`.claude/settings.local.json`** — `"env": { "VAR": "value" }`. Auto-gitignored, per-project. Claude Code only (Copilot CLI does not read this file). **Not for `BASIC_AUTH_SITES`** — that one goes in the shell profile (or an ADO secret pipeline variable) only.
 
 ## How to Resolve Credentials

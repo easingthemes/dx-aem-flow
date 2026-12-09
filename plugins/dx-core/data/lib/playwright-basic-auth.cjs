@@ -60,7 +60,10 @@ let parsed = null; // env is fixed for the server's life: parse and warn once
 
 async function initPage({ page }) {
   if (!parsed) {
-    parsed = parseSites(process.env.BASIC_AUTH_SITES);
+    // Shell env wins; the plugin's userConfig option (Claude Code) is the fallback.
+    // Copilot CLI doesn't expand ${user_config.*}, so a leftover "${...}" is unset.
+    const fromCfg = process.env.DX_USERCFG_BASIC_AUTH_SITES;
+    parsed = parseSites(process.env.BASIC_AUTH_SITES || (fromCfg && !fromCfg.startsWith('${') ? fromCfg : ''));
     for (const i of parsed.skipped) {
       console.error(`BASIC_AUTH_SITES: entry ${i} skipped (expected name:url:user:pass)`);
     }

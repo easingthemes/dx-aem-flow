@@ -10,6 +10,15 @@
   "license": "MIT",
   "privacyPolicyUrl": "https://github.com/easingthemes/dx-aem-flow/blob/main/PRIVACY.md",
   "logo": "./assets/logo.png",
+  "userConfig": {
+    "aem_instances": {
+      "type": "string",
+      "title": "AEM instances",
+      "description": "name:host:user:pass entries joined by commas, e.g. local:http://localhost:4502:admin:admin. Optional: the AEM_INSTANCES environment variable, if set, takes precedence.",
+      "sensitive": true,
+      "required": false
+    }
+  },
   "keywords": ["claude-code", "claude-plugin", "agent-skills", "copilot-cli", "cursor", "codex", "aem", "adobe", "adobe-experience-manager", "component", "dialog", "verification", "qa", "seed-data", "multi-platform", "mcp", "skill-marketplace"],
   "dependencies": ["dx-core"]
 }
