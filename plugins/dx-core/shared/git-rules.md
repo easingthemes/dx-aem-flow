@@ -60,6 +60,7 @@ Use `mcp__ado__repo_repository` (`action: "get"`, `repositoryNameOrId`) with the
 - Must be on `feature/*` or `bugfix/*` before committing
 - Never commit directly to the base branch, `master`, or `main`
 - If not on a feature/bugfix branch, use `shared/ensure-feature-branch.sh` or STOP
+- In a linked worktree the script never switches branches: on another ticket's branch it exits 3 — STOP, do not check out by hand
 - **Always start from a fresh base branch.** Before any new work, create a new branch from the latest base branch:
   ```bash
   git checkout $BASE_BRANCH && git pull origin $BASE_BRANCH && git checkout -b feature/<name>

@@ -326,6 +326,7 @@ A ticket may already have spec files: prepared ahead of the sprint by an archite
    git ls-remote --heads origin | sed -n 's#.*refs/heads/##p' | grep -E "^(feature|bugfix)/<id>-" | head -1
    ```
    If one exists, check it out (`git checkout -b <branch> origin/<branch>`, or `git checkout <branch>` if it exists locally) — in interactive mode ask first — then look for the spec dir again. A prepared plan lives on that branch.
+   **Linked worktree** (`git rev-parse --git-dir` differs from `--git-common-dir` — a tool such as kai runs each ticket in its own worktree): never check out here. If the current branch is that pushed branch, carry on; otherwise STOP (run record `blocked`) with `Worktree is on <current branch>, prepared branch is <branch> — open this ticket in its own worktree.`
 2. **Run the check:**
    ```bash
    REVIEW_TAG=$(bash .ai/lib/dx-common.sh yaml-val dx-prep.review-tag)
@@ -516,8 +517,9 @@ bash .ai/lib/ensure-feature-branch.sh .ai/specs/<id>-<slug>
 ```
 
 The script:
-- No-ops if already on a `feature/*` or `bugfix/*` branch
-- Creates `feature/<id>-<slug>` if on any other branch
+- No-ops if already on a `feature/*` or `bugfix/*` branch whose name contains this ticket's id
+- Switches to (or creates) `feature/<id>-<slug>` from a protected branch, any other branch, or another ticket's feature/bugfix branch — except in a linked worktree
+- In a linked worktree (`git rev-parse --git-dir` ≠ `--git-common-dir`) on any branch that is not this ticket's: checks nothing out and exits **3**, printing the current and expected branch. STOP (run record `blocked`, `--next` the message's advice) — the worktree belongs to another ticket
 - Saves the branch name to `.ai/specs/<id>-<slug>/.branch` for downstream skills
 
 Print: `Phase 2.5: Feature Branch — (<N>/<total>) <BRANCH> (<BRANCH_ACTION>)`
