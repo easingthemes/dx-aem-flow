@@ -59,7 +59,7 @@ Use `mcp__ado__repo_repository` (`action: "get"`, `repositoryNameOrId`) with the
 
 - Must be on `feature/*` or `bugfix/*` before committing
 - Never commit directly to the base branch, `master`, or `main`
-- If not on a feature/bugfix branch, use `shared/ensure-feature-branch.sh` or STOP
+- If not on this ticket's feature/bugfix branch, use `shared/ensure-feature-branch.sh` (it creates a new branch from the base branch when leaving another ticket's branch) or STOP
 - **Always start from a fresh base branch.** Before any new work, create a new branch from the latest base branch:
   ```bash
   git checkout $BASE_BRANCH && git pull origin $BASE_BRANCH && git checkout -b feature/<name>
