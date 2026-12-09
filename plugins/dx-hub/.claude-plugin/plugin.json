@@ -9,5 +9,5 @@
   "repository": "https://github.com/easingthemes/dx-aem-flow",
   "license": "MIT",
   "logo": "./assets/logo.png",
-  "keywords": ["claude-code", "claude-plugin", "agent-skills", "copilot-cli", "cursor", "codex", "multi-repo", "hub", "orchestration", "monorepo", "mcp", "skill-marketplace"]
+  "keywords": ["claude-code", "claude-plugin", "agent-skills", "copilot-cli", "cursor", "codex", "multi-repo", "hub", "orchestration", "monorepo", "mcp", "skill-marketplace", "multi-repo-workflow", "azure-devops"]
 }
