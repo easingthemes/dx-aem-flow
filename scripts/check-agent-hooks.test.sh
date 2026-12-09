@@ -102,4 +102,30 @@ for r in "${runners[@]}"; do
   guard "$r" main Edit "" allow "[$n] non-shell tool allowed"
 done
 
+# Worktrees: each ticket in a linked worktree on its feature branch, main
+# checkout on main. The branch comes from the folder the commit runs in — input
+# cwd, git -C <dir> or a leading cd <dir> && — not the hook process's cwd.
+repo main
+WT="$TMP/wt"; rm -rf "$WT"; git -C "$TMP/g" worktree add -q -b feature/123-x "$WT"
+wguard() { # wguard <runner> <process cwd> <input cwd> <command> <deny|allow> <label>
+  out="$(cd "$2" && printf '{"hook_event_name":"PreToolUse","cwd":"%s","tool_name":"Bash","tool_input":{"command":"%s"}}' "$3" "$4" | $1 2>"$TMP/err")"; rc=$?
+  if [ "$rc" != 0 ]; then echo "FAIL $6 (exit $rc)"; cat "$TMP/err"; fail=1; return; fi
+  case "$5:$out" in
+    deny:*'"permissionDecision":"deny"'*'Do not commit on main'*) echo "PASS $6" ;;
+    allow:) echo "PASS $6" ;;
+    *) echo "FAIL $6 (want $5, got: $out)"; fail=1 ;;
+  esac
+}
+for r in "${runners[@]}"; do
+  n="${r%% *}"
+  wguard "$r" "$TMP/g" "$WT" "git commit -m x" allow "[$n] worktree on feature, main checkout on main: allowed"
+  wguard "$r" "$WT" "$TMP/g" "git commit -m x" deny "[$n] input cwd on main, process in worktree: denied"
+  wguard "$r" "$WT" "$WT" "git -C $TMP/g commit -m x" deny "[$n] git -C <main checkout> from worktree: denied"
+  wguard "$r" "$TMP/g" "$TMP/g" "git -C $WT commit -m x" allow "[$n] git -C <worktree> from main: allowed"
+  wguard "$r" "$TMP/g" "$TMP/g" "cd $WT && git commit -m x" allow "[$n] cd <worktree> && commit from main: allowed"
+  wguard "$r" "$WT" "$WT" "cd $TMP/g && git commit -m x" deny "[$n] cd <main> && commit from worktree: denied"
+  wguard "$r" "$WT" "$TMP" "git -C g commit -m x" deny "[$n] relative git -C resolved against input cwd: denied"
+  wguard "$r" "$TMP/g" "$WT" "cd /no/such/dir && git commit -m x" allow "[$n] missing target dir falls back to input cwd"
+done
+
 exit $fail

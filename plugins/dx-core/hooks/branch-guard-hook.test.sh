@@ -73,6 +73,7 @@ for f in "$PLUGIN/hooks/hooks.json" "$PLUGIN/templates/hooks/branch-guard-hooks.
   check "$name: cd <worktree> && git commit from main → allowed" 0 "$(wrun "$main" "$main" "cd $wt && git commit -m x")"
   check "$name: cd <main> && git commit from worktree → blocked" 2 "$(wrun "$wt" "$wt" "cd $main && git commit -m x")"
   check "$name: relative git -C resolved against input cwd" 2 "$(wrun "$wt" "$TMP" "git -C ${main#"$TMP"/} commit -m x")"
+  check "$name: missing target dir falls back to input cwd" 0 "$(wrun "$main" "$wt" "cd /no/such/dir && git commit -m x")"
   check "$name: git -C elsewhere, not a commit → allowed" 0 "$(wrun "$main" "$main" "git -C $main status")"
   rm -rf "$TMP"/r-*
 done
