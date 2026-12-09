@@ -61,7 +61,7 @@ variables:
   - name: PLAYWRIGHT_MCP_VERSION
     value: "0.0.83"
   - name: AEM_MCP_VERSION
-    value: "1.6.2"
+    value: "1.7.3"
 
 pool:
   vmImage: ubuntu-latest
@@ -181,7 +181,7 @@ steps:
       # argv format work. Without this, a broken MCP launch wastes the
       # agent's first ~6 turns on ToolSearch.
       echo "Smoke-testing aem-mcp-server ..."
-      timeout 30s npx -y "aem-mcp-server" --help >/dev/null 2>&1 || {
+      timeout 30s npx -y "aem-mcp-server@${AEM_MCP_VERSION}" --help >/dev/null 2>&1 || {
         echo "ERROR: aem-mcp-server --help failed — check npm registry" >&2
         exit 1
       }

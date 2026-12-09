@@ -3,7 +3,7 @@
     "AEM": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "aem-mcp-server", "-t", "stdio", "-I", "${AEM_INSTANCES}"]
+      "args": ["-y", "aem-mcp-server@1.7.3", "-t", "stdio", "-I", "${AEM_INSTANCES}"]
     }
   }
 }

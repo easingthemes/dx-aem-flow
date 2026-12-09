@@ -3,7 +3,7 @@
     "axe-mcp-server": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "axe-mcp-server"]
+      "args": ["-y", "axe-mcp-server@1.10.0"]
     },
     "figma": {
       "type": "http",
