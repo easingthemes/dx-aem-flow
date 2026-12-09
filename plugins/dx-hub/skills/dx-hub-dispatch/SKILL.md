@@ -1,7 +1,7 @@
 ---
 name: dx-hub-dispatch
 description: "Dispatch a ticket to several repos — open an independent Claude Code or Copilot CLI session per repo in VS Code terminals. Use for 'hub dispatch', 'work on ticket across repos'."
-argument-hint: "<ADO Work Item ID, Jira key, or URL> [repo-a repo-b ...] [--skill /dx-agent-all] [autonomous] [--no-launch]"
+argument-hint: "<ADO Work Item ID, Jira key, or URL> [repo-a repo-b ...] [--skill /dx-agent-all] [autonomous] [--no-launch [--worktree-root <dir>]]"
 allowed-tools: ["Read", "Edit", "Glob", "Grep", "Write", "Bash", "mcp__vscode-automator__*", "mcp__ado__*", "mcp__atlassian__*"]
 ---
 
@@ -141,7 +141,7 @@ Parse `$ARGUMENTS`:
 2. **Repo names** (optional) — additional positional args matching `repos[].name` from config. If provided, skip auto-detection and use these.
 3. **`--skill`** (optional) — skill to run in each repo. Default: `/dx-agent-all`.
 4. **`autonomous`** (optional) — appended to the skill call in every repo (`<skill> <id> autonomous`), so each repo session runs without stops. Also makes this dispatch itself skip **Confirm dispatch**.
-5. **`--no-launch`** (optional) — do everything up to the terminals, but open none: write each repo's exact command line into `status.json` for the tool that called this skill (a dashboard, a script) to start itself. Same as `hub.launcher: none` for this run.
+5. **`--no-launch`** (optional) — do everything up to the terminals, but open none: write each repo's exact command line into `status.json` for the tool that called this skill (a dashboard, a script) to start itself. Same as `hub.launcher: none` for this run. With **`--worktree-root <dir>`** (honored by every launcher) the caller keeps one git worktree per ticket and repo under `<dir>` (kai: `<dir>/<repo-name>.wt/<ticket-id>`, on `feature/<id>-<slug>`). A repo whose worktree exists is pre-seeded and launched there; a repo without one keeps its own path. See **Pre-seed repos**.
 
 Examples:
 ```
@@ -150,7 +150,7 @@ Examples:
 /dx-hub-dispatch 2471234 --skill /dx-req
 /dx-hub-dispatch PROJ-123 repo-fe --skill /dx-agent-all
 /dx-hub-dispatch 2471234 repo-fe repo-be autonomous
-/dx-hub-dispatch 2471234 repo-fe repo-be autonomous --no-launch
+/dx-hub-dispatch 2471234 repo-fe repo-be autonomous --no-launch --worktree-root /work/worktrees
 ```
 
 ### Fetch ticket
@@ -335,11 +335,11 @@ Write `$STATE_DIR/context.md`:
 
 ### Pre-seed repos
 
-For each target repo:
+First get each repo's **launch dir** (where its session starts): `bash "${CLAUDE_SKILL_DIR}/scripts/launch-cwd.sh" "<repo-abs-path>" "<repo-name>" "<ticket-id>" ["<worktree-root>"]` — the 4th argument only with `--worktree-root`. It prints `<worktree-root>/<repo-name>.wt/<ticket-id>` if that dir exists, else the repo path; print its stderr line. Use the launch dir below wherever a repo's path is meant (pre-seed, `cd`, `--cwd`, `launch.<repo>.cwd`). Then, for each target repo:
 
 ```bash
 DIR_NAME="<id>-<slugified-title>"            # same slugify logic as dx-req
-REPO_SPEC_DIR="<repo-abs-path>/.ai/specs/${DIR_NAME}"
+REPO_SPEC_DIR="<launch-dir>/.ai/specs/${DIR_NAME}"
 mkdir -p "$REPO_SPEC_DIR"
 cp "$STATE_DIR/<raw-story.md|raw-bug.md>" "$REPO_SPEC_DIR/"
 ```
@@ -372,7 +372,7 @@ Copilot CLI sessions usually have no vscode-automator server, so with `launcher:
 For each target repo (tool names in their Claude Code form — see **Tool names by host**):
 
 1. `mcp__vscode-automator__vscode_new_terminal` — wait 1 second.
-2. `mcp__vscode-automator__vscode_type` `text: "cd <repo-absolute-path>"`, then `mcp__vscode-automator__vscode_keystroke` `key: "return"` — wait 1 second.
+2. `mcp__vscode-automator__vscode_type` `text: "cd <launch-dir>"`, then `mcp__vscode-automator__vscode_keystroke` `key: "return"` — wait 1 second.
 3. Start the CLI, per `engine`:
    - **`claude` (default):** type `claude` (with `model` set: `claude --model <model>`), keystroke `return`, wait `terminal_delay` seconds, then type the **delegation prompt** and keystroke `return`.
    - **`copilot`:** the prompt goes on the command line, so this is one command. Make a **lowercase** session id per repo — Copilot CLI uses it as the session folder name (`~/.copilot/session-state/<uuid>/`), which lets a tool read that terminal's usage — and keep it for **Write status.json**. The same id goes into `DX_RUN_ID`, so the repo's run result (`.ai/run-results/`, `run_id`) points back to this terminal:
@@ -400,7 +400,7 @@ Start nothing in this node. For each target repo:
 
    ```bash
    bash "${CLAUDE_SKILL_DIR}/scripts/build-launch.sh" --engine <engine> \
-     --cwd "<repo-abs-path>" --session <uuid> --prompt "<delegation prompt>" \
+     --cwd "<launch-dir>" --session <uuid> --prompt "<delegation prompt>" \
      --out "$STATE_DIR/launch/<repo-name>.sh" [--model <model>]
    ```
 
@@ -446,8 +446,8 @@ Write `$STATE_DIR/status.json`:
     "<repo-b>": "<uuid>"
   },
   "launch": {
-    "<repo-a>": { "cwd": "<repo-a absolute path>", "command": "<command line>", "script": "<abs path to launch/<repo-a>.sh>" },
-    "<repo-b>": { "cwd": "<repo-b absolute path>", "command": "<command line>", "script": "<abs path to launch/<repo-b>.sh>" }
+    "<repo-a>": { "cwd": "<repo-a launch dir>", "command": "<command line>", "script": "<abs path to launch/<repo-a>.sh>" },
+    "<repo-b>": { "cwd": "<repo-b launch dir>", "command": "<command line>", "script": "<abs path to launch/<repo-b>.sh>" }
   }
 }
 ```
