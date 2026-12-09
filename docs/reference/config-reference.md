@@ -302,7 +302,7 @@ Override plugin default prompts without replacing the full file.
 |-------|------|---------|-------------|
 | `auto-commit` | bool | false | Commit after each step without asking |
 | `auto-pr` | bool | false | Create PR after all steps complete |
-| `auto-vote` | bool | false | In a **local** non-interactive `/dx-pr-review` run (autopilot, headless, `autonomous`; `DX_PIPELINE_MODE` not `true`) cast the vote from the verdict — as the developer — with the pipeline's clamps: `approved` → `Approved`, `approved-with-suggestions` → `ApprovedWithSuggestions`, `changes-requested` / `rejected` → `NoVote`, never a positive vote with a MUST-FIX. `false`: threads only, `**Vote:** skipped (local run)`. Interactive runs ask; pipelines always vote |
+| `auto-vote` | bool | false | In a **local** non-interactive `/dx-pr-review` run (autopilot, headless, `autonomous`; `DX_PIPELINE_MODE` not `true`) cast the vote from the verdict — as the developer — with the pipeline's clamps: `approved` → `Approved`, `approved-with-suggestions` → `ApprovedWithSuggestions`, `changes-requested` / `rejected` → `NoVote`, never a positive vote with a MUST-FIX. `false`: threads only, `**Vote:** skipped (local run)`. Interactive runs ask; pipelines always vote. `/dx-pr-review-all` is interactive and always asks |
 
 ### `research`
 
