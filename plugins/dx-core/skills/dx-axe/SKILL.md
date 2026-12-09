@@ -29,7 +29,7 @@ Look for tools matching `axe_mcp_server__analyze` and `axe_mcp_server__remediate
 If not found, tell the user:
 
 > **axe MCP Server not available.** Quick checklist:
-> - Node.js 22.19.0+ (`node -v`) — the server runs via `npx -y axe-mcp-server`
+> - Node.js 22.19.0+ (`node -v`) — the server runs via `npx -y axe-mcp-server@1.10.0`
 > - `AXE_API_KEY` exported in the shell that started the agent
 > - Pinned Chromium installed: `npx playwright@$(npm view axe-mcp-server dependencies.playwright) install chromium`
 > - Plugin reinstalled / session restarted after setup
