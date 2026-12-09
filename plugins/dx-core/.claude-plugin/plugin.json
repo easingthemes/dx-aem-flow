@@ -19,5 +19,5 @@
       "required": false
     }
   },
-  "keywords": ["claude-code", "claude-plugin", "agent-skills", "copilot-cli", "cursor", "codex", "ado", "azure-devops", "jira", "workflow", "code-review", "planning", "execution", "pr-review", "ai-agents", "mcp", "skill-marketplace"]
+  "keywords": ["claude-code", "claude-plugin", "agent-skills", "copilot-cli", "cursor", "codex", "ado", "azure-devops", "jira", "workflow", "code-review", "planning", "execution", "pr-review", "ai-agents", "mcp", "skill-marketplace", "pull-request", "bug-fix", "requirements", "figma", "accessibility"]
 }
