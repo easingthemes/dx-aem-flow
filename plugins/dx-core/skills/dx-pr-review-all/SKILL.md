@@ -403,131 +403,40 @@ Ask: **Post all** / **Edit** / **Cancel** (discard patches, post comments only).
 
 ### Post comments to ADO
 
-**Without patches (default):** Post each comment as a thread:
+Post exactly as `/dx-pr-review` does interactively — `../dx-pr-review/SKILL.md` step 8 (**Without patches** / **With patches**): one thread per approved comment, inline on its file and lines, patches in a collapsible `<details>` block, then one summary thread. That step is the single source for the comment and summary formats; do not keep a copy here.
 
-```
-mcp__ado__repo_pull_request_thread_write
-  action: "create"
-  repositoryId: "<repo ID>"
-  pullRequestId: <PR ID>
-  content: "<approved comment text>"
-  filePath: "/<path/to/file>"
-  rightFileStartLine: <line>
-  rightFileEndLine: <line>
-  rightFileStartOffset: 1
-  rightFileEndOffset: 1
-  status: "Active"
-```
-
-Then post the summary (no filePath = general PR comment):
-
-```
-mcp__ado__repo_pull_request_thread_write
-  action: "create"
-  repositoryId: "<repo ID>"
-  pullRequestId: <PR ID>
-  content: "**Verdict**: <verdict>\n\nReviewed N files — N comments.\n\n<overall impression>"
-  status: "Active"
-```
-
-**With patches:** For each fix, post a comment with the issue AND the specific patch:
-
-```markdown
-<issue description — written like a colleague, not a linting tool>
-
-<details>
-<summary>Proposed fix (click to expand)</summary>
-
-\`\`\`diff
-<unified diff for this specific file only>
-\`\`\`
-
-To apply: \`git apply fix.patch\`
-</details>
-```
-
-> **CRITICAL — diff rendering in `<details>` blocks:**
-> 1. **Blank line after `</summary>` is mandatory** — without it, ADO won't process the code fence as markdown
-> 2. **NEVER HTML-encode diff content** — write raw `<p>`, `<span>`, `<div>`, NOT `&lt;p&gt;`, `&lt;span&gt;`, `&lt;div&gt;`. The code fence handles escaping for display. HTML-encoding creates double-encoding that shows literal `&lt;` text to the reader.
-> 3. **Always include the triple-backtick code fence** with `diff` language tag — without it, HTML tags in the diff get parsed as actual HTML
-
-**For non-fixable issues (QUESTION):** regular comment without a patch.
-
-**Summary thread** (no filePath):
-
-```markdown
-**Review with proposed fixes**
-
-Reviewed <N> files — <M> issues found, <K> with proposed patches.
-
-| # | File | Issue | Patch |
-|---|------|-------|-------|
-| 1 | `hero.js` L42 | Missing null check | included |
-| 2 | `file.js` L10 | Edge case question | no patch |
-
-<details>
-<summary>Full combined patch (click to expand)</summary>
-
-\`\`\`diff
-<full unified patch combining all fixes>
-\`\`\`
-
-To apply all: \`git apply combined-fix.patch\`
-</details>
-```
+**Skip what is already there.** "Fetch existing threads" listed this PR's threads: skip any comment whose `(filePath, startLine)` already has a thread and log `already posted: <file> L<line>` — the same rule as `../dx-pr-review/references/post-findings.md` step 4 (Idempotency), so a second batch run over the same PR never double-posts.
 
 If a comment fails to post: log the error, continue posting remaining, list failures at the end.
 
 ### Set vote
 
-Ask the user what vote to set:
-- **Approve** — no critical issues
-- **Approve with suggestions** — minor improvements
-- **Request changes** — critical issues
-- **Skip voting** — comments only
+Always ask — this skill is interactive, so `preferences.auto-vote` (which only covers a **local non-interactive** `/dx-pr-review`) does not apply here. Follow `../dx-pr-review/SKILL.md` step 9 for the question, its four options and the option → `vote` enum mapping (`Approve` → `Approved`, `Approve with suggestions` → `ApprovedWithSuggestions`, `Request changes` → `WaitingForAuthor`, `Skip voting` → no call), then cast it:
 
-Never auto-approve or auto-decline without explicit user confirmation.
+```
+mcp__ado__repo_pull_request_write
+  action: "vote"
+  repositoryId: "<repo ID>"
+  pullRequestId: <PR ID>
+  vote: "<Approved | ApprovedWithSuggestions | WaitingForAuthor | Rejected | NoVote>"
+```
+
+- **`A valid reviewer must be supplied`** — you are not an individual reviewer on this PR yet: add yourself and vote once more, as in `../dx-pr-review/references/post-findings.md` step 6. A second failure: report the vote as failed for this PR and continue with the next.
+- **Cannot ask** (no `AskUserQuestion`, or it errors or returns nothing) — the comments are already posted: do not vote, record `**Vote:** skipped`.
+
+Never auto-approve or auto-decline without explicit user confirmation. Remember the vote cast (or `skipped`) for the session file and the aggregate summary.
 
 ### Save session
 
-Save review state for future follow-up (enables `/dx-pr-review <PR URL>` follow-up mode later):
+Save review state for future follow-up (enables `/dx-pr-review <PR URL>` follow-up mode later). Write `.ai/pr-reviews/pr-<id>.md` in the exact format of `../dx-pr-review/SKILL.md` step 10 — that step is the single source, since `/dx-pr-review` follow-up mode (4F-1) parses this file:
 
 ```bash
 mkdir -p .ai/pr-reviews
 ```
 
-Write `.ai/pr-reviews/pr-<id>.md`:
-
-```markdown
-# PR #<id> — <title> (Review)
-
-**Author:** <name>
-**Branch:** <sourceBranch> → <targetBranch>
-**Repo:** <repoName> (ID: <repoId>)
-**Project:** <ADO project name>
-**Last reviewed:** <ISO date>
-**Review commit:** <SHA>
-**Status:** reviewed | follow-up-needed | complete
-
-## My Threads
-
-### Thread #<threadId> | <status>
-
-- **File:** <filePath or 'General'>
-- **Line(s):** <range or 'N/A'>
-- **Severity:** MUST-FIX | QUESTION
-- **Comment:** <my review comment text>
-- **Thread ID:** <ADO thread ID>
-- **Posted:** <ISO date>
-- **Comment count at save:** <number of comments in thread>
-- **Patch posted:** yes | no
-- **Follow-up status:** pending | addressed | argued | ignored
-```
-
-**Review commit** = current SHA of `origin/<sourceBranch>`:
-```bash
-git -C <repoPath> rev-parse origin/<sourceBranch>
-```
+- **`**Vote:**`** — the vote cast in "Set vote", or `skipped` (the user chose comments only, could not be asked, or the vote failed).
+- **Review commit** — current SHA of `origin/<sourceBranch>`: `git -C <repoPath> rev-parse origin/<sourceBranch>`.
+- One `### Thread #<threadId>` block per thread this run posted (skipped `already posted` comments keep their existing entry, if any), `Follow-up status: pending`.
 
 ### Cleanup per-PR
 
@@ -553,11 +462,11 @@ Print:
 ```markdown
 ## Review Summary — <repo name>
 
-| # | PR | Title | Verdict | Comments | Patches |
-|---|-----|-------|---------|----------|---------|
-| 1 | #12345 | Fix login bug | Approved | 2 | 1 |
-| 2 | #12346 | Add feature X | Changes requested | 5 | 3 |
-| 3 | #12347 | Update docs | Skipped | — | — |
+| # | PR | Title | Verdict | Comments | Patches | Vote |
+|---|-----|-------|---------|----------|---------|------|
+| 1 | #12345 | Fix login bug | Approved | 2 | 1 | Approved |
+| 2 | #12346 | Add feature X | Changes requested | 5 | 3 | WaitingForAuthor |
+| 3 | #12347 | Update docs | Skipped | — | — | — |
 
 **Reviewed:** <N> PRs | **Approved:** <N> | **Changes requested:** <N> | **Skipped:** <N>
 **Sessions saved:** .ai/pr-reviews/pr-<id>.md (for follow-up with `/dx-pr-review`)
@@ -609,5 +518,6 @@ rm -rf /tmp/dx-review-<repo>
 - **Include apply instructions** — every patch comment includes `git apply` instructions
 - **Combined + individual** — per-file patches on relevant lines AND a combined patch in the summary
 - **Ask before acting** — never approve, decline, or post without user confirmation
+- **Same posting and vote as `/dx-pr-review`** — formats (step 8), vote mapping (step 9), the add-reviewer vote retry and the session file (step 10) come from `dx-pr-review`; never keep a diverging copy here. No `auto-vote`: this skill always asks
 - **Session persistence** — always save to `.ai/pr-reviews/pr-<id>.md` after posting each PR. Enables follow-up via `/dx-pr-review`
 - **Continue on failure** — if one comment fails to post, log and continue
