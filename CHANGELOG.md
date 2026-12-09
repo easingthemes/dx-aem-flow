@@ -1,3 +1,10 @@
+## [6.11.5](https://github.com/easingthemes/dx-aem-flow/compare/v6.11.4...v6.11.5) (2026-12-09)
+
+
+### Bug Fixes
+
+* address plugin directory review findings ([#301](https://github.com/easingthemes/dx-aem-flow/issues/301)) ([5657fdc](https://github.com/easingthemes/dx-aem-flow/commit/5657fdccb1104e57c83b1c8386da1db901700d1e))
+
 ## [6.11.4](https://github.com/easingthemes/dx-aem-flow/compare/v6.11.3...v6.11.4) (2026-12-09)
 
 
