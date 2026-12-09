@@ -56,6 +56,24 @@ for f in "$PLUGIN/hooks/hooks.json" "$PLUGIN/templates/hooks/branch-guard-hooks.
   check "$name: git commit on develop is blocked" 2 "$(run develop 'git commit -am x')"
   check "$name: other Bash on main is allowed" 0 "$(run main 'ls -la')"
   check "$name: git commit on feature branch is allowed" 0 "$(run feature/x 'git commit -m x')"
+
+  # Worktrees: kai runs each ticket in a linked worktree on feature/<id>-<slug>
+  # while the main checkout stays on main. The branch must come from the folder
+  # the commit runs in (input cwd, git -C, cd … &&), not the hook process's cwd.
+  main="$(repo main)"
+  git -C "$main" -c user.email=t@example.com -c user.name=t commit -q --allow-empty -m init
+  wt="$TMP/r-wt"; git -C "$main" worktree add -q -b feature/123-x "$wt"
+  wrun() { # wrun <process cwd> <input cwd> <tool command> → exit code
+    (cd "$1" && printf '{"tool_name":"Bash","cwd":"%s","tool_input":{"command":"%s"}}' "$2" "$3" | bash -c "$cmd" >/dev/null 2>&1); echo $?
+  }
+  check "$name: worktree on feature, main checkout on main → allowed" 0 "$(wrun "$main" "$wt" 'git commit -m x')"
+  check "$name: input cwd on main, process in worktree → blocked" 2 "$(wrun "$wt" "$main" 'git commit -m x')"
+  check "$name: git -C <main checkout> commit from worktree → blocked" 2 "$(wrun "$wt" "$wt" "git -C $main commit -m x")"
+  check "$name: git -C <worktree> commit from main → allowed" 0 "$(wrun "$main" "$main" "git -C $wt commit -m x")"
+  check "$name: cd <worktree> && git commit from main → allowed" 0 "$(wrun "$main" "$main" "cd $wt && git commit -m x")"
+  check "$name: cd <main> && git commit from worktree → blocked" 2 "$(wrun "$wt" "$wt" "cd $main && git commit -m x")"
+  check "$name: relative git -C resolved against input cwd" 2 "$(wrun "$wt" "$TMP" "git -C ${main#"$TMP"/} commit -m x")"
+  check "$name: git -C elsewhere, not a commit → allowed" 0 "$(wrun "$main" "$main" "git -C $main status")"
   rm -rf "$TMP"/r-*
 done
 
