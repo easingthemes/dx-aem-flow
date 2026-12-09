@@ -38,6 +38,8 @@ outcome — a local dashboard, a script, a hub — without parsing terminal outp
   "duration_s": 700,
   "metrics": { "must_fix": 1, "questions": 2, "threads_posted": 3, "threads_failed": 0, "patches": 1 },
   "env": { "dx_version": "6.5.0", "engine": "copilot", "mode": "automation", "mode_reason": "args" },
+  "branch": "feature/12345-my-story",
+  "cwd": "/work/my-repo.wt/12345",
   "finished_at": "2026-01-01T12:00:00Z"
 }
 ```
@@ -63,6 +65,8 @@ outcome — a local dashboard, a script, a hub — without parsing terminal outp
 | `env.engine` | string \| null | `--engine`, else `DX_ENGINE`, else `copilot` under Copilot CLI (`COPILOT_AGENT_SESSION_ID` set or `COPILOT_CLI=1`), else `claude` under Claude Code (`CLAUDECODE=1`). Always set on both engines; `null` only outside them (a plain script) |
 | `env.mode` | string \| null | `automation` \| `interactive`, as the skill decided |
 | `env.mode_reason` | string \| null | Why: `env` (`DX_PIPELINE_MODE`), `flag` (orchestration flag), `args` (`autonomous` / `autopilot` / `non-interactive`), `no-ask` (host has no way to ask), `none` |
+| `branch` | string \| null | Optional. Git branch the run was on when the file was written: `--branch`, else `git branch --show-current` of the directory the skill ran in. `null` outside git or on a detached HEAD |
+| `cwd` | string \| null | Optional. Git toplevel of that directory — in a linked worktree, the worktree's path, not the main checkout's: `--cwd`, else `git rev-parse --show-toplevel`. `null` outside git. Lets a tool that runs each ticket in its own worktree tell the runs apart |
 | `finished_at` | string | UTC ISO 8601 time the file was written |
 
 ### `status`
@@ -188,7 +192,9 @@ Removed by the final write. A newer `--start` for the same skill and id overwrit
   "run_id": "3f1c2b9e-0000-4000-8000-000000000000",
   "started_at": "2026-01-01T11:48:20Z",
   "progress_file": "dev-all-progress.md",
-  "spec_dir": null
+  "spec_dir": null,
+  "branch": "feature/12345-my-story",
+  "cwd": "/work/my-repo.wt/12345"
 }
 ```
 
@@ -197,6 +203,8 @@ Removed by the final write. A newer `--start` for the same skill and id overwrit
 | `status` | string | Always `running` |
 | `progress_file` | string \| null | File name of the progress table this skill writes in its spec dir (`dev-all-progress.md`, `bug-progress.md`, `req-progress.md`); `null` when it writes none (`dx-pr-review`) |
 | `spec_dir` | string \| null | The spec dir: `--spec-dir`, else the one `.ai/specs/<id>-*/` that exists at start; `null` when there is none or several |
+| `branch` | string \| null | Optional. Git branch at `--start` (a coordinator may switch to the feature branch later; the result file has the branch at the end) |
+| `cwd` | string \| null | Optional. Git toplevel (worktree path) at `--start` |
 
 Other fields as in the result file. The file name does not match `<skill>-<id>.json`, so a reader that
 globs only result files never sees it.
@@ -217,7 +225,7 @@ or `sessionId` on older Copilot CLI; the project comes from `CLAUDE_PROJECT_DIR`
 as `failed`, `summary` "interrupted: <step>" — the last `in_progress` row of the marker's progress file,
 also in `metrics.fail_at` — or "interrupted: the session ended before the skill wrote its result" when
 there is no such row, `next_action` the re-run command, `metrics.interrupted: true`, keeping the
-marker's `run_id`. Markers of other sessions and
+marker's `run_id`, `branch` and `cwd` (not the hook's own directory). Markers of other sessions and
 markers with no run id are left alone, because another session in the same repo may still own them. A crash that skips
 `SessionEnd` still leaves the marker; readers treat an old marker with no result as interrupted.
 

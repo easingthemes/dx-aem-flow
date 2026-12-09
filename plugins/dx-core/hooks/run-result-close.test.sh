@@ -46,6 +46,13 @@ check "history got two lines" 2 "$(wc -l < "$D/history.jsonl" | tr -d ' ')"
 ( cd "$TMP" && CLAUDE_PROJECT_DIR="$P" DX_RUN_ID=run-b bash "$HOOK" </dev/null )
 check "finished run stays done" done "$(status_of "$D/dx-prep-12.json")"
 
+# the interrupted result keeps the marker's branch and cwd, not the hook's directory
+W="$TMP/wtproj"; mkdir -p "$W"
+( cd "$W" && DX_RUN_ID=run-w bash "$RR" --start --skill dx-agent-all --id 14 --branch feature/14-x --cwd /work/wt-14 >/dev/null )
+( cd "$TMP" && CLAUDE_PROJECT_DIR="$W" DX_RUN_ID=run-w bash "$HOOK" </dev/null )
+check "interrupted: branch from marker" yes "$(grep -q '"branch": "feature/14-x"' "$W/.ai/run-results/dx-agent-all-14.json" && echo yes)"
+check "interrupted: cwd from marker" yes "$(grep -q '"cwd": "/work/wt-14"' "$W/.ai/run-results/dx-agent-all-14.json" && echo yes)"
+
 # no results dir → exit 0
 ( cd "$TMP" && CLAUDE_PROJECT_DIR="$TMP/none" DX_RUN_ID=x bash "$HOOK" </dev/null ); check "no dir: exit 0" 0 "$?"
 

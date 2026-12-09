@@ -25,8 +25,15 @@ hooks:
   PreToolUse:
     - type: command
       command: |
-        if cat | grep -Eq '"command" *: *"(([^"\\]|\\.)*([;&|(]|\\n|(ba|z)?sh( |\\t)+-c( |\\t)+\\"))?( |\\t)*((sudo|env|command|exec|nohup|time)( |\\t)+|[A-Za-z_][A-Za-z0-9_]*=[^ ;&|"\\]*( |\\t)+)*([^ ;&|"\\]*/)?git(( |\\t|\\\\\\n)+(-[cC]( |\\t)+(\\"([^"\\]|\\[^"])*\\"|[^ ;&|"\\]+)|--(git-dir|work-tree|namespace|exec-path|config-env)(=|( |\\t)+)(\\"([^"\\]|\\[^"])*\\"|[^ ;&|"\\]+)|-[A-Za-z]+|--[a-z-]+(=[^ ;&|"\\]*)?))*( |\\t|\\\\\\n)+commit( |\\|"|;|&|\||\))'; then
-          B=$(git branch --show-current 2>/dev/null)
+        J=$(cat)
+        if printf '%s' "$J" | grep -Eq '"command" *: *"(([^"\\]|\\.)*([;&|(]|\\n|(ba|z)?sh( |\\t)+-c( |\\t)+\\"))?( |\\t)*((sudo|env|command|exec|nohup|time)( |\\t)+|[A-Za-z_][A-Za-z0-9_]*=[^ ;&|"\\]*( |\\t)+)*([^ ;&|"\\]*/)?git(( |\\t|\\\\\\n)+(-[cC]( |\\t)+(\\"([^"\\]|\\[^"])*\\"|[^ ;&|"\\]+)|--(git-dir|work-tree|namespace|exec-path|config-env)(=|( |\\t)+)(\\"([^"\\]|\\[^"])*\\"|[^ ;&|"\\]+)|-[A-Za-z]+|--[a-z-]+(=[^ ;&|"\\]*)?))*( |\\t|\\\\\\n)+commit( |\\|"|;|&|\||\))'; then
+          D=$(printf '%s' "$J" | sed -nE 's/.*"cwd" *: *"([^"]*)".*/\1/p' | head -n 1)
+          C=$(printf '%s' "$J" | sed -nE 's/.*"command" *: *"(([^"\\]|\\.)*)".*/\1/p' | head -n 1 | sed 's/\\"//g')
+          T=$(printf '%s\n' "$C" | sed -nE 's/.*git[[:space:]]+-C[[:space:]]+([^ ;&|]+).*/\1/p' | head -n 1)
+          [ -n "$T" ] || T=$(printf '%s\n' "$C" | sed -nE 's/^[[:space:]]*cd[[:space:]]+([^ ;&|]+)[[:space:]]*&&.*/\1/p' | head -n 1)
+          case "$T" in ""|/*) ;; *) T="${D:-.}/$T" ;; esac
+          if [ -n "$T" ] && [ -d "$T" ]; then G=$T; elif [ -n "$D" ] && [ -d "$D" ]; then G=$D; else G=.; fi
+          B=$(git -C "$G" branch --show-current 2>/dev/null)
           case "$B" in main|master|develop|development)
             R="BLOCKED: Do not commit on $B. Create a feature/* or bugfix/* branch first."
             printf '{"permissionDecision":"deny","permissionDecisionReason":"%s","hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$R" "$R" ;;
@@ -36,7 +43,17 @@ hooks:
       windows: |
         $j = [Console]::In.ReadToEnd()
         if ($j -cmatch '"command" *: *"(([^"\\]|\\.)*([;&|(]|\\n|(ba|z)?sh( |\\t)+-c( |\\t)+\\"))?( |\\t)*((sudo|env|command|exec|nohup|time)( |\\t)+|[A-Za-z_][A-Za-z0-9_]*=[^ ;&|"\\]*( |\\t)+)*([^ ;&|"\\]*/)?git(( |\\t|\\\\\\n)+(-[cC]( |\\t)+(\\"([^"\\]|\\[^"])*\\"|[^ ;&|"\\]+)|--(git-dir|work-tree|namespace|exec-path|config-env)(=|( |\\t)+)(\\"([^"\\]|\\[^"])*\\"|[^ ;&|"\\]+)|-[A-Za-z]+|--[a-z-]+(=[^ ;&|"\\]*)?))*( |\\t|\\\\\\n)+commit( |\\|"|;|&|\||\))') {
-          $b = git branch --show-current 2>$null
+          $d = ''; $c = ''
+          try { $m = [regex]::Match($j, '"cwd" *: *"((?:[^"\\]|\\.)*)"'); if ($m.Success) { $d = ('"' + $m.Groups[1].Value + '"') | ConvertFrom-Json } } catch { $d = '' }
+          try { $m = [regex]::Match($j, '"command" *: *"((?:[^"\\]|\\.)*)"'); if ($m.Success) { $c = ('"' + $m.Groups[1].Value + '"') | ConvertFrom-Json } } catch { $c = '' }
+          $c = $c -replace '"', ''
+          $t = ''
+          $m = [regex]::Match($c, 'git\s+-C\s+([^\s;&|]+)')
+          if ($m.Success) { $t = $m.Groups[1].Value } else { $m = [regex]::Match($c, '^\s*cd\s+([^\s;&|]+)\s*&&'); if ($m.Success) { $t = $m.Groups[1].Value } }
+          if ($t -and -not [System.IO.Path]::IsPathRooted($t)) { $t = Join-Path $(if ($d) { $d } else { '.' }) $t }
+          $g = '.'
+          if ($t -and (Test-Path -LiteralPath $t -PathType Container)) { $g = $t } elseif ($d -and (Test-Path -LiteralPath $d -PathType Container)) { $g = $d }
+          $b = git -C $g branch --show-current 2>$null
           if ($b -in 'main','master','develop','development') {
             $r = "BLOCKED: Do not commit on $b. Create a feature/* or bugfix/* branch first."
             [ordered]@{ permissionDecision = 'deny'; permissionDecisionReason = $r; hookSpecificOutput = [ordered]@{ hookEventName = 'PreToolUse'; permissionDecision = 'deny'; permissionDecisionReason = $r } } | ConvertTo-Json -Compress
