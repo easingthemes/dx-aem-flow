@@ -193,7 +193,7 @@ steps:
       ADO_PAT: $(ADO_PAT)
 
   - bash: |
-      npm install -g @anthropic-ai/claude-code
+      npm install -g @anthropic-ai/claude-code@2.1.337
     displayName: "Install Claude Code (for discovery)"
     condition: and(eq(variables['ROUTE_STATUS'], 'ok'), ne(variables['FAN_OUT'], 'false'))
 

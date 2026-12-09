@@ -93,7 +93,7 @@ if (!aemInstances && process.env.AEM_AUTHOR_URL && process.env.AEM_USER) {
 if (aemInstances) {
   mcpServers.AEM = {
     command: "npx",
-    args: ["-y", `aem-mcp-server@${process.env.AEM_MCP_VERSION || "1.7.3"}`, "-t", "stdio", "-I", aemInstances],
+    args: ["-y", "aem-mcp-server@1.7.3", "-t", "stdio", "-I", aemInstances],
   };
 }
 

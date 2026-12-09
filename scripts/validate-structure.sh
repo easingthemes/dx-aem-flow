@@ -12,6 +12,7 @@
 # 8. Claude Code's own manifest/hook schema (claude plugin validate --json)
 # 9. Copilot agent templates: frontmatter on line 1; `model:` is a fallback list
 # 10. Shell-capable Copilot agent templates carry the branch guard (check-agent-hooks.sh)
+# 11. aem-mcp-server is pinned to the same exact version everywhere
 
 set -euo pipefail
 
@@ -188,6 +189,23 @@ echo "Checking manifests and hooks with claude plugin validate..."
 if ! bash "$REPO_ROOT/scripts/check-plugin-schema.sh"; then
   ERRORS=$((ERRORS + 1))
 fi
+
+# --- aem-mcp-server pin: the launcher holds the version; every other copy must name the same exact version ---
+echo "Checking aem-mcp-server pin..."
+AEM_PINS=$(grep -rhoE 'aem-mcp-server@[^"` )]+' \
+  "$REPO_ROOT/plugins/dx-aem/.mcp.json" \
+  "$REPO_ROOT/plugins/dx-automation/data/pipelines" \
+  "$REPO_ROOT/plugins/dx-automation/data/scripts/pipeline-agent.js" 2>/dev/null | sort -u || true)
+LAUNCH_VER=$(grep -oE "AEM_MCP_VERSION = '[0-9]+\.[0-9]+\.[0-9]+'" "$REPO_ROOT/plugins/dx-aem/data/lib/aem-mcp-launch.cjs" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || true)
+PIN_COUNT=$(printf '%s\n' "$AEM_PINS" | grep -c . || true)
+if [ -z "$LAUNCH_VER" ]; then
+  echo "  ERROR: AEM_MCP_VERSION not found in aem-mcp-launch.cjs"; ERRORS=$((ERRORS + 1))
+elif [ "$PIN_COUNT" -ne 1 ] || [ "$AEM_PINS" != "aem-mcp-server@$LAUNCH_VER" ]; then
+  echo "  ERROR: aem-mcp-server versions differ (launcher: $LAUNCH_VER); found:"; printf '    %s\n' $AEM_PINS; ERRORS=$((ERRORS + 1))
+else
+  echo "  OK: aem-mcp-server@$LAUNCH_VER everywhere"
+fi
+echo
 
 # --- Summary ---
 echo

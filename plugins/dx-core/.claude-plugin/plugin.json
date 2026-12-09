@@ -8,6 +8,16 @@
   "homepage": "https://easingthemes.github.io/dx-aem-flow",
   "repository": "https://github.com/easingthemes/dx-aem-flow",
   "license": "MIT",
+  "privacyPolicyUrl": "https://github.com/easingthemes/dx-aem-flow/blob/main/PRIVACY.md",
   "logo": "./assets/logo.png",
+  "userConfig": {
+    "basic_auth_sites": {
+      "type": "string",
+      "title": "Basic Auth sites",
+      "description": "name:url:user:pass entries joined by commas, for HTTP Basic Auth on protected sites (QA/Stage). Optional: the BASIC_AUTH_SITES environment variable, if set, takes precedence.",
+      "sensitive": true,
+      "required": false
+    }
+  },
   "keywords": ["claude-code", "claude-plugin", "agent-skills", "copilot-cli", "cursor", "codex", "ado", "azure-devops", "jira", "workflow", "code-review", "planning", "execution", "pr-review", "ai-agents", "mcp", "skill-marketplace", "pull-request", "bug-fix", "requirements", "figma", "accessibility"]
 }

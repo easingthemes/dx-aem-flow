@@ -524,7 +524,10 @@ echo "$AEM_INSTANCES"
 2. **If not set:** Print setup instructions:
 
    ```
-   AEM MCP requires the AEM_INSTANCES environment variable.
+   AEM MCP reads the AEM_INSTANCES environment variable. In Claude Code you can set
+   the plugin's `aem_instances` option instead (/plugin configure dx-aem@<marketplace>);
+   the env var wins when both are set. Copilot CLI uses the env var only.
+   With neither, the server uses its defaults (http://localhost:4502, admin/admin).
    Add to your shell profile (~/.bashrc or ~/.zshrc):
 
      export AEM_INSTANCES="local:http://localhost:4502:admin:admin"

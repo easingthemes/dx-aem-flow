@@ -100,8 +100,8 @@ steps:
     condition: and(succeeded(), eq(variables['gate.hasWork'], 'true'))
 
   - bash: |
-      npm install -g @anthropic-ai/claude-code
-      npm install --no-save @anthropic-ai/claude-agent-sdk
+      npm install -g @anthropic-ai/claude-code@2.1.337
+      npm install --no-save @anthropic-ai/claude-agent-sdk@0.3.337
     displayName: "Install Claude Code + Agent SDK"
     workingDirectory: $(Build.SourcesDirectory)
     condition: and(succeeded(), eq(variables['gate.hasWork'], 'true'))

@@ -60,8 +60,6 @@ resources:
 variables:
   - name: PLAYWRIGHT_MCP_VERSION
     value: "0.0.83"
-  - name: AEM_MCP_VERSION
-    value: "1.7.3"
 
 pool:
   vmImage: ubuntu-latest
@@ -145,8 +143,8 @@ steps:
     displayName: "Cache Playwright browsers"
 
   - bash: |
-      npm install -g @anthropic-ai/claude-code
-      npm install --no-save @anthropic-ai/claude-agent-sdk
+      npm install -g @anthropic-ai/claude-code@2.1.337
+      npm install --no-save @anthropic-ai/claude-agent-sdk@0.3.337
     displayName: "Install Claude Code + Agent SDK"
     workingDirectory: $(Build.SourcesDirectory)
 
@@ -181,7 +179,7 @@ steps:
       # argv format work. Without this, a broken MCP launch wastes the
       # agent's first ~6 turns on ToolSearch.
       echo "Smoke-testing aem-mcp-server ..."
-      timeout 30s npx -y "aem-mcp-server@${AEM_MCP_VERSION}" --help >/dev/null 2>&1 || {
+      timeout 30s npx -y "aem-mcp-server@1.7.3" --help >/dev/null 2>&1 || {
         echo "ERROR: aem-mcp-server --help failed — check npm registry" >&2
         exit 1
       }
@@ -211,17 +209,15 @@ steps:
       #   - nvm + latest Node (default) + the project's pinned Node if a .nvmrc exists
       #   - frontend node_modules (npm ci) for the detected FE module
       #   - Maven local repo (~/.m2) via dependency:go-offline if a root pom exists
-      export NVM_DIR="$HOME/.nvm"
-      if [ ! -s "$NVM_DIR/nvm.sh" ]; then
-        echo "Installing nvm ..."
-        curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
+      # nvm is used only if the agent image already ships it — this pipeline never
+      # downloads or installs it. Without nvm the image's own Node is used.
+      export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+      HAVE_NVM=0
+      if [ -s "$NVM_DIR/nvm.sh" ]; then
+        \. "$NVM_DIR/nvm.sh"
+        HAVE_NVM=1
       fi
-      \. "$NVM_DIR/nvm.sh"
-
-      # Latest Node as the default alias (general tooling, claude-code).
-      nvm install node >/dev/null
-      nvm alias default node >/dev/null
-      echo "Latest Node: $(nvm version node) (default)"
+      echo "Node: $(node --version) (nvm available: $HAVE_NVM)"
 
       SRC="$(TARGET_DIR)"
 
@@ -237,7 +233,10 @@ steps:
       if [ -n "$FE_DIR" ]; then
         echo "Frontend module: $FE_DIR"
         # Use the module's pinned Node if it declares one.
-        if [ -f "$FE_DIR/.nvmrc" ]; then
+        if [ -f "$FE_DIR/.nvmrc" ] && [ "$HAVE_NVM" != 1 ]; then
+          echo "WARN: $FE_DIR/.nvmrc pins Node $(tr -d '[:space:]' < "$FE_DIR/.nvmrc") but this image has no nvm — using the image's Node $(node --version)."
+        fi
+        if [ -f "$FE_DIR/.nvmrc" ] && [ "$HAVE_NVM" = 1 ]; then
           NVMRC_VERSION="$(tr -d '[:space:]' < "$FE_DIR/.nvmrc")"
           nvm install "$NVMRC_VERSION" >/dev/null
           nvm use "$NVMRC_VERSION" >/dev/null
@@ -260,7 +259,6 @@ steps:
       # Pre-warm the Maven local repo so the agent's build is mostly offline.
       # Non-fatal: go-offline is flaky on some plugin graphs, and the agent can
       # still resolve any remaining artifacts live at build time.
-      nvm use default >/dev/null
       if [ -f "$SRC/pom.xml" ]; then
         if ( cd "$SRC" && mvn -B dependency:go-offline ); then
           echo "OK: Maven dependencies cached in ~/.m2"
@@ -270,7 +268,7 @@ steps:
       else
         echo "No root pom.xml — skipping Maven pre-warm."
       fi
-    displayName: "Pre-warm: nvm + Node + node_modules + Maven deps"
+    displayName: "Pre-warm: Node + node_modules + Maven deps"
 
   - bash: |
       set -e

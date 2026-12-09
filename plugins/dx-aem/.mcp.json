@@ -2,8 +2,9 @@
   "mcpServers": {
     "AEM": {
       "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "aem-mcp-server@1.7.3", "-t", "stdio", "-I", "${AEM_INSTANCES}"]
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/data/lib/aem-mcp-launch.cjs"],
+      "env": { "DX_USERCFG_AEM_INSTANCES": "${user_config.aem_instances}" }
     }
   }
 }
