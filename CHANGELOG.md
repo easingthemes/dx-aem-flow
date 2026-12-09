@@ -1,3 +1,10 @@
+## [6.11.4](https://github.com/easingthemes/dx-aem-flow/compare/v6.11.3...v6.11.4) (2026-12-09)
+
+
+### Bug Fixes
+
+* pin MCP package versions and drop eol from CRLF fixture rule ([#300](https://github.com/easingthemes/dx-aem-flow/issues/300)) ([eebccd9](https://github.com/easingthemes/dx-aem-flow/commit/eebccd98249df8ab631c130d41a44d470066608a))
+
 ## [6.11.3](https://github.com/easingthemes/dx-aem-flow/compare/v6.11.2...v6.11.3) (2026-11-30)
 
 
