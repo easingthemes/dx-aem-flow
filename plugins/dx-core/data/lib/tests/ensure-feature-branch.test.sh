@@ -9,9 +9,9 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
 
-PASS=0 FAIL=0
+PASSED=0 FAIL=0
 check() { # name expected actual
-  if [ "$2" = "$3" ]; then PASS=$((PASS + 1)); else FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$1" "$2" "$3"; fi
+  if [ "$2" = "$3" ]; then PASSED=$((PASSED + 1)); else FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$1" "$2" "$3"; fi
 }
 val() { printf '%s\n' "$1" | sed -n "s/^$2=//p"; }
 
@@ -61,5 +61,5 @@ out="$(cd "$WT2" && bash "$SCRIPT" .ai/specs/123-foo 2>/dev/null)"; rc=$?
 check "worktree on develop: exit 3" 3 "$rc"
 check "worktree on develop: branch unchanged" develop "$(git -C "$WT2" branch --show-current)"
 
-echo "ensure-feature-branch: $PASS passed, $FAIL failed"
+echo "ensure-feature-branch: $PASSED passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

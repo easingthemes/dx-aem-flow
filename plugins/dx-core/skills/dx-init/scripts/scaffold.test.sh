@@ -9,8 +9,8 @@ LIB="$(cd "$HERE/../../../data/lib" && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-PASS=0 FAIL=0
-ok()   { PASS=$((PASS + 1)); }
+PASSED=0 FAIL=0
+ok()   { PASSED=$((PASSED + 1)); }
 fail() { FAIL=$((FAIL + 1)); printf 'FAIL %s\n' "$1"; }
 
 (cd "$TMP" && bash "$HERE/scaffold.sh" >/dev/null) || fail "scaffold.sh exited non-zero"
@@ -37,5 +37,5 @@ done
 out="$(cd "$TMP" && bash "$HERE/scaffold.sh")"
 echo "$out" | grep -qE '^(installed|updated) \.ai/lib/' && fail "re-run changed .ai/lib" || ok
 
-echo "scaffold: $PASS passed, $FAIL failed"
+echo "scaffold: $PASSED passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

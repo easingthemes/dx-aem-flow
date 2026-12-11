@@ -13,9 +13,9 @@ ANSWER="$CORE/skills/dx-pr-answer/SKILL.md"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-PASS=0 FAIL=0
+PASSED=0 FAIL=0
 check() { # name expected actual
-  if [ "$2" = "$3" ]; then PASS=$((PASS + 1)); else FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$1" "$2" "$3"; fi
+  if [ "$2" = "$3" ]; then PASSED=$((PASSED + 1)); else FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$1" "$2" "$3"; fi
 }
 
 # First ```bash block after the "## Automation Mode" heading (or the given
@@ -97,5 +97,5 @@ check "cannot-ask rule is blocked" yes "$(grep '^\*\*Interactive run that cannot
 check "analyze-only writes run result" yes "$(awk '/^### 4f\./{s=1;next} s&&/^### /{exit} s' "$SKILL" | grep -q 'run result' && echo yes)"
 check "step 12 points back" yes "$(awk '/^### 12\. Run Result/{s=1;next} s&&/^## /{exit} s' "$SKILL" | grep -q '#before-you-stop' && echo yes)"
 
-printf '%d passed, %d failed\n' "$PASS" "$FAIL"
+printf '%d passed, %d failed\n' "$PASSED" "$FAIL"
 [ "$FAIL" -eq 0 ]

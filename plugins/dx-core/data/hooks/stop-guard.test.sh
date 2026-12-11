@@ -16,9 +16,9 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
 
-PASS=0; FAIL=0
+PASSED=0; FAIL=0
 check() { # check <label> <want> <got>
-  if [ "$2" = "$3" ]; then echo "PASS $1"; PASS=$((PASS + 1)); else echo "FAIL $1 (want $2, got $3)"; FAIL=$((FAIL + 1)); fi
+  if [ "$2" = "$3" ]; then echo "PASS $1"; PASSED=$((PASSED + 1)); else echo "FAIL $1 (want $2, got $3)"; FAIL=$((FAIL + 1)); fi
 }
 
 repo() { # repo → path with one commit
@@ -122,5 +122,5 @@ check "plan: off-ticket, changed plan checked" yes "$(says "$r8" '333-x/implemen
 check "non-JSON input allows" allow "$(printf 'not json' | (cd "$TMP" && bash "$GUARD") >/dev/null 2>&1 && echo allow || echo fail)"
 check "not a git repo allows" allow "$(run "$TMP")"
 
-echo "stop-guard: $PASS passed, $FAIL failed"
+echo "stop-guard: $PASSED passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

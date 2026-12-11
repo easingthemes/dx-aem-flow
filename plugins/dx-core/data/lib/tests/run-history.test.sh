@@ -9,9 +9,9 @@ RR="$HERE/../run-result.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-PASS=0 FAIL=0
+PASSED=0 FAIL=0
 check() { # name expected actual
-  if [ "$2" = "$3" ]; then PASS=$((PASS + 1)); else FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$1" "$2" "$3"; fi
+  if [ "$2" = "$3" ]; then PASSED=$((PASSED + 1)); else FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$1" "$2" "$3"; fi
 }
 command -v jq >/dev/null 2>&1 || { echo "run-history: jq missing, skipped"; exit 0; }
 q() { jq -r "$1"; }
@@ -73,5 +73,5 @@ bash "$RH" --days x 2>/dev/null; check "bad --days exits 2" 2 "$?"
 bash "$RH" --skill "../x" 2>/dev/null; check "bad --skill exits 2" 2 "$?"
 bash "$RH" --bogus 1 2>/dev/null; check "unknown option exits 2" 2 "$?"
 
-echo "run-history: $PASS passed, $FAIL failed"
+echo "run-history: $PASSED passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

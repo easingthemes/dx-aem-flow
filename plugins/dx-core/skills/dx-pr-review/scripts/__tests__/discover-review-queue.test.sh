@@ -13,8 +13,8 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SCRIPT="${SCRIPT:-$HERE/../discover-review-queue.sh}"
-FAIL=0; PASS=0
-ok()  { PASS=$((PASS+1)); echo "  ok   $1"; }
+FAIL=0; PASSED=0
+ok()  { PASSED=$((PASSED+1)); echo "  ok   $1"; }
 bad() { FAIL=$((FAIL+1)); echo "  FAIL $1"; }
 
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
@@ -109,5 +109,5 @@ grep -q '^https://dev.azure.com/org/My%20Project/_git/repo/pullrequest/101$' <<<
 grep -q "skip PR 102" "$T/err" && ok "logs skip reason" || bad "no skip log for 102"
 grep -q "queue PR 108: reply" "$T/err" && ok "logs follow-up reason" || bad "no follow-up log for 108"
 
-echo "$PASS passed, $FAIL failed"
+echo "$PASSED passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

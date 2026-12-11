@@ -8,8 +8,8 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SCRIPT="${SCRIPT:-$HERE/../rules-freshness.sh}"
-FAIL=0; PASS=0
-ok()  { PASS=$((PASS+1)); echo "  ok   $1"; }
+FAIL=0; PASSED=0
+ok()  { PASSED=$((PASSED+1)); echo "  ok   $1"; }
 bad() { FAIL=$((FAIL+1)); echo "  FAIL $1"; }
 
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
@@ -81,5 +81,5 @@ mkdir -p "$T/nogit"
 bash "$SCRIPT" --repo "$T/nogit" >/dev/null 2>&1; [ $? -eq 2 ] && ok "not a git repo → 2" || bad "no-git accepted"
 
 echo
-echo "passed: $PASS  failed: $FAIL"
+echo "passed: $PASSED  failed: $FAIL"
 [ "$FAIL" -eq 0 ]
