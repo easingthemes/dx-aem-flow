@@ -10,5 +10,6 @@
   "license": "MIT",
   "privacyPolicyUrl": "https://github.com/easingthemes/dx-aem-flow/blob/main/PRIVACY.md",
   "logo": "./assets/logo.png",
+  "icon": "./.claude-plugin/icon.png",
   "keywords": ["claude-code", "claude-plugin", "agent-skills", "copilot-cli", "cursor", "codex", "multi-repo", "hub", "orchestration", "monorepo", "mcp", "skill-marketplace", "multi-repo-workflow", "azure-devops"]
 }

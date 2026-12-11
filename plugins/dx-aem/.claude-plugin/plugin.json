@@ -10,6 +10,7 @@
   "license": "MIT",
   "privacyPolicyUrl": "https://github.com/easingthemes/dx-aem-flow/blob/main/PRIVACY.md",
   "logo": "./assets/logo.png",
+  "icon": "./.claude-plugin/icon.png",
   "userConfig": {
     "aem_instances": {
       "type": "string",
