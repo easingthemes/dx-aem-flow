@@ -440,6 +440,19 @@ run "hook: allows 'mvn clean install -pl core -am' in pipeline mode" \
 expect_exit "hook: blocks sling:install in pipeline mode" 2 \
   bash -c "echo '{\"input\":{\"command\":\"mvn sling:install -Dsling.url=http://localhost:4502\"}}' | DX_PIPELINE_MODE=true $HOOK"
 
+# The payload Claude Code actually sends: the command is in tool_input.
+expect_exit "hook: blocks autoInstallPackage (tool_input payload)" 2 \
+  bash -c "echo '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"mvn clean install -PautoInstallPackage\"}}' | DX_PIPELINE_MODE=true $HOOK"
+
+expect_exit "hook: blocks content-package:install (tool_input payload)" 2 \
+  bash -c "echo '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"mvn content-package:install\"}}' | DX_PIPELINE_MODE=true $HOOK"
+
+run "hook: allows mvn compile (tool_input payload)" \
+  bash -c "echo '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"mvn compile -pl core\"}}' | DX_PIPELINE_MODE=true $HOOK"
+
+run "hook: allows autoInstallPackage outside pipeline mode (tool_input payload)" \
+  bash -c "echo '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"mvn clean install -PautoInstallPackage\"}}' | $HOOK"
+
 # ===== scope-check line counter regression (PR #147 medium) =====
 # A 2-file plan with multi-line replacements (15 + 20 = 35 lines) must be
 # counted as 35 lines, not 2. Budget MAX_LINES=50 → still passes.
