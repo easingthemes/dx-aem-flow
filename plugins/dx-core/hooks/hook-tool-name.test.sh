@@ -15,9 +15,9 @@ SHOT="$HERE/scripts/screenshot-log.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-PASS=0; FAIL=0
+PASSED=0; FAIL=0
 check() { # check <label> <want> <got>
-  if [ "$2" = "$3" ]; then echo "PASS $1"; PASS=$((PASS + 1)); else echo "FAIL $1 (want $2, got $3)"; FAIL=$((FAIL + 1)); fi
+  if [ "$2" = "$3" ]; then echo "PASS $1"; PASSED=$((PASSED + 1)); else echo "FAIL $1 (want $2, got $3)"; FAIL=$((FAIL + 1)); fi
 }
 
 compact() { # compact <env tool name or ""> <stdin json> → output
@@ -62,5 +62,5 @@ vedit() { # vedit <file content> → exit code of the hook
 check "validate-plugin-edit: broken JSON blocks" 2 "$(vedit '{"name": "p",}')"
 check "validate-plugin-edit: valid JSON passes"  0 "$(vedit '{"name": "p"}')"
 
-echo "$PASS passed, $FAIL failed"
+echo "$PASSED passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

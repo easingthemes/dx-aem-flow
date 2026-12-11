@@ -1,0 +1,9 @@
+{
+  "name": "dx-core-mcp-servers",
+  "private": true,
+  "description": "Records the exact MCP server packages .mcp.json starts with npx, and their resolved dependencies in package-lock.json. Not installed by the plugin; keep versions in sync with .mcp.json.",
+  "dependencies": {
+    "@playwright/mcp": "0.0.83",
+    "axe-mcp-server": "1.10.0"
+  }
+}

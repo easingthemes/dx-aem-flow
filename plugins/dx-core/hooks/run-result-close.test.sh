@@ -10,8 +10,8 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 unset DX_RUN_ID DX_ENGINE DX_SESSION_ID CLAUDECODE CLAUDE_CODE_SESSION_ID COPILOT_AGENT_SESSION_ID COPILOT_CLI
 
-PASS=0 FAIL=0
-check() { if [ "$2" = "$3" ]; then PASS=$((PASS + 1)); else FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$1" "$2" "$3"; fi; }
+PASSED=0 FAIL=0
+check() { if [ "$2" = "$3" ]; then PASSED=$((PASSED + 1)); else FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$1" "$2" "$3"; fi; }
 status_of() { sed -n 's/^  "status": "\(.*\)",$/\1/p' "$1"; }
 
 P="$TMP/proj"; mkdir -p "$P"
@@ -98,5 +98,5 @@ check "fresh counter kept" yes "$([ -f "$MD/.sessions/$B" ] && echo yes)"
 # registered as a SessionEnd hook
 check "registered in hooks.json" yes "$(jq -e '.hooks.SessionEnd[0].hooks[0].command | test("run-result-close.sh")' "$PLUGIN/hooks/hooks.json" >/dev/null 2>&1 && echo yes)"
 
-echo "run-result-close: $PASS passed, $FAIL failed"
+echo "run-result-close: $PASSED passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

@@ -8,8 +8,8 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
-PASS=0; FAIL=0
-check() { if [ "$2" = "$3" ]; then echo "PASS $1"; PASS=$((PASS + 1)); else echo "FAIL $1 (want $2, got $3)"; FAIL=$((FAIL + 1)); fi; }
+PASSED=0; FAIL=0
+check() { if [ "$2" = "$3" ]; then echo "PASS $1"; PASSED=$((PASSED + 1)); else echo "FAIL $1 (want $2, got $3)"; FAIL=$((FAIL + 1)); fi; }
 
 # hooks.json → script for each event/matcher
 cmd_for() { node -e '
@@ -56,5 +56,5 @@ check "edit: no file_path → validator not run" 0 "$(run plugin-edit-check.sh '
 check "task: exit 0" 0 "$(run subagent-log.sh '{}')"
 check "task: logged" 1 "$(grep -c 'Subagent completed' "$P/.claude/subagent-log.txt")"
 
-echo "=== $PASS passed, $FAIL failed ==="
+echo "=== $PASSED passed, $FAIL failed ==="
 [ "$FAIL" -eq 0 ]

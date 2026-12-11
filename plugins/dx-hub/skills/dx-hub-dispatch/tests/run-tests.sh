@@ -8,12 +8,12 @@ F="$HERE/fixtures"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-PASS=0 FAIL=0
+PASSED=0 FAIL=0
 check() {
-  if [ "$2" = "$3" ]; then PASS=$((PASS + 1)); else FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$1" "$2" "$3"; fi
+  if [ "$2" = "$3" ]; then PASSED=$((PASSED + 1)); else FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$1" "$2" "$3"; fi
 }
 contains() {
-  case "$3" in *"$2"*) PASS=$((PASS + 1)) ;; *) FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected to contain: %s\n  actual: %s\n' "$1" "$2" "$3" ;; esac
+  case "$3" in *"$2"*) PASSED=$((PASSED + 1)) ;; *) FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected to contain: %s\n  actual: %s\n' "$1" "$2" "$3" ;; esac
 }
 val() { printf '%s\n' "$1" | sed -n "s/^$2=//p"; }
 
@@ -169,5 +169,5 @@ bash "$S/launch-cwd.sh" /r/x x 2>/dev/null; check "cwd: requires id" 2 "$?"
 bash "$S/launch-cwd.sh" /r/x ../x 1 "$W" 2>/dev/null; check "cwd: rejects a path as repo name" 2 "$?"
 bash "$S/launch-cwd.sh" /r/x x ../1 "$W" 2>/dev/null; check "cwd: rejects a path as id" 2 "$?"
 
-printf '%d passed, %d failed\n' "$PASS" "$FAIL"
+printf '%d passed, %d failed\n' "$PASSED" "$FAIL"
 [ "$FAIL" = 0 ]

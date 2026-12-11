@@ -23,9 +23,9 @@ export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
 # The plugin hook runs ${CLAUDE_PLUGIN_ROOT}/hooks/scripts/commit-guard.sh; the template is inline.
 export CLAUDE_PLUGIN_ROOT="$PLUGIN"
 
-PASS=0; FAIL=0
+PASSED=0; FAIL=0
 check() { # check <label> <want> <got>
-  if [ "$2" = "$3" ]; then echo "PASS $1"; PASS=$((PASS + 1)); else echo "FAIL $1 (want $2, got $3)"; FAIL=$((FAIL + 1)); fi
+  if [ "$2" = "$3" ]; then echo "PASS $1"; PASSED=$((PASSED + 1)); else echo "FAIL $1 (want $2, got $3)"; FAIL=$((FAIL + 1)); fi
 }
 
 repo() { # repo <branch> → path
@@ -81,5 +81,5 @@ for f in "$PLUGIN/hooks/hooks.json" "$PLUGIN/templates/hooks/branch-guard-hooks.
   rm -rf "$TMP"/r-*
 done
 
-echo "=== $PASS passed, $FAIL failed ==="
+echo "=== $PASSED passed, $FAIL failed ==="
 [ "$FAIL" -eq 0 ]

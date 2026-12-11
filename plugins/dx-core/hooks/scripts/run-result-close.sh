@@ -89,16 +89,18 @@ for m in "$DIR"/*.running.json; do
   skill="$(val "$m" skill)" id="$(val "$m" id)"
   [ -n "$skill" ] && [ -n "$id" ] || continue
   step="$(last_step "$m" "$id")"
+  # The slash command to resume the run: a label stored in the result, not run here.
+  resume_cmd="/$skill $id"
   # Where the run was: the marker's branch and cwd, not the hook's directory.
   set -- --branch "$(val "$m" branch)" --cwd "$(val "$m" cwd)"
   if [ -n "$step" ]; then
     bash "$RR" --dir "$DIR" --skill "$skill" --id "$id" --status failed --run-id "$rid" \
-      --summary "interrupted: $step" --next "/$skill $id" "$@" \
+      --summary "interrupted: $step" --next "$resume_cmd" "$@" \
       --metric interrupted=true --metric fail_at="$step" >/dev/null 2>&1 || true
   else
     bash "$RR" --dir "$DIR" --skill "$skill" --id "$id" --status failed --run-id "$rid" \
       --summary "interrupted: the session ended before the skill wrote its result" \
-      --next "/$skill $id" "$@" --metric interrupted=true >/dev/null 2>&1 || true
+      --next "$resume_cmd" "$@" --metric interrupted=true >/dev/null 2>&1 || true
   fi
 done
 

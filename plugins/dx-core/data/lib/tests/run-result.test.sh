@@ -9,9 +9,9 @@ trap 'rm -rf "$TMP"' EXIT
 # The engine's own variables would make every run a manual run of this session.
 unset DX_RUN_ID DX_ENGINE DX_SESSION_ID CLAUDECODE CLAUDE_CODE_SESSION_ID COPILOT_AGENT_SESSION_ID COPILOT_CLI
 
-PASS=0 FAIL=0
+PASSED=0 FAIL=0
 check() { # name expected actual
-  if [ "$2" = "$3" ]; then PASS=$((PASS + 1)); else FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$1" "$2" "$3"; fi
+  if [ "$2" = "$3" ]; then PASSED=$((PASSED + 1)); else FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$1" "$2" "$3"; fi
 }
 has_node=0; command -v node >/dev/null 2>&1 && has_node=1
 # Parse with node when present, so the file is proven to be valid JSON.
@@ -219,5 +219,5 @@ if [ "$has_node" = 1 ]; then
   check "detached HEAD: branch null" null "$(field "$out" branch)"
 fi
 
-echo "run-result: $PASS passed, $FAIL failed"
+echo "run-result: $PASSED passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

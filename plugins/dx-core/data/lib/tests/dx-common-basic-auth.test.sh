@@ -14,7 +14,7 @@ exit "${FAKE_CURL_EXIT:-0}"
 FAKE
 chmod +x "$TMP/bin/curl"
 export FAKE_CURL_OUT="$TMP/argv"
-PASS=0; FAIL=0
+PASSED=0; FAIL=0
 
 # run <sites> <args...>: sets ARGV (newline-joined), OUT, ERR, RC
 run() {
@@ -26,7 +26,7 @@ run() {
   ARGV="$(cat "$FAKE_CURL_OUT" 2>/dev/null)"
 }
 check() { # name expected actual
-  if [ "$2" = "$3" ]; then PASS=$((PASS+1)); echo "ok   - $1"
+  if [ "$2" = "$3" ]; then PASSED=$((PASSED+1)); echo "ok   - $1"
   else FAIL=$((FAIL+1)); echo "FAIL - $1"; echo "  expected: $(printf %q "$2")"; echo "  actual:   $(printf %q "$3")"; fi
 }
 nl=$'\n'
@@ -84,5 +84,5 @@ check "never prints the password (with malformed)" clean "$r"
 FAKE_CURL_EXIT=22 run "qa:https://qa.example.com:user:pass" https://qa.example.com/
 check "exit code is curl's" 22 "$RC"
 
-echo "$PASS passed, $FAIL failed"
+echo "$PASSED passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]
