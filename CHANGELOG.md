@@ -1,3 +1,10 @@
+## [6.12.3](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.2...v6.12.3) (2026-12-11)
+
+
+### Bug Fixes
+
+* plugin directory fixes for run-result-close and MCP lockfiles ([#307](https://github.com/easingthemes/dx-aem-flow/issues/307)) ([5c448af](https://github.com/easingthemes/dx-aem-flow/commit/5c448af9369f08ef79ac5cbc20e53e99ccabbdc1))
+
 ## [6.12.2](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.1...v6.12.2) (2026-12-11)
 
 
