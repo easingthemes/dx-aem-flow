@@ -52,7 +52,7 @@ check "hooks.json: no CLAUDE_TOOL_* env" 0 "$(grep -c 'CLAUDE_TOOL_' "$HOOKS")"
 VCMD="$(python3 -c 'import json,sys
 for e in json.load(open(sys.argv[1]))["hooks"]["PostToolUse"]:
     for h in e["hooks"]:
-        if "validate-plugin-edit" in h["command"]: print(h["command"])' "$HOOKS")"
+        if "validate-plugin-edit" in h["command"] or "plugin-edit-check.sh" in h["command"]: print(h["command"])' "$HOOKS")"
 vedit() { # vedit <file content> → exit code of the hook
   local d="$TMP/v-$RANDOM"; mkdir -p "$d/.claude-plugin"; printf '%s' "$1" > "$d/.claude-plugin/plugin.json"
   printf '{"hook_event_name":"PostToolUse","tool_name":"Edit","tool_input":{"file_path":"%s"}}' "$d/.claude-plugin/plugin.json" \
