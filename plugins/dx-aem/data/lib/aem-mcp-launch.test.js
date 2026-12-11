@@ -32,9 +32,9 @@ test('usable: unset, empty and unexpanded placeholders are not usable', () => {
 });
 
 test('resolveInstances: env wins over the userConfig value', () => {
-  assert.strictEqual(resolveInstances({ AEM_INSTANCES: 'a:h:u:p', DX_USERCFG_AEM_INSTANCES: 'b:h:u:p' }), 'a:h:u:p');
-  assert.strictEqual(resolveInstances({ DX_USERCFG_AEM_INSTANCES: 'b:h:u:p' }), 'b:h:u:p');
-  assert.strictEqual(resolveInstances({ AEM_INSTANCES: '${user_config.x}', DX_USERCFG_AEM_INSTANCES: 'b:h:u:p' }), 'b:h:u:p');
+  assert.strictEqual(resolveInstances({ AEM_INSTANCES: 'a:h:u:p', CLAUDE_PLUGIN_OPTION_AEM_INSTANCES: 'b:h:u:p' }), 'a:h:u:p');
+  assert.strictEqual(resolveInstances({ CLAUDE_PLUGIN_OPTION_AEM_INSTANCES: 'b:h:u:p' }), 'b:h:u:p');
+  assert.strictEqual(resolveInstances({ AEM_INSTANCES: '${user_config.x}', CLAUDE_PLUGIN_OPTION_AEM_INSTANCES: 'b:h:u:p' }), 'b:h:u:p');
 });
 
 test('launcher passes the exact pinned version and env instances', { skip: !posix }, () => {
@@ -43,12 +43,12 @@ test('launcher passes the exact pinned version and env instances', { skip: !posi
 });
 
 test('launcher falls back to the userConfig value', { skip: !posix }, () => {
-  const r = run({ DX_USERCFG_AEM_INSTANCES: 'qa:https://qa:u:p' });
+  const r = run({ CLAUDE_PLUGIN_OPTION_AEM_INSTANCES: 'qa:https://qa:u:p' });
   assert.deepStrictEqual(r.argv.slice(-2), ['-I', 'qa:https://qa:u:p']);
 });
 
 test('nothing configured: warns and starts without -I (server defaults)', { skip: !posix }, () => {
-  const r = run({ DX_USERCFG_AEM_INSTANCES: '${user_config.aem_instances}' });
+  const r = run({ CLAUDE_PLUGIN_OPTION_AEM_INSTANCES: '${user_config.aem_instances}' });
   assert.deepStrictEqual(r.argv, ['-y', 'aem-mcp-server@1.7.3', '-t', 'stdio']);
   assert.match(r.stderr, /no instances configured/);
 });

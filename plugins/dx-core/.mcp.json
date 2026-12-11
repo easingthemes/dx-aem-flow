@@ -23,7 +23,7 @@
         "--init-page",
         "${CLAUDE_PLUGIN_ROOT}/data/lib/playwright-basic-auth.cjs"
       ],
-      "env": { "DX_USERCFG_BASIC_AUTH_SITES": "${user_config.basic_auth_sites}" }
+      "env": { "CLAUDE_PLUGIN_OPTION_BASIC_AUTH_SITES": "${user_config.basic_auth_sites}" }
     }
   }
 }

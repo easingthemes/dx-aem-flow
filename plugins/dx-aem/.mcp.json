@@ -4,7 +4,7 @@
       "type": "stdio",
       "command": "node",
       "args": ["${CLAUDE_PLUGIN_ROOT}/data/lib/aem-mcp-launch.cjs"],
-      "env": { "DX_USERCFG_AEM_INSTANCES": "${user_config.aem_instances}" }
+      "env": { "CLAUDE_PLUGIN_OPTION_AEM_INSTANCES": "${user_config.aem_instances}" }
     }
   }
 }
