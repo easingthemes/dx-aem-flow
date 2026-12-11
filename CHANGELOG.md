@@ -1,3 +1,10 @@
+## [6.12.2](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.1...v6.12.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* **dx-simple:** mvn deploy guard reads the command from tool_input ([#306](https://github.com/easingthemes/dx-aem-flow/issues/306)) ([f96e35b](https://github.com/easingthemes/dx-aem-flow/commit/f96e35ba738c63f7cbe5e40eecaa98d2e1a062a5))
+
 ## [6.12.1](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.0...v6.12.1) (2026-12-11)
 
 
