@@ -1,3 +1,10 @@
+## [6.12.1](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.0...v6.12.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* plugin directory fixes that keep behavior ([#305](https://github.com/easingthemes/dx-aem-flow/issues/305)) ([e8ce5b2](https://github.com/easingthemes/dx-aem-flow/commit/e8ce5b2fa33401ea5e8a4099f2a04eb9d25f5336))
+
 # [6.12.0](https://github.com/easingthemes/dx-aem-flow/compare/v6.11.6...v6.12.0) (2026-12-09)
 
 
