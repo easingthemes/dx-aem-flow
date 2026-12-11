@@ -516,8 +516,10 @@ QA/stage Basic Auth is not configured here: dx-core's `basic-auth` rule (install
 Check if `AEM_INSTANCES` is already set in the shell environment:
 
 ```bash
-echo "$AEM_INSTANCES"
+[ -n "${AEM_INSTANCES:-}" ] && echo set || echo unset
 ```
+
+Never print the value itself: it holds passwords.
 
 1. **If set:** Report: "AEM_INSTANCES detected in shell environment — AEM MCP will use it." Skip items 2–3; still run the note below.
 
