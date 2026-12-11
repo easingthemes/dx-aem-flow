@@ -51,7 +51,7 @@
           {
             "type": "command",
             "if": "Bash(git *)",
-            "command": "bash -c 'J=$(cat); R=\"git( +-[cC] +[^ ;&|]+)* +commit\"; [[ $J =~ $R ]] || exit 0; D=\"\"; R=\"\\\"cwd\\\" *: *\\\"([^\\\"]*)\\\"\"; [[ $J =~ $R ]] && D=${BASH_REMATCH[1]}; C=\"\"; R=\"\\\"command\\\" *: *\\\"(([^\\\"\\\\\\\\]|\\\\\\\\.)*)\\\"\"; [[ $J =~ $R ]] && C=${BASH_REMATCH[1]//\\\\\\\"/}; T=\"\"; R=\"git +-C +([^ ;&|]+)\"; if [[ $C =~ $R ]]; then T=${BASH_REMATCH[1]}; else R=\"^ *cd +([^ ;&|]+) *&&\"; [[ $C =~ $R ]] && T=${BASH_REMATCH[1]}; fi; case \"$T\" in \"\"|/*) ;; *) T=${D:-.}/$T ;; esac; if [ -n \"$T\" ] && [ -d \"$T\" ]; then G=$T; elif [ -n \"$D\" ] && [ -d \"$D\" ]; then G=$D; else G=.; fi; BRANCH=$(git -C \"$G\" branch --show-current 2>/dev/null); if [ \"$BRANCH\" = \"main\" ] || [ \"$BRANCH\" = \"master\" ] || [ \"$BRANCH\" = \"development\" ] || [ \"$BRANCH\" = \"develop\" ]; then echo \"BLOCKED: Do not commit on $BRANCH. Create a feature/* or bugfix/* branch first.\" >&2; exit 2; fi'",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/commit-guard.sh\"",
             "statusMessage": "Checking branch protection...",
             "onFailure": "block"
           }
@@ -64,7 +64,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ -f \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-guard.sh\" ] && bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-guard.sh\" || true",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/project-stop-guard.sh\"",
             "statusMessage": "Running completion checks..."
           }
         ]
@@ -98,7 +98,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ -f \"$CLAUDE_PROJECT_DIR/.ai/lib/figma-screenshot-hook.sh\" ] && bash \"$CLAUDE_PROJECT_DIR/.ai/lib/figma-screenshot-hook.sh\" || true",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/figma-screenshot.sh\"",
             "statusMessage": "Saving Figma screenshot..."
           }
         ]
@@ -108,7 +108,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ -f \"$CLAUDE_PROJECT_DIR/.ai/lib/figma-screenshot-hook.sh\" ] && bash \"$CLAUDE_PROJECT_DIR/.ai/lib/figma-screenshot-hook.sh\" || true",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/figma-screenshot.sh\"",
             "statusMessage": "Saving Figma design context..."
           }
         ]
@@ -119,7 +119,7 @@
           {
             "type": "command",
             "if": "Edit(**/.claude-plugin/**)",
-            "command": "f=\"$(sed -n 's/.*\"file_path\" *: *\"\\([^\"]*\\)\".*/\\1/p' | head -1)\"; if [ -n \"$f\" ]; then bash \"${CLAUDE_PLUGIN_ROOT}/data/lib/validate-plugin-edit.sh\" \"$f\"; fi",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/plugin-edit-check.sh\"",
             "statusMessage": "Validating plugin edit..."
           }
         ]
@@ -129,7 +129,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "mkdir -p \"$CLAUDE_PROJECT_DIR/.claude\" && echo \"[$(date '+%H:%M:%S')] Subagent completed\" >> \"$CLAUDE_PROJECT_DIR/.claude/subagent-log.txt\" || true",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/subagent-log.sh\"",
             "async": true
           }
         ]

@@ -6,8 +6,10 @@ allowed-tools: ["read", "edit", "search", "write", "agent"]
 hooks:
   PreToolUse:
     - matcher: Read
-      command: ${CLAUDE_PLUGIN_ROOT}/skills/dx-agent-all/scripts/no-source-reads.sh
-      timeout: 5
+      hooks:
+        - type: command
+          command: "${CLAUDE_PLUGIN_ROOT}/skills/dx-agent-all/scripts/no-source-reads.sh"
+          timeout: 5
 ---
 
 You are the top-level coordinator. You orchestrate the entire development pipeline from ADO story to pull request.

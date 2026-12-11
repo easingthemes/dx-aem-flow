@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# branch-guard-hook.test.sh — Watch the inline branch guard fire, and not fire.
+# branch-guard-hook.test.sh — Watch the branch guard fire, and not fire.
 #
 # Covers the PreToolUse guard in hooks/hooks.json (plugin, read by Claude Code
 # and Copilot CLI) and templates/hooks/branch-guard-hooks.json.template (the
@@ -20,6 +20,8 @@ PLUGIN="$(cd "$HERE/.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+# The plugin hook runs ${CLAUDE_PLUGIN_ROOT}/hooks/scripts/commit-guard.sh; the template is inline.
+export CLAUDE_PLUGIN_ROOT="$PLUGIN"
 
 PASS=0; FAIL=0
 check() { # check <label> <want> <got>
@@ -36,13 +38,14 @@ for f in "$PLUGIN/hooks/hooks.json" "$PLUGIN/templates/hooks/branch-guard-hooks.
   # Prints: <matches Bash 0|1> TAB <command>
   read -r -d '' info < <(node -e '
     const d = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
-    const e = (d.hooks.PreToolUse || []).find(x => x.hooks.some(h => /Do not commit on/.test(h.command)));
+    const isGuard = h => /Do not commit on|commit-guard\.sh/.test(h.command);
+    const e = (d.hooks.PreToolUse || []).find(x => x.hooks.some(isGuard));
     if (!e) { console.log("0\t"); process.exit(); }
     const m = e.matcher ?? "";
     const hit = (m === "" || m === "*") ? true
       : /^[A-Za-z0-9_\- ,|]*$/.test(m) ? m.split(/[|,]/).map(s => s.trim()).includes("Bash")
       : new RegExp(m).test("Bash");
-    const h = e.hooks.find(h => /Do not commit on/.test(h.command));
+    const h = e.hooks.find(isGuard);
     process.stdout.write((hit ? 1 : 0) + "\t" + h.command);
   ' "$f")
   matches="${info%%$'\t'*}"; cmd="${info#*$'\t'}"

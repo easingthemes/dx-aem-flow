@@ -10,6 +10,7 @@
   "license": "MIT",
   "privacyPolicyUrl": "https://github.com/easingthemes/dx-aem-flow/blob/main/PRIVACY.md",
   "logo": "./assets/logo.png",
+  "icon": "./.claude-plugin/icon.png",
   "keywords": ["claude-code", "claude-plugin", "agent-skills", "copilot-cli", "cursor", "codex", "ado", "azure-devops", "aws", "lambda", "automation", "ai-agents", "dor", "dod", "pr-review", "ci-cd", "mcp", "skill-marketplace", "azure-pipelines", "service-hooks", "bug-fix", "simple-agent"],
   "dependencies": ["dx-core"]
 }

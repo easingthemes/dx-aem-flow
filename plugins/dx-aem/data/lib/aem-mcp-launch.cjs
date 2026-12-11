@@ -3,7 +3,7 @@
 // Instances come from, in order:
 //   1. AEM_INSTANCES in the shell environment (Claude Code, Copilot CLI, ...)
 //   2. the plugin's `aem_instances` userConfig option (Claude Code only; it
-//      reaches this process as DX_USERCFG_AEM_INSTANCES via the .mcp.json env)
+//      reaches this process as CLAUDE_PLUGIN_OPTION_AEM_INSTANCES via the .mcp.json env)
 // Format: name:host:user:pass, comma-separated. Never logged.
 // With neither set, the server starts without -I and uses its own defaults
 // (http://localhost:4502, admin/admin).
@@ -21,7 +21,7 @@ function usable(v) {
 
 function resolveInstances(env) {
   if (usable(env.AEM_INSTANCES)) return env.AEM_INSTANCES;
-  if (usable(env.DX_USERCFG_AEM_INSTANCES)) return env.DX_USERCFG_AEM_INSTANCES;
+  if (usable(env.CLAUDE_PLUGIN_OPTION_AEM_INSTANCES)) return env.CLAUDE_PLUGIN_OPTION_AEM_INSTANCES;
   return '';
 }
 
