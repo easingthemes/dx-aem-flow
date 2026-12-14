@@ -1,3 +1,10 @@
+## [6.12.4](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.3...v6.12.4) (2026-12-14)
+
+
+### Bug Fixes
+
+* **dx-agent-all:** gate done and next /dx-pr on implement.md state ([#309](https://github.com/easingthemes/dx-aem-flow/issues/309)) ([10205a8](https://github.com/easingthemes/dx-aem-flow/commit/10205a887513e1e2df2dbed4f9ecfac7e483b1b6))
+
 ## [6.12.3](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.2...v6.12.3) (2026-12-11)
 
 
