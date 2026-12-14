@@ -1,3 +1,10 @@
+## [6.12.7](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.6...v6.12.7) (2026-12-14)
+
+
+### Bug Fixes
+
+* **dx-core:** stop writing .vscode/mcp.json, warn on duplicates of root .mcp.json ([#311](https://github.com/easingthemes/dx-aem-flow/issues/311)) ([4b083a9](https://github.com/easingthemes/dx-aem-flow/commit/4b083a9dbaad768f9e74f340beae26d5765ab4d4))
+
 ## [6.12.6](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.5...v6.12.6) (2026-12-14)
 
 
