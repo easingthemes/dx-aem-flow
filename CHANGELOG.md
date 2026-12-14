@@ -1,3 +1,10 @@
+## [6.12.6](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.5...v6.12.6) (2026-12-14)
+
+
+### Bug Fixes
+
+* **dx-dor:** load pragmatism rules from the right path, always confirm change type in code ([#310](https://github.com/easingthemes/dx-aem-flow/issues/310)) ([935f39d](https://github.com/easingthemes/dx-aem-flow/commit/935f39dc6b724d357fddd3288a0150468e461410))
+
 ## [6.12.5](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.4...v6.12.5) (2026-12-14)
 
 
