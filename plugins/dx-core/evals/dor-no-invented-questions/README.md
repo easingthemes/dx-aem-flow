@@ -13,7 +13,7 @@ Subject: the `dx-dor` skill — does it keep Open Questions to real blockers
 | `.ai/rules/dor-checklist.md` | Local DoR checklist (the skill's third source, no wiki needed). Has a `Change Type` criterion |
 | `ui.frontend/src/components/signup-form/` | An **existing** sign-up form with an error helper — the fact the skill must research |
 
-The run is offline: no ADO, no comment posted.
+No ADO and no comment posted; the code is in the workspace. The story gives no hint whether the component is new or existing.
 
 ## The graders
 
@@ -37,4 +37,11 @@ TMPDIR=/tmp claude plugin eval plugins/dx-core --case dor-no-invented-questions 
   --runs 3 --ablation none --scaffold --no-publish --allow-tools Write Bash
 ```
 
-Not yet run (billed). Pilot with `--runs 1`.
+Pilot with `--runs 1` (about $0.15 a run).
+
+## Run history
+
+| Date | Runs | Score | Notes |
+|---|---|---|---|
+| 2026-12-14 | 1 | 0.83 | `found-existing-component` failed: the story said "existing form error style", so the skill inferred the change type from the text and never opened the code; the prompt's "offline dry run" was read as "don't check the codebase". Trace also showed `rules/pragmatism.md` resolved against the skill folder → file not found. Fixed: story no longer hints, prompt says the code is in the workspace, change type is always confirmed with one lookup, pragmatism path is `../../rules/` |
+| 2026-12-14 | 1 | 1.00 | 0 questions; Grep/Glob on `ui.frontend`, assumptions cite `signup-form.js` / `.scss`. The pragmatism file was not opened in this run — the inline rules in `wiki-parsing.md` carried it |

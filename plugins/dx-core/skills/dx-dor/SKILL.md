@@ -146,7 +146,7 @@ Two change checks — either one triggers re-validation:
 
 ### Filter questions
 
-- Apply `rules/pragmatism.md` (all filters). Zero questions is the expected result for a clear story
+- Apply all filters of `.ai/rules/pragmatism.md` (project override), else `../../rules/pragmatism.md`. Zero questions is the expected result for a clear story
 
 ### Generate dor-report.md
 

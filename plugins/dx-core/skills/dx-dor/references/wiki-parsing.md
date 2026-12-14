@@ -122,7 +122,7 @@ Example — story: "Show an error text below the sign-up email field when the em
 
 ### Draft candidates
 
-From the evaluation, draft candidate questions. Then drop every candidate caught by `rules/pragmatism.md` (all filters, incl. 11–14) and by these:
+From the evaluation, draft candidate questions. Then drop every candidate caught by the pragmatism rules (`.ai/rules/pragmatism.md`, else the plugin's `rules/pragmatism.md` — `../../rules/pragmatism.md` from the skill folder; all filters) and by these:
 1. Trust the story over the parent — refinement is intentional
 2. Implementation detail, not requirement — build what the story says
 3. Edge case with obvious answer — don't re-ask
@@ -138,13 +138,14 @@ Research is bounded and read-only — it only settles candidates, it does not re
 - Sources, in order: `raw-story.md` + comments, linked pages already fetched, `.ai/` project files (e.g. component index / seed data, if present), then the codebase (Glob/Grep for the component name, labels, i18n keys). Never AEM writes, never ADO writes.
 - Budget: about 5 lookups in total. For codebase search, dispatch one `dx-file-resolver` subagent with all candidates at once so raw search output stays out of this context.
 - Never ask the BA how existing code works.
+- **Change type is always confirmed** with one lookup when the code is in the workspace, even if the story hints at it — the component path it finds is reused by later phases.
 
 Outcome per candidate:
 - **Answered** → becomes an **Assumption** that states the fact and its source, e.g. `Existing component — found at <path>` → change type is Enhancement. An assumption is a found fact, never a proposal or a recommendation.
 - **Not answerable and blocks implementation** → keep as a question (Blocking).
 - **Not answerable, does not block** → drop it. A developer can build what the story says.
 
-A researched fact can also settle a criterion: e.g. the **Change Type** criterion passes with note `inferred: existing component found at <path>` instead of failing.
+A researched fact can also settle a criterion: e.g. the **Change Type** criterion passes with note `existing component found at <path>` instead of failing.
 
 ### Codebase-Informed Questions
 

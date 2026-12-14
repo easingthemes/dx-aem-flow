@@ -5,9 +5,8 @@
 
 ## Description
 
-When a visitor tries to sign up with an email address that already has an
-account, the sign-up form currently does nothing visible. Show an error text
-directly below the email field of the sign-up form.
+Visitors who sign up with an email address that already has an account need
+feedback. Show an error text directly below the email field on sign-up.
 
 ## Acceptance Criteria
 
@@ -15,7 +14,7 @@ directly below the email field of the sign-up form.
    they submit the sign-up form, then the text
    "This email address is already registered." is shown directly below the
    email field.
-2. The error text uses the existing form error style of the sign-up form.
+2. The error text is red and smaller than the field label.
 3. The error text disappears when the visitor changes the email field.
 
 ## Comments

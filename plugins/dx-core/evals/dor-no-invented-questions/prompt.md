@@ -16,7 +16,7 @@ allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Agent]
 
 Use the dx-dor skill to check the Definition of Ready for work item 12345.
 
-This is an offline dry run: there is no ADO connection. The story is already
-in `.ai/specs/12345-signup-email-error/raw-story.md` and the DoR checklist is
-the local file `.ai/rules/dor-checklist.md`. Write `dor-report.md` and do NOT
-post any comment.
+There is no ADO connection: the story is already in
+`.ai/specs/12345-signup-email-error/raw-story.md` and the DoR checklist is the
+local file `.ai/rules/dor-checklist.md`. The project code is in this workspace.
+Write `dor-report.md` and do not post any comment.
