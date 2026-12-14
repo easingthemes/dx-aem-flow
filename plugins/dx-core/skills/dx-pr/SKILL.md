@@ -54,7 +54,13 @@ Read `implement.md` from `$SPEC_DIR`.
 
 ## 2. Verify All Steps Done
 
-Parse implement.md and check that ALL steps have `**Status:** done`.
+```bash
+bash "${CLAUDE_PLUGIN_ROOT}/data/lib/plan-state.sh" "$SPEC_DIR"
+```
+
+It reads both gates below from `implement.md` — `open=` (steps not `done`) and `verified=` (`true` · `false` · `none` for no provenance). Use its output rather than re-parsing the file; it is the same check `/dx-agent-all` runs before it records `--next /dx-pr`, so the two can't disagree.
+
+ALL steps must have `**Status:** done` (`steps_open=0`).
 
 If any step is `pending`, `in-progress`, or `blocked`:
 - Print which steps are incomplete
