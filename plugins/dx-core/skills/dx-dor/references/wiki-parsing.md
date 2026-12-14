@@ -104,21 +104,51 @@ For each field: if not found, write "(not provided)".
 
 ## Generate Open Questions
 
-### Self-Discovery First
-**Before adding ANY question, try to discover the answer yourself** from story content, research.md (if exists), and linked URLs. Discovered answers become **Assumptions**, not questions. Never ask the BA how existing code works — only business decisions.
+Open questions are **optional**. Zero questions is the expected result for a clear story — never add a question to reach a count.
 
-### Pragmatism Filter
-Read `rules/pragmatism.md` and apply ALL filters. Additionally:
+### What a question is (and is not)
+
+A question asks the BA for a **missing or contradictory business fact** that blocks implementation. Every question must:
+- **Be anchored** — point to the story text it comes from (a gap, a contradiction, an unclear line). No anchor → invented → drop it.
+- **Stay inside the story's scope** — if the story doesn't mention a behaviour, it is out of scope. Don't ask whether to add it.
+- **Ask, not propose** — no option menus ("A, B or C?"), no "we recommend", no "consider adding", no suggested solutions.
+
+Example — story: "Show an error text below the sign-up email field when the email is already registered."
+- ❌ "Should the error text include a link to the sign-in page?" — invented scope, nothing in the story mentions a link.
+- ❌ "Should we show the error inline or as a toast?" — option menu; the story already says "below the field".
+- ❌ "Is this a new component or an enhancement?" — researchable fact (see Research Candidates).
+- ✅ "AC says 'show the error on blur', description says 'on submit' — which one?" — anchored contradiction.
+- ✅ (no questions at all) — the common, correct outcome for this story.
+
+### Draft candidates
+
+From the evaluation, draft candidate questions. Then drop every candidate caught by `rules/pragmatism.md` (all filters, incl. 11–14) and by these:
 1. Trust the story over the parent — refinement is intentional
 2. Implementation detail, not requirement — build what the story says
 3. Edge case with obvious answer — don't re-ask
 4. Don't re-ask what the story already answers
 5. Reuse-first — assume existing flows unless story says otherwise
 6. DoR data is trusted — passed sections are settled
-7. **Target: 2-5 genuinely useful questions.** Zero is valid for a well-written story.
 
-### Codebase-Informed Questions (second pass only)
-If `research.md` exists: check for code contradictions, unsupported variants, multi-brand implications. Separate section.
+### Research Candidates
+
+A candidate that asks for a **fact** (not a business decision) is researched, not asked: is the component new or existing, where does it live, how does it behave today, does a similar label/pattern exist, which brands/markets use it.
+
+Research is bounded and read-only — it only settles candidates, it does not re-evaluate the story:
+- Sources, in order: `raw-story.md` + comments, linked pages already fetched, `.ai/` project files (e.g. component index / seed data, if present), then the codebase (Glob/Grep for the component name, labels, i18n keys). Never AEM writes, never ADO writes.
+- Budget: about 5 lookups in total. For codebase search, dispatch one `dx-file-resolver` subagent with all candidates at once so raw search output stays out of this context.
+- Never ask the BA how existing code works.
+
+Outcome per candidate:
+- **Answered** → becomes an **Assumption** that states the fact and its source, e.g. `Existing component — found at <path>` → change type is Enhancement. An assumption is a found fact, never a proposal or a recommendation.
+- **Not answerable and blocks implementation** → keep as a question (Blocking).
+- **Not answerable, does not block** → drop it. A developer can build what the story says.
+
+A researched fact can also settle a criterion: e.g. the **Change Type** criterion passes with note `inferred: existing component found at <path>` instead of failing.
+
+### Codebase-Informed Questions
+
+If `research.md` already exists in `$SPEC_DIR` (re-run after `/dx-req` Phase 4), also check it for contradictions between story and code, unsupported variants and multi-brand implications. Same rules apply: anchored, in scope, no proposals.
 
 ## dor-report.md Output Format
 
@@ -157,16 +187,19 @@ Write `$SPEC_DIR/dor-report.md`:
 <!-- Each gap = one specific ask. If none: "No gaps — story is well-prepared." -->
 
 ## Open Questions
+<!-- Optional. If none: "No open questions — story is clear." Never add questions to fill this section. -->
 
 ### Blocking
-- [ ] <Question> — _<context, max 20 words>_
+- [ ] <Question> — _story: "<quoted story text it comes from>"_
 ### Non-blocking
-- [ ] **[<topic>]** <Question> — _<context>_
+<!-- Rare: only a genuine ambiguity/contradiction that does not block start. Never "nice to have" ideas. -->
+- [ ] **[<topic>]** <Question> — _story: "<quoted story text>"_
 ### Assumptions
-- [ ] <Statement>
+<!-- Facts found by research, each with its source. Never proposals, options or recommendations. -->
+- [ ] <Fact> — _source: <file path / story field / linked page>_
 
 ## Codebase-Informed Questions
-<!-- Only if research.md available. Omit on first pass. -->
+<!-- Only if research.md exists in $SPEC_DIR. Omit otherwise. -->
 
 ## Agent Optimization
 - <item> — <impact>
@@ -179,12 +212,13 @@ Write `$SPEC_DIR/dor-report.md`:
 ## Rules
 
 - **Evidence-based scoring** — every Pass/Fail/Warn must reference what was found (or not) in raw-story.md
-- **No padding** — 0 questions and all Pass is a GOOD outcome for a well-specified story
+- **No padding** — 0 questions and all Pass is a GOOD outcome for a well-specified story. There is no minimum and no target count
+- **No invention, no proposals** — never add scope the story doesn't mention, never offer options or recommendations
 - **Developer perspective** — questions about what blocks implementation, not project management
-- **Self-discover before asking** — try to answer from story content first
+- **Research before asking** — answer fact questions from story, project files and codebase first (bounded, see Research Candidates)
 - **Respect the BA's work** — collaborative tone, not critical
 - **Hard limit: ~50 lines of questions** — Open Questions + Assumptions must not exceed this
 - **Brevity is respect** — BA should read and respond in 5 minutes
 - **Extract everything** — even if a section fails, extract partial data
-- **Two-pass design** — first pass on raw-story.md; second adds codebase questions from research.md
+- **Two-pass design** — first pass on raw-story.md + bounded research; a re-run after `/dx-req` Phase 4 also reads research.md
 - **Dynamic sections** — scorecard rows come from wiki-parsed sections, not a fixed list

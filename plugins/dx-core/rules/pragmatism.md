@@ -12,3 +12,7 @@ Apply these filters before adding any question. If ANY filter catches it, drop t
 8. **Contradictions are worth asking about** — If something is contradictory or genuinely ambiguous in the requirements, THAT is worth asking.
 9. **DoR data is trusted** — If the DoR report confirms the BA provided component name, dialog fields, or scope, don't re-question it. Trust the BA's input.
 10. **Single question tracker** — All questions for the BA go through `dor-report.md`. Don't create separate question artifacts.
+11. **No invented scope** — If the story does not mention a behaviour, it is out of scope. Don't ask whether to add it (e.g. story asks for an error text below a field → don't ask "should the text include a link to sign-in?"). Build what the story says, nothing more.
+12. **No proposals** — A question asks for a missing fact; it never offers a design. No option menus ("A, B or C?"), no "we recommend", no suggested solutions — in questions or in assumptions.
+13. **Research facts, don't ask them** — Facts that the codebase or project files can answer (new vs existing component, where it lives, current behaviour, existing labels/patterns) are looked up, not asked. Record what was found as an assumption with its source.
+14. **Every question is anchored** — A question must point to the story text it comes from (a gap, a contradiction, an unclear line). A question with no anchor in the story is invented — drop it.

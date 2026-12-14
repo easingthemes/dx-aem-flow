@@ -85,7 +85,7 @@ Cost is real: agent runs are billed, `llm`/`baseline` graders add 3 judge calls 
 - Run artifacts land in `plugins/*/evals/results/` and are gitignored.
 - **Check a case for free before a billed run:** `bash plugins/dx-core/data/lib/eval-case-check.sh plugins/<plugin>/evals` applies the runner's strict grader schema (contract: `docs/reference/eval-cases.md`). CI runs it over every `evals/` folder.
 
-Current coverage is two suites in `dx-core/evals/`: `plan-validate-finds-gap` (see its README for a judge that passed a report its rubric said to fail) and `routing` (14 Skill-routing cases, `tool_used: Skill` graders; its no-skill grader has not yet been seen failing — TODO #252).
+Current coverage is three suites in `dx-core/evals/`: `plan-validate-finds-gap` (see its README for a judge that passed a report its rubric said to fail), `dor-no-invented-questions` (six regex graders: a clear story must get zero blocking questions, no invented scope, no proposals, and a researched "existing component" — TODO #288) and `routing` (14 Skill-routing cases, `tool_used: Skill` graders; its no-skill grader has not yet been seen failing — TODO #252).
 
 ### Standalone CLI (`cli/`)
 

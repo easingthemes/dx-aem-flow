@@ -1,0 +1,11 @@
+project:
+  name: "my-project"
+  prefix: "my"
+  type: "frontend"
+  role: "frontend"
+
+scm:
+  provider: ado
+  org: "https://dev.azure.com/my-org/"
+  project: "my-project"
+  base-branch: "main"
