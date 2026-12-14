@@ -1,3 +1,10 @@
+## [6.12.5](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.4...v6.12.5) (2026-12-14)
+
+
+### Bug Fixes
+
+* **dx-dor:** stop inventing open questions, research facts before asking ([#308](https://github.com/easingthemes/dx-aem-flow/issues/308)) ([8f95cc7](https://github.com/easingthemes/dx-aem-flow/commit/8f95cc79da7367b6ea436d9fd1807ef80f18f950))
+
 ## [6.12.4](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.3...v6.12.4) (2026-12-14)
 
 
