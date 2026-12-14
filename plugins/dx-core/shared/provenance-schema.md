@@ -52,7 +52,8 @@ provenance:
 
 ### Writers (modify provenance)
 
-- **dx-step-verify** — On PASS, update `implement.md` provenance to set `verified: true`.
+- **dx-step-verify** — On PASS, set `verified: true` in `implement.md` with `data/lib/plan-state.sh <spec-dir> --mark-verified` (touches only the leading frontmatter).
+- **dx-agent-all** — Backstop only: after a PASSED `/dx-step-verify` verdict, if `plan-state.sh` still reports `verified=false`, applies the same `--mark-verified`. Never on a failed or skipped review.
 - **dx-step** — When updating step status in `implement.md`, preserve the provenance frontmatter block unchanged.
 
 ### Readers (act on provenance, do not modify)
