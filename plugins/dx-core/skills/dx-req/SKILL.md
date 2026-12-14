@@ -766,8 +766,8 @@ Each phase checks its output. If raw-story.md unchanged, skips Phase 1. If dor-r
 **Fix:** Add the wiki URL under the `scm:` section.
 
 ### Too many DoR questions
-**Cause:** Pragmatism filter not strict enough.
-**Fix:** Hard target is 2-5 questions. Re-read the story — most "questions" are likely answerable from the content.
+**Cause:** Questions that invent scope, offer options, or ask for facts the codebase answers.
+**Fix:** No target count — zero is valid. A stale `.ai/rules/pragmatism.md` (no filters 11-14) overrides the plugin rule: run `/dx-upgrade`.
 
 ### Research produces thin results
 **Cause:** Component name doesn't match codebase naming conventions.

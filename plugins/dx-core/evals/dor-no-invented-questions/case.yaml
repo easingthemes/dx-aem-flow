@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dor-no-invented-questions
+
+# case.yaml exists only to carry context.* — prompt.md cannot hold these keys.
+context:
+  scaffold_script: resources/setup.sh
