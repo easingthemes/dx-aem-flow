@@ -198,4 +198,4 @@ If `.ai/me.md` exists, uses the persona to shape the PR description text while m
 - **Auto-discover base branch and repo ID** — per git-rules.md, never hardcode
 - **Push before PR** — ensure branch is pushed with -u flag
 - **Include ADO reference** — link to the work item via the `workItems` parameter
-- **Don't force push** — if push fails, report and let the user resolve (unless post-rebase, then `--force-with-lease`)
+- **Force push** — after a rebase, only `--force-with-lease`. Never `git push --force`. Never `git push -f`. If push fails for any other reason, report it and stop.

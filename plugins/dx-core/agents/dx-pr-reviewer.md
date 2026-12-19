@@ -61,6 +61,8 @@ git -C <repoPath> diff --stat origin/<targetBranch>...origin/<sourceBranch>
 git -C <repoPath> diff origin/<targetBranch>...origin/<sourceBranch> -- <file>
 ```
 
+**Identical reads:** do not run the same `git show` or `git diff` for the same path and rev more than twice. After the second identical read, reuse the output already in context and continue the review.
+
 ### 3. Review the Code
 
 #### Use existing reviewer comments as hints
@@ -158,6 +160,7 @@ If no issues >= 80 confidence: report a clean review with what was verified.
 ## Rules
 
 - **Read before judging** — get the full diff before forming opinions
+- **Identical reads** — same `git show` / `git diff` for the same path and rev at most twice; then reuse the output already in context
 - **Context matters** — use PR title and description to understand intent
 - **Existing threads** — skip files/lines already covered; use existing reviewer comments as hints for your analysis and fix suggestions
 - **No false positives** — only flag issues with confidence >= 80

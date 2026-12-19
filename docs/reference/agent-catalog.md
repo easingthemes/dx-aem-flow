@@ -31,7 +31,7 @@ Deep code review with confidence-based filtering. Only reports issues at confide
 | **Used by** | `/dx-pr-review`, `/dx-pr-review-all`, `/dx-simple` (Phase 5.5: single-pass diff review on code path) |
 | **Tools** | Read, Glob, Grep, Bash (no Write/Edit) |
 
-PR diff analysis with structured findings. Fetches PR diff, loads project conventions, analyzes code changes, returns findings with severity (MUST-FIX, QUESTION) and line-level comments. Does NOT post to ADO directly — returns findings for user approval.
+PR diff analysis with structured findings. Fetches PR diff, loads project conventions, analyzes code changes, returns findings with severity (MUST-FIX, QUESTION) and line-level comments. Does NOT post to ADO directly — returns findings for user approval. Caps identical git show/diff of the same path.
 
 ---
 
