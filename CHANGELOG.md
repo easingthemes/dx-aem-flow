@@ -1,3 +1,12 @@
+## [6.12.8](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.7...v6.12.8) (2026-12-19)
+
+
+### Bug Fixes
+
+* **dx-core:** cap reviewer re-reads and name forbidden force-push flags ([#316](https://github.com/easingthemes/dx-aem-flow/issues/316)) ([5b2c53c](https://github.com/easingthemes/dx-aem-flow/commit/5b2c53cf21ce630edbade908c1099eb57b7a9e69))
+* **dx-core:** keep dx-prep and dx-req research off live pages ([#315](https://github.com/easingthemes/dx-aem-flow/issues/315)) ([7c276cc](https://github.com/easingthemes/dx-aem-flow/commit/7c276ccf87290e98b004aafb5db660f38b870154))
+* **dx-core:** write a dx-pr-answer run result on every exit ([#314](https://github.com/easingthemes/dx-aem-flow/issues/314)) ([e97a59e](https://github.com/easingthemes/dx-aem-flow/commit/e97a59ef5fee05915908d17d2a50dab4b15cf343))
+
 ## [6.12.7](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.6...v6.12.7) (2026-12-14)
 
 
