@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Public repo: placeholders only.
-- After rebase, `--force-with-lease` remains the allowed rewrite (`git-rules.md`). Never bare `--force`. Never `-f` as a force-push flag.
+- After rebase, `--force-with-lease` remains the allowed rewrite (`git-rules.md`). Never `git push --force`. Never `git push -f`. Do not write a bare `Never \`-f\`` rule: `dx-pr-commit` already uses `[ -f "$FLAG" ]`.
 - Do not change kai / dashboard watcher rules.
 - Do not add a "blocked after two shell calls" eval. Repeated edits of the same file during implementation are a different signal from a reviewer re-reading one path.
 - `dx-pr-reviewer` stays read-only: Read, Glob, Grep, Bash. No Write/Edit.
@@ -57,7 +57,7 @@ Reviewer, add to Procedure §2 and to `## Rules`:
 PR skills, add to Rules (create `## Rules` on `dx-pr-commit` if missing, placed before `## Return`):
 
 ```markdown
-- **Force push** — after a rebase, only `--force-with-lease`. Never `--force`. Never `-f`. If push fails for any other reason, report it and stop.
+- **Force push** — after a rebase, only `--force-with-lease`. Never `git push --force`. Never `git push -f`. If push fails for any other reason, report it and stop.
 ```
 
 ---
@@ -93,11 +93,11 @@ check() {
 check "reviewer identical-read cap" yes "$(grep -q 'Identical reads' "$REV" && echo yes)"
 check "reviewer cap names git show" yes "$(grep -q 'git show' "$REV" && echo yes)"
 check "dx-pr names --force-with-lease" yes "$(grep -q -- '--force-with-lease' "$PR" && echo yes)"
-check "dx-pr forbids bare --force" yes "$(grep -q 'Never `--force`' "$PR" && echo yes)"
-check "dx-pr forbids -f" yes "$(grep -q 'Never `-f`' "$PR" && echo yes)"
+check "dx-pr forbids git push --force" yes "$(grep -q 'Never `git push --force`' "$PR" && echo yes)"
+check "dx-pr forbids git push -f" yes "$(grep -q 'Never `git push -f`' "$PR" && echo yes)"
 check "dx-pr-commit names --force-with-lease" yes "$(grep -q -- '--force-with-lease' "$COMMIT" && echo yes)"
-check "dx-pr-commit forbids bare --force" yes "$(grep -q 'Never `--force`' "$COMMIT" && echo yes)"
-check "dx-pr-commit forbids -f" yes "$(grep -q 'Never `-f`' "$COMMIT" && echo yes)"
+check "dx-pr-commit forbids git push --force" yes "$(grep -q 'Never `git push --force`' "$COMMIT" && echo yes)"
+check "dx-pr-commit forbids git push -f" yes "$(grep -q 'Never `git push -f`' "$COMMIT" && echo yes)"
 
 printf '%d passed, %d failed\n' "$PASSED" "$FAIL"
 [ "$FAIL" -eq 0 ]
@@ -109,7 +109,7 @@ printf '%d passed, %d failed\n' "$PASSED" "$FAIL"
 
 Run: `bash plugins/dx-core/data/lib/tests/review-push-hardening.test.sh`
 
-Expected: FAIL on `reviewer identical-read cap`, `dx-pr forbids bare --force`, `dx-pr forbids -f`, `dx-pr-commit forbids bare --force`, `dx-pr-commit forbids -f`. The `--force-with-lease` checks may already pass.
+Expected: FAIL on `reviewer identical-read cap`, `reviewer cap names git show`, `dx-pr forbids git push --force`, `dx-pr forbids git push -f`, `dx-pr-commit forbids git push --force`, and `dx-pr-commit forbids git push -f`. The `--force-with-lease` checks already pass today.
 
 - [ ] **Step 3: Commit the failing suite if committing per task**
 
@@ -192,7 +192,7 @@ EOF
 ```bash
 bash plugins/dx-core/data/lib/tests/review-push-hardening.test.sh
 grep -n 'Identical reads' plugins/dx-core/agents/dx-pr-reviewer.md
-grep -n 'Never `--force`' plugins/dx-core/skills/dx-pr/SKILL.md plugins/dx-core/skills/dx-pr-commit/SKILL.md
+grep -n 'Never `git push --force`' plugins/dx-core/skills/dx-pr/SKILL.md plugins/dx-core/skills/dx-pr-commit/SKILL.md
 ```
 
 The suite is green. Each grep finds its line.

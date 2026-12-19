@@ -43,7 +43,8 @@
 Allowed during prep/req:
 
 - Read files in the repo and `.ai/specs/`
-- ADO / Jira / wiki MCP already required by the skill
+- ADO / Jira tracker MCP already required by the skill
+- Wiki / Confluence publish already required by `/dx-prep`
 - AEM MCP discovery fallback already documented in dx-req Phase 4 step 5b
 - Copy a URL from the ticket into `research.md` as a locator
 
@@ -58,7 +59,7 @@ Forbidden during prep/req:
 Use this bullet in all three files:
 
 ```markdown
-- **No live page fetches** — do not `curl`, `wget`, WebFetch, or open a browser against QA, UAT, author, publish, or preview URLs. A URL in the ticket or a spec file is a locator for local code and configured MCP, not a page to download. Tracker MCP and the documented AEM MCP discovery fallback stay allowed.
+- **No live page fetches** — do not `curl`, `wget`, WebFetch, Playwright, or open a browser against QA, UAT, author, publish, or preview URLs. A URL in the ticket or a spec file is a locator for local code and configured MCP, not a page to download. ADO/Jira tracker MCP, wiki/Confluence publish, and the documented AEM MCP discovery fallback stay allowed.
 ```
 
 ---
@@ -98,6 +99,7 @@ check "req has rule" yes "$(has_rule "$REQ")"
 check "research-patterns has rule" yes "$(has_rule "$PAT")"
 check "rule names curl" yes "$(grep -q 'curl' "$PAT" && echo yes)"
 check "rule keeps AEM MCP fallback" yes "$(grep -q 'AEM MCP discovery fallback' "$REQ" && echo yes)"
+check "prep rule keeps wiki publish" yes "$(grep -q 'wiki/Confluence publish' "$PREP" && echo yes)"
 
 printf '%d passed, %d failed\n' "$PASSED" "$FAIL"
 [ "$FAIL" -eq 0 ]
@@ -109,7 +111,7 @@ printf '%d passed, %d failed\n' "$PASSED" "$FAIL"
 
 Run: `bash plugins/dx-core/data/lib/tests/prep-req-network.test.sh`
 
-Expected: FAIL on `prep has rule`, `req has rule`, `research-patterns has rule`, and `rule keeps AEM MCP fallback` (that phrase is not in `dx-req/SKILL.md` yet).
+Expected: FAIL on `prep has rule`, `req has rule`, `research-patterns has rule`, `rule names curl`, `rule keeps AEM MCP fallback`, and `prep rule keeps wiki publish`.
 
 - [ ] **Step 3: Commit the failing suite if committing per task**
 
@@ -138,7 +140,7 @@ EOF
 
 - [ ] **Step 1: dx-prep Rules**
 
-Append the verbatim bullet to `## Rules`. Also add one sentence under the intro line "you do no new research": live pages are not a research source.
+Append the verbatim bullet to `## Rules`. Also add one sentence under the intro line "you do no new research": live pages are not a research source; ADO MCP and wiki publish are the expected remote calls.
 
 - [ ] **Step 2: dx-req Rules**
 
@@ -161,11 +163,10 @@ Run:
 ```bash
 bash plugins/dx-core/data/lib/tests/prep-req-network.test.sh
 bash scripts/validate-skills.sh
-bash scripts/test.sh --group skill:dx-prep
-bash scripts/test.sh --group skill:dx-req
+bash scripts/test.sh --group lib
 ```
 
-If `--group skill:dx-prep` is not a valid group, run `bash scripts/test.sh --list` and run the groups it names for these paths.
+`skill:dx-prep` is not a `scripts/test.sh` group (`dx-prep` has no `skills/dx-prep/tests/`). The new suite lives under `data/lib/tests/`, so `--group lib` is the matching group.
 
 Expected: `prep-req-network.test.sh` prints `0 failed`. Validators exit 0.
 

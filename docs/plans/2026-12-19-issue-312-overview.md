@@ -8,7 +8,7 @@ Issue #312 is a local dashboard usage report, not a reproducible bug. Three skil
 
 | Part | Plan | Skill change | Tracker |
 |------|------|--------------|---------|
-| PR 1 | [dx-pr-answer run-result contract](2026-12-19-dx-pr-answer-run-result.md) | Start the run marker as soon as a PR id is known; write a result on every exit, including early stops | TODO-293 |
+| PR 1 | [dx-pr-answer run-result contract](2026-12-19-dx-pr-answer-run-result.md) | Start the run marker as soon as a PR id is known (after the list fetch in list mode); write a result on every exit, including early stops | TODO-293 |
 | PR 2 | [prep/req network boundary](2026-12-19-prep-req-network-boundary.md) | `/dx-prep` and `/dx-req` research stay on the local tree and configured MCP; no live page fetches | TODO-294 |
 | PR 3 | [review/push hardening](2026-12-19-review-push-hardening.md) | Reviewer stops repeating the same file read; PR skills refuse bare `--force` / `-f` | TODO-295 |
 
