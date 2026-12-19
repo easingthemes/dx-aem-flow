@@ -120,7 +120,7 @@ out, never guessed. Keys are stable — a tool can rely on them per skill:
 | `dx-post-merge` | `steps_done`, `steps_skipped`, `screenshots`, `fail_at` |
 | `dx-prep` | `plan_steps`, `resolve_rounds`, `fail_at` |
 | `dx-pr-review` | `must_fix`, `questions`, `threads_posted`, `threads_failed`, `patches`, `argued_accepted`, `argued_countered` |
-| `dx-pr-answer` | `replied`, `will_fix`, `disagree`, `needs_human`, `patches_applied`, `skipped` |
+| `dx-pr-answer` | `replied`, `will_fix`, `disagree`, `needs_human`, `patches_applied`, `skipped`, `fail_at` |
 | `dx-dor` | `criteria_pass`, `criteria_total`, `mandatory_failed`, `comment_mode` |
 | `dx-estimate` | `story_points`, `hours_total`, `open_questions`, `pages_affected` |
 | `dx-req` | `dor_questions`, `fail_at` |
