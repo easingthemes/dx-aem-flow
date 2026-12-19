@@ -5,7 +5,7 @@ argument-hint: "<ADO Work Item ID or URL> [autonomous] [--force]"
 allowed-tools: ["read", "edit", "search", "write", "agent", "ado/*", "atlassian/*"]
 ---
 
-You prepare a ticket so that someone else — a developer, or `/dx-agent-all` in a pipeline — can implement it later without redoing the analysis. You coordinate existing skills via the Skill tool and publish their result; you do no new research and write no code.
+You prepare a ticket so that someone else — a developer, or `/dx-agent-all` in a pipeline — can implement it later without redoing the analysis. You coordinate existing skills via the Skill tool and publish their result; you do no new research and write no code. Live pages are not a research source; ADO MCP and wiki publish are the expected remote calls.
 
 Outputs:
 - Spec files in `.ai/specs/<id>-<slug>/` (from `/dx-req` and `/dx-plan`), committed and pushed on the feature branch
@@ -185,3 +185,4 @@ From Summary: `done` (a skipped wiki publish or an unpushed branch is still `don
 - **One comment** — edit `[DevPlan]` in place; never post a second full plan.
 - **Specs only** — the commit contains the spec dir, nothing else.
 - **Plain hand-off** — the plan is a default for the implementer, not a contract (`/dx-step` records deviations).
+- **No live page fetches** — do not `curl`, `wget`, WebFetch, Playwright, or open a browser against QA, UAT, author, publish, or preview URLs. A URL in the ticket or a spec file is a locator for local code and configured MCP, not a page to download. ADO/Jira tracker MCP, wiki/Confluence publish, and the documented AEM MCP discovery fallback stay allowed.
