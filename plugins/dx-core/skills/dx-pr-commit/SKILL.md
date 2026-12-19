@@ -135,6 +135,8 @@ git push origin "$(git branch --show-current)" \
 
 Pushing the source branch updates the existing PR automatically. Do **not** create a new PR and do **not** bare-`--force` (only `--force-with-lease`, and only after an explicit rebase). Capture the PR URL/ID for the caller's `## Return` block, then skip step 7.
 
+- **Force push** — after a rebase, only `--force-with-lease`. Never `git push --force`. Never `git push -f`. If push fails for any other reason, report it and stop.
+
 If **no Active PR exists**, fall through: create one only if a PR was requested (the `pr` keyword), otherwise this was a commit-only run and you're done.
 
 ## 7. Create PR (if requested)
@@ -147,6 +149,7 @@ Run all pre-flight checks from git-rules.md before creating:
 1. **Check for existing PR** — if Active, show it and stop. If Abandoned, offer to reactivate.
 2. **Check for empty diff** — if no commits vs base branch, stop.
 3. **Push branch** — `git push -u origin $(git branch --show-current)`. If rejected after rebase, use `--force-with-lease`.
+   - **Force push** — after a rebase, only `--force-with-lease`. Never `git push --force`. Never `git push -f`. If push fails for any other reason, report it and stop.
 
 ### 7b. Create PR via ADO MCP
 
@@ -236,6 +239,10 @@ After PR:
 ```
 
 When orchestrated (`$ORCHESTRATED == 1`), skip this section entirely and emit only the `## Return` block.
+
+## Rules
+
+- **Force push** — after a rebase, only `--force-with-lease`. Never `git push --force`. Never `git push -f`. If push fails for any other reason, report it and stop.
 
 ## Return
 
