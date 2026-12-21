@@ -43,7 +43,7 @@ import CommandBlock from '../../components/CommandBlock.astro';
       Browser-based OAuth. On first use, opens a browser to authenticate. No PAT or env var needed.
     </ContentCard>
     <ContentCard icon="mdi:information" iconColor="bg-cyan" title="AEM + Playwright MCP">
-      AEM MCP (dx-aem) reads <code>AEM_INSTANCES</code> from your shell. The Playwright server ships with the dx-core plugin, so any project gets a browser — run <code>npx playwright install chromium</code> once (<code>/dx-init</code> does it) so it has a browser to drive. dx-aem's author-login helper loads its session into this server.
+      AEM MCP (dx-aem) reads <code>AEM_INSTANCES</code> from your shell, or from the dx-aem <code>aem_instances</code> plugin option (<code>/plugin configure</code>, stored in secure storage; the env var wins). The Playwright server likewise accepts <code>BASIC_AUTH_SITES</code> or the dx-core <code>basic_auth_sites</code> option. Skills and helper scripts read the env vars only. The Playwright server ships with the dx-core plugin, so any project gets a browser — run <code>npx playwright install chromium</code> once (<code>/dx-init</code> does it) so it has a browser to drive. dx-aem's author-login helper loads its session into this server.
     </ContentCard>
   </div>
 

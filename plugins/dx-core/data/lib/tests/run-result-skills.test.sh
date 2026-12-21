@@ -40,8 +40,8 @@ trap 'rm -rf "$TMP"' EXIT
 unset DX_RUN_ID DX_SESSION_ID CLAUDE_CODE_SESSION_ID COPILOT_AGENT_SESSION_ID COPILOT_CLI \
   CLAUDECODE CLAUDE_PROJECT_DIR CLAUDE_PLUGIN_ROOT DX_CORE_ROOT DX_ENGINE
 
-PASS=0 FAIL=0
-ok()    { PASS=$((PASS + 1)); }
+PASSED=0 FAIL=0
+ok()    { PASSED=$((PASSED + 1)); }
 fail()  { FAIL=$((FAIL + 1)); printf 'FAIL %s\n' "$1"; }
 check() { if eval "$2"; then ok; else fail "$1"; fi; }
 # The work below is done in the shell, not with sed/grep/head: each process costs
@@ -316,5 +316,5 @@ nested dx-post-merge dx-aem:aem-demo-page dx-core:dx-doc-gen dx-core:dx-qa-hando
 nested dx-req-dod dx-core:dx-post-merge
 }
 
-echo "run-result-skills: $PASS passed, $FAIL failed"
+echo "run-result-skills: $PASSED passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

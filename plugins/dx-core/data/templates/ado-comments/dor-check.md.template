@@ -35,11 +35,18 @@ OMIT this section if everything passes.
 -->
 
 #### Open Questions
-<!-- Only genuine ambiguities — not just missing DoR fields.
-These go beyond the checklist — business logic questions, contradictions, scope clarity.
-OMIT if no questions.
+<!-- Optional — zero is the expected result for a clear story. OMIT the section if there are none.
+Only missing or contradictory business facts that block implementation, each anchored to story text.
+Never: scope the story doesn't mention, option menus ("A or B?"), recommendations, or facts the
+codebase answers (new vs existing component) — those were researched and belong in Assumptions.
 
-- ❓ <question>
+- ❓ <question> — _story: "<quoted text>"_
+-->
+
+#### Assumptions
+<!-- Facts found by research, each with its source. Never proposals. OMIT if none.
+
+- <fact> — _source: <path / field>_
 -->
 
 #### Extracted Data

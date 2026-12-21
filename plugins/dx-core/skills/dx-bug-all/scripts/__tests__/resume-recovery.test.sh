@@ -19,11 +19,11 @@ TMPL="$(cd "$SCRIPTS/../templates" && pwd)/resume-state.json.tmpl"
 
 command -v jq >/dev/null 2>&1 || { echo "SKIP: jq not installed — recovery fixture needs jq"; exit 0; }
 
-PASS=0; FAIL=0
+PASSED=0; FAIL=0
 ROOT=$(mktemp -d)
 trap 'rm -rf "$ROOT"' EXIT
 
-ok()  { echo "PASS: $1"; PASS=$((PASS+1)); }
+ok()  { echo "PASS: $1"; PASSED=$((PASSED+1)); }
 bad() { echo "FAIL: $1"; echo "    $2"; FAIL=$((FAIL+1)); }
 
 assert_kv() {  # name, output, "key=value"
@@ -124,5 +124,5 @@ LC=$(jq -r '.["last-completed-step"]' "$D/.ai/specs/2453532-preview/resume-state
   && ok "save-state commits checkpoint" || bad "save-state commits checkpoint" "no checkpoint commit"
 
 echo
-echo "================ $PASS passed, $FAIL failed ================"
+echo "================ $PASSED passed, $FAIL failed ================"
 [[ "$FAIL" -eq 0 ]]

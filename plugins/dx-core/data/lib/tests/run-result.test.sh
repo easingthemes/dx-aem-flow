@@ -9,9 +9,9 @@ trap 'rm -rf "$TMP"' EXIT
 # The engine's own variables would make every run a manual run of this session.
 unset DX_RUN_ID DX_ENGINE DX_SESSION_ID CLAUDECODE CLAUDE_CODE_SESSION_ID COPILOT_AGENT_SESSION_ID COPILOT_CLI
 
-PASS=0 FAIL=0
+PASSED=0 FAIL=0
 check() { # name expected actual
-  if [ "$2" = "$3" ]; then PASS=$((PASS + 1)); else FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$1" "$2" "$3"; fi
+  if [ "$2" = "$3" ]; then PASSED=$((PASSED + 1)); else FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$1" "$2" "$3"; fi
 }
 has_node=0; command -v node >/dev/null 2>&1 && has_node=1
 # Parse with node when present, so the file is proven to be valid JSON.
@@ -190,5 +190,34 @@ if [ "$has_node" = 1 ]; then
   check "parallel starts: 6 distinct ids" 6 "$(for i in 1 2 3 4 5 6; do field .ai/run-results/dx-prep-p$i.running.json run_id; echo; done | sort -u | grep -c '^par\.[1-6]$')"
 fi
 
-echo "run-result: $PASS passed, $FAIL failed"
+# --- branch and cwd: where the run happens (git toplevel, worktree included) ---
+if [ "$has_node" = 1 ]; then
+  cd "$TMP" && rm -rf .ai || exit 1
+  out=$(bash "$SCRIPT" --skill dx-prep --id 70 --status done)
+  check "outside git: branch null" null "$(field "$out" branch)"
+  check "outside git: cwd null" null "$(field "$out" cwd)"
+  G="$TMP/g"; WT="$TMP/g-wt"
+  git init -q -b main "$G" && git -C "$G" -c user.email=t@example.com -c user.name=t commit -q --allow-empty -m init
+  git -C "$G" worktree add -q -b feature/71-x "$WT"
+  G="$(cd "$G" && pwd -P)" WT="$(cd "$WT" && pwd -P)"
+  mkdir -p "$WT/sub"
+  m=$(cd "$WT/sub" && bash "$SCRIPT" --start --skill dx-agent-all --id 71 --dir "$WT/.ai/run-results")
+  check "marker: branch of the worktree" feature/71-x "$(field "$m" branch)"
+  check "marker: cwd is the worktree toplevel" "$WT" "$(field "$m" cwd)"
+  out=$(cd "$WT" && bash "$SCRIPT" --skill dx-agent-all --id 71 --status done --dir "$WT/.ai/run-results")
+  check "result: branch" feature/71-x "$(field "$out" branch)"
+  check "result: cwd" "$WT" "$(field "$out" cwd)"
+  check "history line carries branch" 1 "$(grep -c '"branch": "feature/71-x"' "$WT/.ai/run-results/history.jsonl")"
+  out=$(cd "$G" && bash "$SCRIPT" --skill dx-prep --id 72 --status done --dir "$TMP/.ai/run-results")
+  check "main checkout: branch main" main "$(field "$out" branch)"
+  check "main checkout: cwd" "$G" "$(field "$out" cwd)"
+  out=$(cd "$G" && bash "$SCRIPT" --skill dx-prep --id 73 --status done --branch feature/73-y --cwd /work/wt --dir "$TMP/.ai/run-results")
+  check "--branch overrides" feature/73-y "$(field "$out" branch)"
+  check "--cwd overrides" /work/wt "$(field "$out" cwd)"
+  git -C "$G" checkout -q --detach
+  out=$(cd "$G" && bash "$SCRIPT" --skill dx-prep --id 74 --status done --dir "$TMP/.ai/run-results")
+  check "detached HEAD: branch null" null "$(field "$out" branch)"
+fi
+
+echo "run-result: $PASSED passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

@@ -8,6 +8,7 @@ LIB_COPY="$HERE/../ensure-feature-branch.sh"
 SHARED_COPY="$HERE/../../../shared/ensure-feature-branch.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
 
 PASS=0 FAIL=0
 check() { # name expected actual
@@ -114,6 +115,44 @@ for SCRIPT in "$LIB_COPY" "$SHARED_COPY"; do
   S=$(spec 12345-foo); out=$(bash "$SCRIPT" "$S" 2>/dev/null)
   check "$T: local branch: action" switched-from-mismatch "$(val "$out" BRANCH_ACTION)"
   check "$T: local branch: branch" feature/12345-foo "$(cur)"
+
+  # Main checkout without an origin: creates, no-ops on the second run, switches for another ticket
+  M="$TMP/$T-main"; git init -q -b main "$M"; cd "$M" || exit 1
+  git config user.email bot@example.com; git config user.name bot
+  git commit -q --allow-empty -m init
+  S=$(spec 123-foo); out=$(bash "$SCRIPT" "$S" 2>/dev/null); rc=$?
+  check "$T: main checkout: created" "0 created feature/123-foo" "$rc $(val "$out" BRANCH_ACTION) $(cur)"
+  out=$(bash "$SCRIPT" "$S" 2>/dev/null)
+  check "$T: main checkout: second run is a no-op" existing "$(val "$out" BRANCH_ACTION)"
+  S=$(spec 456-bar); out=$(bash "$SCRIPT" "$S" 2>/dev/null); rc=$?
+  check "$T: main checkout: other ticket switches" "0 feature/456-bar" "$rc $(cur)"
+  git checkout -q main
+
+  # Linked worktree on its own ticket's branch: no-op
+  git worktree add -q -b feature/123-wt "$TMP/$T-wt" main; cd "$TMP/$T-wt" || exit 1
+  S=$(spec 123-foo); out=$(bash "$SCRIPT" "$S" 2>/dev/null); rc=$?
+  check "$T: worktree, own ticket: existing" "0 existing" "$rc $(val "$out" BRANCH_ACTION)"
+  check "$T: worktree, own ticket: .branch saved" feature/123-wt "$(cat "$S/.branch")"
+
+  # Linked worktree on another ticket's branch: exit 3, no checkout.
+  # 12 and 23 are substrings of 123: the match is anchored here too.
+  for other in 789-baz 12-baz 23-baz; do
+    S=$(spec "$other"); out=$(bash "$SCRIPT" "$S" 2>"$TMP/err"); rc=$?
+    check "$T: worktree, $other: exit 3" 3 "$rc"
+    check "$T: worktree, $other: action" worktree-mismatch "$(val "$out" BRANCH_ACTION)"
+    check "$T: worktree, $other: current branch" feature/123-wt "$(val "$out" BRANCH)"
+    check "$T: worktree, $other: expected branch" "feature/$other" "$(val "$out" EXPECTED_BRANCH)"
+    check "$T: worktree, $other: branch unchanged" feature/123-wt "$(cur)"
+    check "$T: worktree, $other: no branch created" "" "$(git branch --list "feature/$other")"
+    check "$T: worktree, $other: message names both" 1 "$(grep -c "'feature/123-wt', expected 'feature/$other'" "$TMP/err")"
+    check "$T: worktree, $other: no .branch written" no "$([ -e "$S/.branch" ] && echo yes || echo no)"
+  done
+
+  # Linked worktree on a non-feature branch: exit 3 too
+  git -C "$M" branch -q develop main
+  git -C "$M" worktree add -q "$TMP/$T-wt-dev" develop; cd "$TMP/$T-wt-dev" || exit 1
+  S=$(spec 123-foo); bash "$SCRIPT" "$S" >/dev/null 2>&1; rc=$?
+  check "$T: worktree on develop: exit 3, unchanged" "3 develop" "$rc $(cur)"
 done
 
 echo "ensure-feature-branch: $PASS passed, $FAIL failed"

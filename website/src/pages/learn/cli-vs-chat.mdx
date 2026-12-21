@@ -76,7 +76,7 @@ import { stats } from '../../config/stats';
   <HighlightBox severity="info" title="File Discovery -- Three Platforms">
     <strong>VS Code Chat</strong> reads <code>.github/agents/</code> natively, <code>.claude/rules/</code> via <code>chat.instructionsFilesLocations</code>,
     and skills via <code>chat.agentSkillsLocations</code> (defaults include <code>.claude/skills/</code>).
-    MCP servers come from <code>.vscode/mcp.json</code>.
+    MCP servers come from root <code>.mcp.json</code> (Copilot harness); the deprecated Local harness still reads <code>.vscode/mcp.json</code>.
 
     <strong>Copilot CLI</strong> reads <code>.github/agents/</code> natively, <code>.claude/rules/</code> natively (v1.0.89+),
     and plugin skills automatically.
@@ -108,7 +108,7 @@ import { stats } from '../../config/stats';
         <tr class="border-b border-gray-100"><td class="py-2 px-3 font-semibold">KAI plugins</td><td class="py-2 px-3">Native</td><td class="py-2 px-3">Native</td><td class="py-2 px-3">Agent Plugins (1.110+)</td></tr>
         <tr class="border-b border-gray-100"><td class="py-2 px-3 font-semibold">Skills</td><td class="py-2 px-3">78 via /dx-&#42;</td><td class="py-2 px-3">78 via /dx-&#42;</td><td class="py-2 px-3">38 of 78 (via settings)</td></tr>
         <tr class="border-b border-gray-100"><td class="py-2 px-3 font-semibold">Agents</td><td class="py-2 px-3">13 (plugin agents/)</td><td class="py-2 px-3">25 (.github/agents/)</td><td class="py-2 px-3">25 (.github/agents/)</td></tr>
-        <tr class="border-b border-gray-100"><td class="py-2 px-3 font-semibold">MCP servers</td><td class="py-2 px-3">.mcp.json + plugin</td><td class="py-2 px-3">.mcp.json + plugin</td><td class="py-2 px-3">.vscode/mcp.json</td></tr>
+        <tr class="border-b border-gray-100"><td class="py-2 px-3 font-semibold">MCP servers</td><td class="py-2 px-3">.mcp.json + plugin</td><td class="py-2 px-3">.mcp.json + plugin</td><td class="py-2 px-3">.mcp.json (legacy .vscode/mcp.json)</td></tr>
         <tr class="border-b border-gray-100"><td class="py-2 px-3 font-semibold">Hooks</td><td class="py-2 px-3">29 events + prompt hooks (incl. PostToolBatch)</td><td class="py-2 px-3">8 events, multi-plugin merge (v1.0.11+); v1.0.40 gated by env var; agent-scoped <code>hooks:</code> (v1.0.97+)</td><td class="py-2 px-3">Preview (agent-scoped, 1.118+)</td></tr>
         <tr class="border-b border-gray-100"><td class="py-2 px-3 font-semibold">Subagents</td><td class="py-2 px-3">Worktree isolation</td><td class="py-2 px-3">Nesting allowed</td><td class="py-2 px-3">Nested (1.113+, opt-in)</td></tr>
         <tr class="border-b border-gray-100"><td class="py-2 px-3 font-semibold">context: fork</td><td class="py-2 px-3">Skill → subagent</td><td class="py-2 px-3">Session fork (v1.0.11+)</td><td class="py-2 px-3">Experimental (1.118+, dedicated skill context)</td></tr>
@@ -151,7 +151,7 @@ import { stats } from '../../config/stats';
         <tr class="border-b border-gray-100"><td class="py-2 px-3 font-semibold">Rules (.claude/rules/)</td><td class="py-2 px-3">paths: (native)</td><td class="py-2 px-3">applyTo: (env var)</td><td class="py-2 px-3">paths: (settings)</td></tr>
         <tr class="border-b border-gray-100"><td class="py-2 px-3 font-semibold">Agents (.github/agents/)</td><td class="py-2 px-3">--</td><td class="py-2 px-3">Native</td><td class="py-2 px-3">Native</td></tr>
         <tr class="border-b border-gray-100"><td class="py-2 px-3 font-semibold">Skills (SKILL.md)</td><td class="py-2 px-3">Plugin auto-discover</td><td class="py-2 px-3">Plugin auto-discover</td><td class="py-2 px-3">via settings path</td></tr>
-        <tr class="border-b border-gray-100"><td class="py-2 px-3 font-semibold">MCP Servers</td><td class="py-2 px-3">.mcp.json + plugin</td><td class="py-2 px-3">.mcp.json + plugin</td><td class="py-2 px-3">.vscode/mcp.json</td></tr>
+        <tr class="border-b border-gray-100"><td class="py-2 px-3 font-semibold">MCP Servers</td><td class="py-2 px-3">.mcp.json + plugin</td><td class="py-2 px-3">.mcp.json + plugin</td><td class="py-2 px-3">.mcp.json (legacy .vscode/mcp.json)</td></tr>
         <tr class="border-b border-gray-100"><td class="py-2 px-3 font-semibold">CLAUDE.md</td><td class="py-2 px-3">Native + nested + @import</td><td class="py-2 px-3">Read (flat only)</td><td class="py-2 px-3">Optional (chat.useClaudeMdFile)</td></tr>
         <tr class="border-b border-gray-100"><td class="py-2 px-3 font-semibold">Plugin manifest</td><td class="py-2 px-3">Same file</td><td class="py-2 px-3">Same file</td><td class="py-2 px-3">Same file (1.110+)</td></tr>
       </tbody>
@@ -204,7 +204,7 @@ import { stats } from '../../config/stats';
   <div class="grid md:grid-cols-2 gap-4">
     <ContentCard icon="mdi:check" iconColor="bg-emerald-600" title="Works Well" tags={[{ label: 'No changes needed', color: 'success' }]}>
       Skills that use codebase reading, file editing, and terminal commands.
-      MCP-dependent skills work if servers are mirrored in <code>.vscode/mcp.json</code>.
+      MCP-dependent skills work with the servers in root <code>.mcp.json</code>.
 
       <strong>Best candidates:</strong> <code>dx-help</code>, <code>dx-doctor</code>, <code>dx-plan</code>,
       <code>dx-req</code>, <code>dx-step</code>,
@@ -315,7 +315,7 @@ import { stats } from '../../config/stats';
     <strong>Spelling:</strong> Claude Code uses <code>user-invocable</code>, Copilot CLI uses <code>user-invokable</code> (different spelling!).
 
     <strong>MCP config:</strong> Claude Code / Copilot CLI read <code>.mcp.json</code> (<code>mcpServers:</code>).
-    VS Code Chat reads <code>.vscode/mcp.json</code> (<code>servers:</code>). Different file, different root key.
+    VS Code Chat (Copilot harness) reads the same <code>.mcp.json</code>. Legacy <code>.vscode/mcp.json</code> (<code>servers:</code>) is the deprecated Local harness format — VS Code offers to migrate it (Chat: Open Customizations → Migrations). <code>/dx-init</code> and <code>/dx-sync</code> no longer write it.
   </HighlightBox>
 </Section>
 

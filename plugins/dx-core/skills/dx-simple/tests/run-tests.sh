@@ -14,14 +14,14 @@ SCRIPTS="$SCRIPT_DIR/../scripts"
 TMP=$(mktemp -d)
 trap "rm -rf $TMP" EXIT
 
-PASS=0
+PASSED=0
 FAIL=0
 
 run() {
   local name="$1"; shift
   if "$@" >"$TMP/out" 2>"$TMP/err"; then
     echo "PASS: $name"
-    PASS=$((PASS+1))
+    PASSED=$((PASSED+1))
   else
     echo "FAIL: $name"
     echo "  stdout: $(cat $TMP/out)"
@@ -36,7 +36,7 @@ expect_exit() {
   local actual=$?
   if [[ "$actual" == "$expected" ]]; then
     echo "PASS: $name (exit=$actual)"
-    PASS=$((PASS+1))
+    PASSED=$((PASSED+1))
   else
     echo "FAIL: $name (expected exit=$expected, got=$actual)"
     echo "  stderr: $(cat $TMP/err)"
@@ -440,6 +440,19 @@ run "hook: allows 'mvn clean install -pl core -am' in pipeline mode" \
 expect_exit "hook: blocks sling:install in pipeline mode" 2 \
   bash -c "echo '{\"input\":{\"command\":\"mvn sling:install -Dsling.url=http://localhost:4502\"}}' | DX_PIPELINE_MODE=true $HOOK"
 
+# The payload Claude Code actually sends: the command is in tool_input.
+expect_exit "hook: blocks autoInstallPackage (tool_input payload)" 2 \
+  bash -c "echo '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"mvn clean install -PautoInstallPackage\"}}' | DX_PIPELINE_MODE=true $HOOK"
+
+expect_exit "hook: blocks content-package:install (tool_input payload)" 2 \
+  bash -c "echo '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"mvn content-package:install\"}}' | DX_PIPELINE_MODE=true $HOOK"
+
+run "hook: allows mvn compile (tool_input payload)" \
+  bash -c "echo '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"mvn compile -pl core\"}}' | DX_PIPELINE_MODE=true $HOOK"
+
+run "hook: allows autoInstallPackage outside pipeline mode (tool_input payload)" \
+  bash -c "echo '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"mvn clean install -PautoInstallPackage\"}}' | $HOOK"
+
 # ===== scope-check line counter regression (PR #147 medium) =====
 # A 2-file plan with multi-line replacements (15 + 20 = 35 lines) must be
 # counted as 35 lines, not 2. Budget MAX_LINES=50 → still passes.
@@ -703,5 +716,5 @@ expect_exit "guard: fe repo + be scope aborts" 3 "$GUARD" "$TMP/blk.yaml" "$FIXT
 
 # Summary
 echo "---"
-echo "Total: $((PASS+FAIL)), Pass: $PASS, Fail: $FAIL"
+echo "Total: $((PASSED+FAIL)), Pass: $PASSED, Fail: $FAIL"
 [[ "$FAIL" == "0" ]] || exit 1

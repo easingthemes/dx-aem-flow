@@ -85,7 +85,7 @@ Cost is real: agent runs are billed, `llm`/`baseline` graders add 3 judge calls 
 - Run artifacts land in `plugins/*/evals/results/` and are gitignored.
 - **Check a case for free before a billed run:** `bash plugins/dx-core/data/lib/eval-case-check.sh plugins/<plugin>/evals` applies the runner's strict grader schema (contract: `docs/reference/eval-cases.md`). CI runs it over every `evals/` folder.
 
-Current coverage is two suites in `dx-core/evals/`: `plan-validate-finds-gap` (see its README for a judge that passed a report its rubric said to fail) and `routing` (14 Skill-routing cases, `tool_used: Skill` graders; its no-skill grader has not yet been seen failing — TODO #252).
+Current coverage is three suites in `dx-core/evals/`: `plan-validate-finds-gap` (see its README for a judge that passed a report its rubric said to fail), `dor-no-invented-questions` (six regex graders: a clear story must get zero blocking questions, no invented scope, no proposals, and a researched "existing component" — TODO #288) and `routing` (14 Skill-routing cases, `tool_used: Skill` graders; its no-skill grader has not yet been seen failing — TODO #252).
 
 ### Standalone CLI (`cli/`)
 
@@ -243,7 +243,7 @@ Plugin hooks and Copilot CLI hooks are **largely separate systems**, with one ov
 
 Copilot CLI runs hooks from **every** source with no dedup, and accepts PascalCase (`Stop` = `agentStop`), so locally the plugin file already gives it the branch guard and Stop guard. `/dx-init` step 9i still installs those two — and only those two, inline or via `${CLAUDE_PROJECT_DIR:-$PWD}` — into `.github/hooks/hooks.json` for the cloud agent; locally they run twice, which is harmless for idempotent guards. Never put a plugin-script hook there: it runs `bash /hooks/…` and exits 127. Older installs did exactly that (and used `Bash(git commit*)` as a matcher and `exit 1`); `dx-doctor` 6.5d reports them and `dx-upgrade` repairs them via `skills/dx-doctor/scripts/repo-hooks-audit.sh`, which leaves foreign hooks untouched (TODO-22). **Event-name mapping:** Claude Code uses `Stop` / `SubagentStop`; Copilot CLI uses `agentStop` / `subagentStop`. See the docs site (`website/`) for full details.
 
-Latest upstream sweep: `docs/research/2026-11-06-claude-code-vs-copilot-cli.md` (Claude Code to v2.1.318, Copilot CLI to v1.0.106, plus a side-by-side comparison; each sweep is a delta to the previous one). The last full platform-state snapshot is still `docs/research/2026-06-10-platform-state-update.md` — [TODO #171](docs/todo/TODO.md) tracks the overdue one.
+Latest upstream sweep: `docs/research/2026-11-06-claude-code-vs-copilot-cli.md` (Claude Code to v2.1.318, Copilot CLI to v1.0.106, plus a side-by-side comparison; each sweep is a delta to the previous one). Copilot-only delta to v1.0.125 (plus VS Code's `.vscode/mcp.json` → `.mcp.json` migration): `docs/research/2026-12-14-copilot-cli-v1.0.107-v1.0.125.md`. The last full platform-state snapshot is still `docs/research/2026-06-10-platform-state-update.md` — [TODO #171](docs/todo/TODO.md) tracks the overdue one.
 
 **Copilot CLI v1.0.40+ shell exports** — when targeting Copilot, add these to `~/.zshrc` / `~/.bashrc`:
 

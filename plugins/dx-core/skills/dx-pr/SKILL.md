@@ -54,7 +54,13 @@ Read `implement.md` from `$SPEC_DIR`.
 
 ## 2. Verify All Steps Done
 
-Parse implement.md and check that ALL steps have `**Status:** done`.
+```bash
+bash "${CLAUDE_PLUGIN_ROOT}/data/lib/plan-state.sh" "$SPEC_DIR"
+```
+
+It reads both gates below from `implement.md` — `open=` (steps not `done`) and `verified=` (`true` · `false` · `none` for no provenance). Use its output rather than re-parsing the file; it is the same check `/dx-agent-all` runs before it records `--next /dx-pr`, so the two can't disagree.
+
+ALL steps must have `**Status:** done` (`steps_open=0`).
 
 If any step is `pending`, `in-progress`, or `blocked`:
 - Print which steps are incomplete
@@ -192,4 +198,4 @@ If `.ai/me.md` exists, uses the persona to shape the PR description text while m
 - **Auto-discover base branch and repo ID** — per git-rules.md, never hardcode
 - **Push before PR** — ensure branch is pushed with -u flag
 - **Include ADO reference** — link to the work item via the `workItems` parameter
-- **Don't force push** — if push fails, report and let the user resolve (unless post-rebase, then `--force-with-lease`)
+- **Force push** — after a rebase, only `--force-with-lease`. Never `git push --force`. Never `git push -f`. If push fails for any other reason, report it and stop.

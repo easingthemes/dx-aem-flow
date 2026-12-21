@@ -21,14 +21,14 @@ SCRIPTS="$SCRIPT_DIR/../scripts"
 TMP=$(mktemp -d)
 trap "rm -rf $TMP" EXIT
 
-PASS=0
+PASSED=0
 FAIL=0
 
 run() {
   local name="$1"; shift
   if "$@" >"$TMP/out" 2>"$TMP/err"; then
     echo "PASS: $name"
-    PASS=$((PASS+1))
+    PASSED=$((PASSED+1))
   else
     echo "FAIL: $name"
     echo "  stdout: $(cat $TMP/out)"
@@ -43,7 +43,7 @@ expect_exit() {
   local actual=$?
   if [[ "$actual" == "$expected" ]]; then
     echo "PASS: $name (exit=$actual)"
-    PASS=$((PASS+1))
+    PASSED=$((PASSED+1))
   else
     echo "FAIL: $name (expected exit=$expected, got=$actual)"
     echo "  stderr: $(cat $TMP/err)"
@@ -147,5 +147,5 @@ run "route: branded ticket still dispatches brandless fullstack repo" \
 
 # Summary
 echo "---"
-echo "Total: $((PASS+FAIL)), Pass: $PASS, Fail: $FAIL"
+echo "Total: $((PASSED+FAIL)), Pass: $PASSED, Fail: $FAIL"
 [[ "$FAIL" == "0" ]] || exit 1

@@ -10,8 +10,8 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 DIR="${PIPELINE_DIR:-$HERE/..}"
-FAIL=0; PASS=0
-ok()   { PASS=$((PASS+1)); echo "  ok   $1"; }
+FAIL=0; PASSED=0
+ok()   { PASSED=$((PASSED+1)); echo "  ok   $1"; }
 bad()  { FAIL=$((FAIL+1)); echo "  FAIL $1"; }
 
 # 1. Structural: every Hook.resource expression sits on a HOOK_* env line.
@@ -118,5 +118,5 @@ for step in "Install Claude Code (for discovery)" "Discover target repos (/dx-di
     | grep -q "ne(variables\['FAN_OUT'\], 'false')" && ok "hub: '$step' gated on fanOut" || bad "hub: '$step' not gated on fanOut"
 done
 
-echo "$PASS passed, $FAIL failed"
+echo "$PASSED passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

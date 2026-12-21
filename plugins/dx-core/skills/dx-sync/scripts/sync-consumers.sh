@@ -516,40 +516,45 @@ step_8_instructions() {
 }
 
 step_8b_vscode_mcp() {
+  # Root .mcp.json (mcpServers) is the one MCP file: Claude Code, Copilot CLI
+  # (only file since v1.0.22) and VS Code's Copilot harness all read it.
+  # .vscode/mcp.json (servers) is the editor-managed format of VS Code's
+  # deprecated Local harness. We no longer create or write it; we only warn
+  # when a leftover copy duplicates root servers, so both get loaded.
   local repo_path="$1"
-  log "  Step 8b: VS Code MCP config (.vscode/mcp.json)"
+  log "  Step 8b: MCP config (.mcp.json vs legacy .vscode/mcp.json)"
 
   local root_mcp="$repo_path/.mcp.json"
   local vscode_mcp="$repo_path/.vscode/mcp.json"
 
-  if [ ! -f "$root_mcp" ]; then
-    log_warn "  no .mcp.json found — skipping VS Code MCP sync"
-    return 0
-  fi
+  [ -f "$vscode_mcp" ] || { log_info "  no .vscode/mcp.json — nothing to check"; return 0; }
+  [ -f "$root_mcp" ] || { log_info "  no root .mcp.json — .vscode/mcp.json left as is"; return 0; }
+  command -v node >/dev/null 2>&1 || { log_warn "  node not found — skipping .vscode/mcp.json duplicate check"; return 0; }
 
-  # Extract server entries from root .mcp.json (mcpServers key) and convert to VS Code format (servers key)
-  # Only sync ado and atlassian — leave other entries (playwright, browsermcp) untouched
-  if $DRY_RUN; then
-    log_dry "  would sync ADO/Atlassian from .mcp.json → .vscode/mcp.json"
-    return 0
-  fi
+  local dupes
+  dupes=$(node -e '
+    const fs = require("fs");
+    const load = (f) => {
+      const t = fs.readFileSync(f, "utf8");
+      try { return JSON.parse(t); } catch (_) {}
+      // JSONC: drop comments and trailing commas (good enough for MCP config files)
+      return JSON.parse(t.replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (m, str) => str || "")
+                         .replace(/,(\s*[}\]])/g, "$1"));
+    };
+    try {
+      const root = Object.keys(load(process.argv[1]).mcpServers || {});
+      const vs = Object.keys(load(process.argv[2]).servers || {});
+      process.stdout.write(vs.filter((k) => root.includes(k)).join(" "));
+    } catch (e) { process.stdout.write("?"); }
+  ' "$root_mcp" "$vscode_mcp" 2>/dev/null)
 
-  mkdir -p "$repo_path/.vscode"
-
-  if [ ! -f "$vscode_mcp" ]; then
-    # Create new .vscode/mcp.json from .mcp.json
-    # Convert mcpServers → servers
-    sed 's/"mcpServers"/"servers"/' "$root_mcp" > "$vscode_mcp"
-    log_info "  created .vscode/mcp.json from .mcp.json"
+  if [ "$dupes" = "?" ]; then
+    log_warn "  could not parse .mcp.json or .vscode/mcp.json — duplicate check skipped"
+  elif [ -n "$dupes" ]; then
+    log_warn "  .vscode/mcp.json duplicates root .mcp.json servers: $dupes"
+    log_warn "  remove them there, or run VS Code's MCP migration (Chat: Open Customizations → Migrations)"
   else
-    # Check if ado server exists in .vscode/mcp.json
-    if ! grep -q 'azure-devops' "$vscode_mcp" 2>/dev/null; then
-      if grep -q 'azure-devops' "$root_mcp" 2>/dev/null; then
-        log_warn "  ADO MCP missing from .vscode/mcp.json — add manually"
-      fi
-    else
-      log_info "  .vscode/mcp.json already has ADO server"
-    fi
+    log_info "  .vscode/mcp.json has no servers that duplicate root .mcp.json"
   fi
 }
 

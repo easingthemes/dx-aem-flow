@@ -19,9 +19,9 @@ TEMPLATE="$(cd "$HERE/../../../../templates/hooks" && pwd)/branch-guard-hooks.js
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
 
-PASS=0; FAIL=0
+PASSED=0; FAIL=0
 check() { # check <label> <want> <got>
-  if [ "$2" = "$3" ]; then echo "  ok   $1"; PASS=$((PASS+1)); else echo "  FAIL $1 (want [$2], got [$3])"; FAIL=$((FAIL+1)); fi
+  if [ "$2" = "$3" ]; then echo "  ok   $1"; PASSED=$((PASSED+1)); else echo "  FAIL $1 (want [$2], got [$3])"; FAIL=$((FAIL+1)); fi
 }
 
 # --- helpers -----------------------------------------------------------------
@@ -177,5 +177,5 @@ check "invalid JSON → exit 2" 2 "$rc"
 bash "$AUDIT" --fix --template "$TEMPLATE" "$P" >/dev/null
 check "invalid JSON → --fix leaves it alone" '{ nope' "$(cat "$P/.github/hooks/hooks.json")"
 
-echo "=== $PASS passed, $FAIL failed ==="
+echo "=== $PASSED passed, $FAIL failed ==="
 [ "$FAIL" -eq 0 ]

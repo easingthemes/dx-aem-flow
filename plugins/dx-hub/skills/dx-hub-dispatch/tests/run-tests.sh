@@ -8,12 +8,12 @@ F="$HERE/fixtures"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-PASS=0 FAIL=0
+PASSED=0 FAIL=0
 check() {
-  if [ "$2" = "$3" ]; then PASS=$((PASS + 1)); else FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$1" "$2" "$3"; fi
+  if [ "$2" = "$3" ]; then PASSED=$((PASSED + 1)); else FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$1" "$2" "$3"; fi
 }
 contains() {
-  case "$3" in *"$2"*) PASS=$((PASS + 1)) ;; *) FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected to contain: %s\n  actual: %s\n' "$1" "$2" "$3" ;; esac
+  case "$3" in *"$2"*) PASSED=$((PASSED + 1)) ;; *) FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected to contain: %s\n  actual: %s\n' "$1" "$2" "$3" ;; esac
 }
 val() { printf '%s\n' "$1" | sed -n "s/^$2=//p"; }
 
@@ -158,5 +158,16 @@ P="$TMP/hubproj"; mkdir -p "$P"
 (cd "$P" && env -u CLAUDE_PLUGIN_ROOT -u DX_CORE_ROOT DX_RUN_ID=hub-1 bash "$S/dx-core-lib.sh" run-result.sh --start --skill dx-hub-dispatch --id 42 --spec-dir state/42 >/dev/null 2>&1)
 contains "lib: run-result.sh marker via the checkout's dx-core" '"run_id": "hub-1"' "$(cat "$P/.ai/run-results/dx-hub-dispatch-42.running.json" 2>/dev/null)"
 
-printf '%d passed, %d failed\n' "$PASS" "$FAIL"
+# ── launch-cwd.sh ────────────────────────────────────────────────────────────
+W="$TMP/wtroot"; mkdir -p "$W/repo-fe.wt/2471234"
+check "cwd: no root → repo" /r/repo-fe "$(bash "$S/launch-cwd.sh" /r/repo-fe repo-fe 2471234)"
+check "cwd: worktree exists → worktree" "$W/repo-fe.wt/2471234" "$(bash "$S/launch-cwd.sh" /r/repo-fe repo-fe 2471234 "$W/" 2>/dev/null)"
+check "cwd: no worktree for this repo → repo" /r/repo-be "$(bash "$S/launch-cwd.sh" /r/repo-be repo-be 2471234 "$W" 2>/dev/null)"
+check "cwd: no worktree for this ticket → repo" /r/repo-fe "$(bash "$S/launch-cwd.sh" /r/repo-fe repo-fe 999 "$W" 2>/dev/null)"
+contains "cwd: says which" "worktree $W/repo-fe.wt/2471234" "$(bash "$S/launch-cwd.sh" /r/repo-fe repo-fe 2471234 "$W" 2>&1 >/dev/null)"
+bash "$S/launch-cwd.sh" /r/x x 2>/dev/null; check "cwd: requires id" 2 "$?"
+bash "$S/launch-cwd.sh" /r/x ../x 1 "$W" 2>/dev/null; check "cwd: rejects a path as repo name" 2 "$?"
+bash "$S/launch-cwd.sh" /r/x x ../1 "$W" 2>/dev/null; check "cwd: rejects a path as id" 2 "$?"
+
+printf '%d passed, %d failed\n' "$PASSED" "$FAIL"
 [ "$FAIL" = 0 ]

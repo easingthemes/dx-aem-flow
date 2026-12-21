@@ -12,10 +12,10 @@ GATE="$SCRIPT_DIR/../../../data/lib/pre-review-checks.sh"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
-PASS=0
+PASSED=0
 FAIL=0
 
-ok() { echo "PASS: $1"; PASS=$((PASS+1)); }
+ok() { echo "PASS: $1"; PASSED=$((PASSED+1)); }
 no() { echo "FAIL: $1"; [ -n "${2:-}" ] && echo "  $2"; FAIL=$((FAIL+1)); }
 
 check() {  # check <name> <expected> <actual>
@@ -500,5 +500,5 @@ if grep -q hunter2 "$SUM"; then no "--out: never stores the secret value" "value
 check "--out: no issue text"                 "False"  "$(jqq "'issues' in d" < "$SUM")"
 check "--out: blocking is a boolean"         "False"  "$(jqq "d['phases'][0]['blocking']" < "$SUM")"
 
-echo "Total: $((PASS+FAIL)), Pass: $PASS, Fail: $FAIL"
+echo "Total: $((PASSED+FAIL)), Pass: $PASSED, Fail: $FAIL"
 [ "$FAIL" -eq 0 ]

@@ -8,8 +8,8 @@ REPO_PLUGINS="$(cd "$HERE/../../../.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-PASS=0 FAIL=0
-check() { if [ "$2" = "$3" ]; then PASS=$((PASS + 1)); else FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$1" "$2" "$3"; fi; }
+PASSED=0 FAIL=0
+check() { if [ "$2" = "$3" ]; then PASSED=$((PASSED + 1)); else FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$1" "$2" "$3"; fi; }
 
 # Every evals/ folder shipped in this repo must pass.
 for d in "$REPO_PLUGINS"/*/evals; do
@@ -59,5 +59,5 @@ mkdir -p "$TMP/empty"; fails_with "no cases" "$TMP/empty" "no eval cases found"
 bash "$CHK" "$TMP/does-not-exist" 2>/dev/null; check "missing dir exits 2" 2 "$?"
 bash "$CHK" 2>/dev/null; check "no args exits 2" 2 "$?"
 
-echo "eval-case-check: $PASS passed, $FAIL failed"
+echo "eval-case-check: $PASSED passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

@@ -7,9 +7,9 @@ SCRIPT="$HERE/status-json.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-PASS=0 FAIL=0
+PASSED=0 FAIL=0
 check() {
-  if [ "$2" = "$3" ]; then PASS=$((PASS + 1)); else FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$1" "$2" "$3"; fi
+  if [ "$2" = "$3" ]; then PASSED=$((PASSED + 1)); else FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$1" "$2" "$3"; fi
 }
 has_node=0; command -v node >/dev/null 2>&1 && has_node=1
 # Evaluate a JS expression over the parsed array `a` (proves the output is valid JSON).
@@ -49,5 +49,5 @@ else
   check "four entries (no node)" 4 "$(printf '%s\n' "$out" | grep -c '"ticket"')"
 fi
 
-echo "status-json: $PASS passed, $FAIL failed"
+echo "status-json: $PASSED passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

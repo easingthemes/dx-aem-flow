@@ -12,6 +12,8 @@
 # 8. Claude Code's own manifest/hook schema (claude plugin validate --json)
 # 9. Copilot agent templates: frontmatter on line 1; `model:` is a fallback list
 # 10. Shell-capable Copilot agent templates carry the branch guard (check-agent-hooks.sh)
+# 11. aem-mcp-server is pinned to the same exact version everywhere
+# 12. plugin package.json / package-lock.json match the MCP versions npx starts
 
 set -euo pipefail
 
@@ -188,6 +190,60 @@ echo "Checking manifests and hooks with claude plugin validate..."
 if ! bash "$REPO_ROOT/scripts/check-plugin-schema.sh"; then
   ERRORS=$((ERRORS + 1))
 fi
+
+# --- aem-mcp-server pin: the launcher holds the version; every other copy must name the same exact version ---
+echo "Checking aem-mcp-server pin..."
+AEM_PINS=$(grep -rhoE 'aem-mcp-server@[^"` )]+' \
+  "$REPO_ROOT/plugins/dx-aem/.mcp.json" \
+  "$REPO_ROOT/plugins/dx-automation/data/pipelines" \
+  "$REPO_ROOT/plugins/dx-automation/data/scripts/pipeline-agent.js" 2>/dev/null | sort -u || true)
+LAUNCH_VER=$(grep -oE "AEM_MCP_VERSION = '[0-9]+\.[0-9]+\.[0-9]+'" "$REPO_ROOT/plugins/dx-aem/data/lib/aem-mcp-launch.cjs" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || true)
+PIN_COUNT=$(printf '%s\n' "$AEM_PINS" | grep -c . || true)
+if [ -z "$LAUNCH_VER" ]; then
+  echo "  ERROR: AEM_MCP_VERSION not found in aem-mcp-launch.cjs"; ERRORS=$((ERRORS + 1))
+elif [ "$PIN_COUNT" -ne 1 ] || [ "$AEM_PINS" != "aem-mcp-server@$LAUNCH_VER" ]; then
+  echo "  ERROR: aem-mcp-server versions differ (launcher: $LAUNCH_VER); found:"; printf '    %s\n' $AEM_PINS; ERRORS=$((ERRORS + 1))
+else
+  echo "  OK: aem-mcp-server@$LAUNCH_VER everywhere"
+fi
+echo
+
+# --- MCP lockfiles: package.json / package-lock.json name the versions npx starts ---
+echo "Checking MCP server lockfiles..."
+LOCK_OUT=$(node -e '
+const fs = require("fs"), path = require("path");
+const root = process.argv[1];
+const errs = [];
+const pins = {}; // plugin -> {pkg: version} as launched
+const mcp = JSON.parse(fs.readFileSync(path.join(root, "plugins/dx-core/.mcp.json"), "utf8"));
+pins["dx-core"] = {};
+for (const s of Object.values(mcp.mcpServers)) {
+  for (const a of s.args || []) { const m = /^(@?[^@\s]+)@(\d+\.\d+\.\d+)$/.exec(a); if (m) pins["dx-core"][m[1]] = m[2]; }
+}
+const launch = fs.readFileSync(path.join(root, "plugins/dx-aem/data/lib/aem-mcp-launch.cjs"), "utf8");
+const v = /AEM_MCP_VERSION = .(\d+\.\d+\.\d+)./.exec(launch);
+pins["dx-aem"] = v ? { "aem-mcp-server": v[1] } : {};
+for (const [plugin, want] of Object.entries(pins)) {
+  const dir = path.join(root, "plugins", plugin);
+  let pkg, lock;
+  try { pkg = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")); } catch { errs.push(plugin + ": package.json missing or invalid"); continue; }
+  try { lock = JSON.parse(fs.readFileSync(path.join(dir, "package-lock.json"), "utf8")); } catch { errs.push(plugin + ": package-lock.json missing or invalid"); continue; }
+  const deps = pkg.dependencies || {};
+  for (const [name, ver] of Object.entries(want)) {
+    if (deps[name] !== ver) errs.push(`${plugin}: package.json has ${name}@${deps[name]}, launched as ${ver}`);
+    const got = (lock.packages || {})["node_modules/" + name];
+    if (!got || got.version !== ver) errs.push(`${plugin}: package-lock.json has ${name}@${got && got.version}, launched as ${ver}`);
+  }
+  for (const name of Object.keys(deps)) if (!(name in want)) errs.push(`${plugin}: package.json lists ${name}, which no MCP server launches`);
+}
+console.log(errs.join("\n"));
+' "$REPO_ROOT")
+if [ -n "$LOCK_OUT" ]; then
+  printf '  ERROR: %s\n' "$LOCK_OUT"; ERRORS=$((ERRORS + 1))
+else
+  echo "  OK: MCP lockfiles match the launched versions"
+fi
+echo
 
 # --- Summary ---
 echo

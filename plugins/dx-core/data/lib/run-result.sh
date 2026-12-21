@@ -10,13 +10,18 @@
 # Usage:
 #   run-result.sh --start --skill <name> --id <id>
 #                 [--run-id <id>] [--progress-file <file name>] [--spec-dir <dir>]
-#                 [--dir <output dir>]
+#                 [--branch <name>] [--cwd <dir>] [--dir <output dir>]
 #   run-result.sh --skill <name> --id <id> --status <done|blocked|failed>
 #                 [--run-id <id>] [--verdict <v>] [--vote <v>] [--next <one line>]
 #                 [--pr <url>] [--wiki <url>] [--work-item <url>]
 #                 [--summary <one line>] [--metric <key>=<value>]...
 #                 [--engine <claude|copilot|...>] [--mode <automation|interactive>]
-#                 [--mode-reason <env|flag|args|no-ask|none>] [--dir <output dir>]
+#                 [--mode-reason <env|flag|args|no-ask|none>]
+#                 [--branch <name>] [--cwd <dir>] [--dir <output dir>]
+#
+# "branch" and "cwd" (marker and result): the git branch and the git toplevel
+# of the directory the script runs in — in a linked worktree, the worktree —
+# unless --branch / --cwd give them; null outside git or on a detached HEAD.
 #
 # --metric adds a key to "metrics" (key [a-z][a-z0-9_]{0,31}; an integer value
 # becomes a number, true/false a boolean, anything else a one-line string of at
@@ -46,7 +51,7 @@ set -uo pipefail
 
 SKILL="" ID="" STATUS="" VERDICT="" VOTE="" NEXT="" PR="" WIKI="" WI="" SUMMARY=""
 START=0 RUN_ID="${DX_RUN_ID:-}" RUN_ID_SET=0 PROGRESS_FILE="" SPEC_DIR=""
-ENGINE="${DX_ENGINE:-}" MODE="" MODE_REASON=""
+ENGINE="${DX_ENGINE:-}" MODE="" MODE_REASON="" BRANCH="" CWD=""
 METRIC_KEYS=() METRIC_VALS=()
 DIR=".ai/run-results"
 HISTORY_MAX="${DX_RUN_HISTORY_MAX:-2000}" HISTORY_KEEP="${DX_RUN_HISTORY_KEEP:-1000}"
@@ -74,6 +79,8 @@ while [ $# -gt 0 ]; do
     --engine) ENGINE="$2" ;;
     --mode) MODE="$2" ;;
     --mode-reason) MODE_REASON="$2" ;;
+    --branch) BRANCH="$2" ;;
+    --cwd) CWD="$2" ;;
     --dir) DIR="$2" ;;
     *) usage "unknown option $1" ;;
   esac
@@ -210,6 +217,10 @@ epoch() {
   date -u -d "$1" +%s 2>/dev/null || date -u -j -f '%Y-%m-%dT%H:%M:%SZ' "$1" +%s 2>/dev/null || true
 }
 
+# Where the run happens: git branch and toplevel of the current directory.
+[ -n "$BRANCH" ] || BRANCH="$(git branch --show-current 2>/dev/null)"
+[ -n "$CWD" ] || CWD="$(git rev-parse --show-toplevel 2>/dev/null)"
+
 NOW="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 [ -d "$DIR" ] || mkdir -p "$DIR" || usage "cannot create $DIR"
 MARKER="$DIR/$SKILL-$ID.running.json"
@@ -243,7 +254,9 @@ if [ "$START" = 1 ]; then
     printf '  "run_id": %s,\n' "$(json "$RUN_ID")"
     printf '  "started_at": "%s",\n' "$NOW"
     printf '  "progress_file": %s,\n' "$(json "$PROGRESS_FILE")"
-    printf '  "spec_dir": %s\n' "$(json "$SPEC_DIR")"
+    printf '  "spec_dir": %s,\n' "$(json "$SPEC_DIR")"
+    printf '  "branch": %s,\n' "$(json "$BRANCH")"
+    printf '  "cwd": %s\n' "$(json "$CWD")"
     printf '}\n'
   } | write_atomic "$MARKER"
   echo "$MARKER"
@@ -317,6 +330,8 @@ OUT="$DIR/$SKILL-$ID.json"
   printf '  "duration_s": %s,\n' "$DURATION"
   printf '  "metrics": %s,\n' "$METRICS"
   printf '  "env": %s,\n' "$ENV_OBJ"
+  printf '  "branch": %s,\n' "$(json "$BRANCH")"
+  printf '  "cwd": %s,\n' "$(json "$CWD")"
   printf '  "finished_at": "%s"\n' "$NOW"
   printf '}\n'
 } | write_atomic "$OUT"

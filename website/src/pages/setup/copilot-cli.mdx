@@ -105,7 +105,7 @@ export GITHUB_COPILOT_PROMPT_MODE_WORKSPACE_MCP=true</code></pre>
       </thead>
       <tbody>
         <tr class="border-t border-gray-200"><td class="p-3">Claude Code</td><td class="p-3"><code>.mcp.json</code></td><td class="p-3"><code>mcpServers</code></td><td class="p-3">Per-project</td></tr>
-        <tr class="border-t border-gray-200"><td class="p-3">VS Code Chat</td><td class="p-3"><code>.vscode/mcp.json</code></td><td class="p-3"><code>servers</code></td><td class="p-3">Per-project</td></tr>
+        <tr class="border-t border-gray-200"><td class="p-3">VS Code Chat</td><td class="p-3"><code>.mcp.json</code> (legacy <code>.vscode/mcp.json</code> with <code>servers</code>, Local harness only)</td><td class="p-3"><code>mcpServers</code></td><td class="p-3">Per-project</td></tr>
         <tr class="border-t border-gray-200"><td class="p-3">Copilot CLI</td><td class="p-3"><code>.mcp.json</code> (project) or <code>{"~"}/.copilot/mcp-config.json</code> (global)</td><td class="p-3"><code>mcpServers</code></td><td class="p-3">Per-project (since v1.0.12) or global</td></tr>
       </tbody>
     </table>

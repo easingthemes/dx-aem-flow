@@ -18,12 +18,12 @@ SAVE="$SCRIPTS/save-state.sh"
 
 command -v jq >/dev/null 2>&1 || { echo "SKIP: jq not installed — recovery fixture needs jq"; exit 0; }
 
-PASS=0
+PASSED=0
 FAIL=0
 ROOT=$(mktemp -d)
 trap 'rm -rf "$ROOT"' EXIT
 
-ok()   { echo "PASS: $1"; PASS=$((PASS+1)); }
+ok()   { echo "PASS: $1"; PASSED=$((PASSED+1)); }
 bad()  { echo "FAIL: $1"; echo "    $2"; FAIL=$((FAIL+1)); }
 
 # assert that "$haystack" contains line "key=value"
@@ -180,5 +180,5 @@ if grep -q "BRANCH-ADVANCED" <<<"$OUT"; then ok "save-state prints BRANCH-ADVANC
 else bad "save-state should print BRANCH-ADVANCED" "out=$OUT"; fi
 
 echo
-echo "================ $PASS passed, $FAIL failed ================"
+echo "================ $PASSED passed, $FAIL failed ================"
 [[ "$FAIL" -eq 0 ]]

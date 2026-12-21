@@ -209,7 +209,7 @@ state/<ticket-id>/status.json
 
 Status values: `pending` | `running` | `done` | `blocked` | `failed` (`pending` = written but not started yet)
 
-`engine`, `sessions`, `project`, `launcher` and `launch` are optional for readers — older dispatches lack them. `sessions` (repo → `--session-id`) is written for the `copilot` engine and whenever `launch` is; `launch` (repo → `{cwd, command, script}`) for the `terminal` and print launchers. `/dx-hub-status --json` prints all status files as one JSON array.
+`engine`, `sessions`, `project`, `launcher` and `launch` are optional for readers — older dispatches lack them. `sessions` (repo → `--session-id`) is written for the `copilot` engine and whenever `launch` is; `launch` (repo → `{cwd, command, script}`) for the `terminal` and print launchers — its `cwd` is the ticket worktree when `--worktree-root` found one (`<root>/<repo>.wt/<ticket-id>`), else the repo path. `/dx-hub-status --json` prints all status files as one JSON array.
 
 Hub writes the initial file. Each repo's Claude session updates its own entry when finished or blocked. The delegation prompt includes the instruction to do this.
 

@@ -62,7 +62,7 @@ This skill runs forked (`context: fork`), so per `.ai/rules/task-progress.md` it
 This skill has exactly two exits: **"Completion summary + log run + promote fixes"** and **"STOP: Human intervention needed"**. No other point in the flow may end your turn.
 
 - A worker's summary (`## Step N complete`, `## Fix Result`, `## Heal Result`) and its `## Return` block are **input to you, not your output**. Read the verdict, then take the next edge in the graph.
-- Before you write any final message, run `bash .ai/lib/plan-metadata.sh $SPEC_DIR`. If a step is still `pending` or `in-progress` and neither STOP condition holds, you are not done — go to "Get next pending step".
+- Before you write any final message, run `bash .ai/lib/plan-metadata.sh $SPEC_DIR`. If a step is still `pending` or `in-progress` and neither STOP condition holds, you are not done — go to "Get next pending step". A step is done when **`implement.md`** says `**Status:** done` — not when its row in `dev-all-progress.md` does, and not when its commit exists. `dx-agent-all` and `/dx-pr` read `implement.md` (via `plan-state.sh`); a step finished in code but left `pending` there reads as not done and blocks the PR. The `steps_done` you report (Return block, run result) is the count from `plan-metadata.sh`.
 - Both exits write `.ai/learning/raw/runs.jsonl` (STOP included). A run that ends without that line ended in the wrong place.
 - **No-progress cap:** if "Get next pending step" picks the same step twice with its status unchanged in between, stop looping and go to "STOP: Human intervention needed". Don't spin.
 

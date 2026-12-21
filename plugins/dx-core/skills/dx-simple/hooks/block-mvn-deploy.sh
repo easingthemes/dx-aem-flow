@@ -7,10 +7,11 @@
 
 set -uo pipefail
 
-# Hooks receive a JSON object with the tool input. The `command` field is
-# the bash command about to be executed.
+# Hooks receive a JSON object; Claude Code puts the Bash command in
+# .tool_input.command. .input.command is the older shape this hook was
+# written for and is still accepted.
 INPUT=$(cat)
-CMD=$(echo "$INPUT" | jq -r '.input.command // ""' 2>/dev/null || echo "")
+CMD=$(echo "$INPUT" | jq -r '.tool_input.command // .input.command // ""' 2>/dev/null || echo "")
 
 # If we can't parse, allow (don't block on plumbing failures).
 [[ -z "$CMD" ]] && exit 0

@@ -1,14 +1,16 @@
 {
   "name": "dx-automation",
   "description": "Autonomous AI agents for ADO workflows — Definition of Ready checker, Definition of Done checker, DoD fixer, PR reviewer, PR answerer. Runs as ADO pipelines triggered by Azure-native Service Hooks (no AWS required); an AWS Lambda router is optional for central dedupe and rate limiting.",
-  "version": "6.11.3",
+  "version": "6.12.8",
   "author": {
     "name": "Dragan Filipovic"
   },
   "homepage": "https://easingthemes.github.io/dx-aem-flow",
   "repository": "https://github.com/easingthemes/dx-aem-flow",
   "license": "MIT",
+  "privacyPolicyUrl": "https://github.com/easingthemes/dx-aem-flow/blob/main/PRIVACY.md",
   "logo": "./assets/logo.png",
-  "keywords": ["claude-code", "claude-plugin", "agent-skills", "copilot-cli", "cursor", "codex", "ado", "azure-devops", "aws", "lambda", "automation", "ai-agents", "dor", "dod", "pr-review", "ci-cd", "mcp", "skill-marketplace"],
+  "icon": "./.claude-plugin/icon.png",
+  "keywords": ["claude-code", "claude-plugin", "agent-skills", "copilot-cli", "cursor", "codex", "ado", "azure-devops", "aws", "lambda", "automation", "ai-agents", "dor", "dod", "pr-review", "ci-cd", "mcp", "skill-marketplace", "azure-pipelines", "service-hooks", "bug-fix", "simple-agent"],
   "dependencies": ["dx-core"]
 }

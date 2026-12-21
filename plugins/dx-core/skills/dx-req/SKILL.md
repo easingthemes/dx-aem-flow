@@ -731,29 +731,10 @@ Also written when `/dx-prep` or `/dx-agent-all` runs this skill: a separate file
 
 ## Examples
 
-### Full pipeline
-```
-/dx-req 2435084
-```
-Fetches ADO story, validates DoR (8/11, 73%), distills 10 requirements, searches codebase with 4 parallel agents, generates team summary. All outputs in `.ai/specs/2435084-add-language-selector/`.
-
-### From Jira
-```
-/dx-req PROJ-123
-```
-Same pipeline using Jira as the tracker. Fetches from Jira, posts DoR and DevPlan comments back to Jira.
-
-### From URL
-```
-/dx-req https://dev.azure.com/myorg/My%20Project/_workitems/edit/2435084
-```
-Extracts ID from URL. Same result.
-
-### Re-run (idempotent)
-```
-/dx-req 2435084
-```
-Each phase checks its output. If raw-story.md unchanged, skips Phase 1. If dor-report.md current, skips Phase 2 (but checks ADO for BA checkbox changes). Phases 3-5 skip if inputs unchanged.
+- `/dx-req 2435084` — full pipeline; outputs in `.ai/specs/2435084-add-language-selector/`
+- `/dx-req PROJ-123` — same pipeline with Jira as the tracker
+- `/dx-req https://dev.azure.com/myorg/My%20Project/_workitems/edit/2435084` — extract the ID from the URL
+- Re-run `/dx-req 2435084` — each phase skips if its output is current
 
 ## Troubleshooting
 
@@ -766,8 +747,8 @@ Each phase checks its output. If raw-story.md unchanged, skips Phase 1. If dor-r
 **Fix:** Add the wiki URL under the `scm:` section.
 
 ### Too many DoR questions
-**Cause:** Pragmatism filter not strict enough.
-**Fix:** Hard target is 2-5 questions. Re-read the story — most "questions" are likely answerable from the content.
+**Cause:** Questions that invent scope, offer options, or ask for facts the codebase answers.
+**Fix:** No target count — zero is valid. A stale `.ai/rules/pragmatism.md` (no filters 11-14) overrides the plugin rule: run `/dx-upgrade`.
 
 ### Research produces thin results
 **Cause:** Component name doesn't match codebase naming conventions.
@@ -797,6 +778,7 @@ Each phase checks its output. If raw-story.md unchanged, skips Phase 1. If dor-r
 - **Never duplicate comments** — always check for existing signatures before posting
 - **Idempotent throughout** — each phase checks its output and skips if current
 - **Markdown format only** — always use `format: "markdown"` for ADO comments
+- **No live page fetches** — do not `curl`, `wget`, WebFetch, Playwright, or open a browser against QA, UAT, author, publish, or preview URLs. A URL in the ticket or a spec file is a locator for local code and configured MCP, not a page to download. ADO/Jira tracker MCP, wiki/Confluence publish, and the documented AEM MCP discovery fallback stay allowed.
 
 ## Return
 

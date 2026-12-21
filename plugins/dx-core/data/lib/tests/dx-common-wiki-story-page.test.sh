@@ -6,7 +6,7 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SCRIPT="$HERE/../dx-common.sh"
-PASS=0; FAIL=0
+PASSED=0; FAIL=0
 R="/My-Wiki/Tech-Docs"
 
 # run <stdin-paths> <args...>: sets OUT, RC
@@ -15,7 +15,7 @@ run() {
   OUT="$(printf '%s' "$input" | bash "$SCRIPT" wiki-story-page "$@" 2>/dev/null)"; RC=$?
 }
 check() { # name expected actual
-  if [ "$2" = "$3" ]; then PASS=$((PASS+1)); echo "ok   - $1"
+  if [ "$2" = "$3" ]; then PASSED=$((PASSED+1)); echo "ok   - $1"
   else FAIL=$((FAIL+1)); echo "FAIL - $1"; echo "  expected: $(printf %q "$2")"; echo "  actual:   $(printf %q "$3")"; fi
 }
 match() { printf '%s\n' "$OUT" | sed -n 's/^MATCH=//p'; }
@@ -88,5 +88,5 @@ run "$R/Sprint 10/1000001 X$nl" --id 1000001 --bogus x
 check "unknown argument is an error" "2" "$RC"
 
 echo "---"
-echo "Total: $((PASS+FAIL)), Pass: $PASS, Fail: $FAIL"
+echo "Total: $((PASSED+FAIL)), Pass: $PASSED, Fail: $FAIL"
 [ "$FAIL" -eq 0 ]

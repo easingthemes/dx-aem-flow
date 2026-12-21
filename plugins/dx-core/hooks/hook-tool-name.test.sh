@@ -15,9 +15,9 @@ SHOT="$HERE/scripts/screenshot-log.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-PASS=0; FAIL=0
+PASSED=0; FAIL=0
 check() { # check <label> <want> <got>
-  if [ "$2" = "$3" ]; then echo "PASS $1"; PASS=$((PASS + 1)); else echo "FAIL $1 (want $2, got $3)"; FAIL=$((FAIL + 1)); fi
+  if [ "$2" = "$3" ]; then echo "PASS $1"; PASSED=$((PASSED + 1)); else echo "FAIL $1 (want $2, got $3)"; FAIL=$((FAIL + 1)); fi
 }
 
 compact() { # compact <env tool name or ""> <stdin json> → output
@@ -52,7 +52,7 @@ check "hooks.json: no CLAUDE_TOOL_* env" 0 "$(grep -c 'CLAUDE_TOOL_' "$HOOKS")"
 VCMD="$(python3 -c 'import json,sys
 for e in json.load(open(sys.argv[1]))["hooks"]["PostToolUse"]:
     for h in e["hooks"]:
-        if "validate-plugin-edit" in h["command"]: print(h["command"])' "$HOOKS")"
+        if "validate-plugin-edit" in h["command"] or "plugin-edit-check.sh" in h["command"]: print(h["command"])' "$HOOKS")"
 vedit() { # vedit <file content> → exit code of the hook
   local d="$TMP/v-$RANDOM"; mkdir -p "$d/.claude-plugin"; printf '%s' "$1" > "$d/.claude-plugin/plugin.json"
   printf '{"hook_event_name":"PostToolUse","tool_name":"Edit","tool_input":{"file_path":"%s"}}' "$d/.claude-plugin/plugin.json" \
@@ -62,5 +62,5 @@ vedit() { # vedit <file content> → exit code of the hook
 check "validate-plugin-edit: broken JSON blocks" 2 "$(vedit '{"name": "p",}')"
 check "validate-plugin-edit: valid JSON passes"  0 "$(vedit '{"name": "p"}')"
 
-echo "$PASS passed, $FAIL failed"
+echo "$PASSED passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

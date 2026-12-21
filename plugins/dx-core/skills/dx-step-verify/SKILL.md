@@ -278,7 +278,13 @@ Loop back to **Dispatch code review subagent** with the updated diff.
 
 ### Report PASS
 
-**Provenance update:** If `implement.md` has a provenance frontmatter block, update `verified: false` to `verified: true`. If it has no provenance frontmatter (pre-migration file), skip this update.
+**Provenance update:** set `verified: true` with the helper — not by hand, and not skipped: `/dx-pr` hard-gates on it, and an orchestrator that commits right after this skill pushes whatever the flag says.
+
+```bash
+bash "${CLAUDE_PLUGIN_ROOT}/data/lib/plan-state.sh" "$SPEC_DIR" --mark-verified
+```
+
+It edits only the leading provenance frontmatter and is a no-op on a pre-migration file (prints `verified=none`). Check the printed `verified=true` before reporting PASS.
 
 **Edge update:** If `.ai/graph/edges/<ticket>.yaml` exists (written by dx-plan), append `verified-by` edges. Read `../../shared/edge-schema.md` for the schema.
 

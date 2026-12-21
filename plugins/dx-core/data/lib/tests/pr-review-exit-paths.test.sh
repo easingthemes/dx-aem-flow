@@ -13,9 +13,9 @@ ANSWER="$CORE/skills/dx-pr-answer/SKILL.md"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-PASS=0 FAIL=0
+PASSED=0 FAIL=0
 check() { # name expected actual
-  if [ "$2" = "$3" ]; then PASS=$((PASS + 1)); else FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$1" "$2" "$3"; fi
+  if [ "$2" = "$3" ]; then PASSED=$((PASSED + 1)); else FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$1" "$2" "$3"; fi
 }
 
 # First ```bash block after the "## Automation Mode" heading (or the given
@@ -97,5 +97,23 @@ check "cannot-ask rule is blocked" yes "$(grep '^\*\*Interactive run that cannot
 check "analyze-only writes run result" yes "$(awk '/^### 4f\./{s=1;next} s&&/^### /{exit} s' "$SKILL" | grep -q 'run result' && echo yes)"
 check "step 12 points back" yes "$(awk '/^### 12\. Run Result/{s=1;next} s&&/^## /{exit} s' "$SKILL" | grep -q '#before-you-stop' && echo yes)"
 
-printf '%d passed, %d failed\n' "$PASS" "$FAIL"
+answer_section() { awk '/^## Before you stop/{s=1; next} s && /^## /{exit} s' "$ANSWER"; }
+ASEC="$(answer_section)"
+check "pr-answer Before you stop section" yes "$([ -n "$ASEC" ] && echo yes)"
+check "pr-answer start command present" yes "$(printf '%s' "$ASEC" | grep -q -- '--start --skill dx-pr-answer' && echo yes)"
+check "pr-answer names run-result.md" yes "$(printf '%s' "$ASEC" | grep -q 'shared/run-result.md' && echo yes)"
+check "pr-answer start is not delayed to step 5" yes "$(grep -q 'when that PR is selected for processing (step 5)' "$ANSWER" && echo no || echo yes)"
+check "pr-answer single-PR start is at parse" yes "$(printf '%s' "$ASEC" | grep -qi 'as soon as the id is parsed' && echo yes)"
+check "pr-answer list-mode start is after list" yes "$(printf '%s' "$ASEC" | grep -qi 'as soon as the list returns ids' && echo yes)"
+for row in 'not yours' 'Nothing to answer' 'cannot ask' 'Dry run' 'Load MCP Tools'; do
+  check "pr-answer exit table row: $row" yes "$(printf '%s' "$ASEC" | grep -qi "$row" && echo yes)"
+done
+check "pr-answer not-yours is done" yes "$(printf '%s' "$ASEC" | grep -i 'not yours' | grep -q 'done' && echo yes)"
+check "pr-answer nothing-to-answer is done" yes "$(printf '%s' "$ASEC" | grep -i 'Nothing to answer' | grep -q 'done' && echo yes)"
+check "pr-answer cannot-ask is blocked" yes "$(printf '%s' "$ASEC" | grep -i 'cannot ask' | grep -q 'blocked' && echo yes)"
+check "pr-answer MCP load is failed" yes "$(printf '%s' "$ASEC" | grep 'Load MCP Tools' | grep -q 'failed' && echo yes)"
+check "pr-answer refuses az fallback" yes "$(grep -qi 'do not fall back to .az' "$ANSWER" && echo yes)"
+check "pr-answer step 3 points at Before you stop" yes "$(awk '/^## 3\. Fetch My PRs/{s=1;next} s&&/^## /{exit} s' "$ANSWER" | grep -q 'Before you stop' && echo yes)"
+
+printf '%d passed, %d failed\n' "$PASSED" "$FAIL"
 [ "$FAIL" -eq 0 ]

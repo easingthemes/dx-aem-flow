@@ -202,7 +202,7 @@ Check `.claude/settings.json`:
 ### 4a. Credential environment variables
 
 Read `../../shared/env-vars.md` — the list of local variables and what needs each one. Check only the variables for features this project uses:
-- `aem:` section in config → `AEM_INSTANCES`
+- `aem:` section in config → `AEM_INSTANCES` (Claude Code may supply it through the dx-aem `aem_instances` plugin option instead; an unset env var is then not an error for the MCP server, but skills that call `dx-common.sh aem-instance` still need the env var)
 - axe MCP server in `.mcp.json` → `AXE_API_KEY`
 
 For each, test presence only (`[ -n "${VAR:-}" ]`), never print the value:

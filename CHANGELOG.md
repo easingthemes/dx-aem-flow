@@ -1,3 +1,89 @@
+## [6.12.8](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.7...v6.12.8) (2026-12-19)
+
+
+### Bug Fixes
+
+* **dx-core:** cap reviewer re-reads and name forbidden force-push flags ([#316](https://github.com/easingthemes/dx-aem-flow/issues/316)) ([5b2c53c](https://github.com/easingthemes/dx-aem-flow/commit/5b2c53cf21ce630edbade908c1099eb57b7a9e69))
+* **dx-core:** keep dx-prep and dx-req research off live pages ([#315](https://github.com/easingthemes/dx-aem-flow/issues/315)) ([7c276cc](https://github.com/easingthemes/dx-aem-flow/commit/7c276ccf87290e98b004aafb5db660f38b870154))
+* **dx-core:** write a dx-pr-answer run result on every exit ([#314](https://github.com/easingthemes/dx-aem-flow/issues/314)) ([e97a59e](https://github.com/easingthemes/dx-aem-flow/commit/e97a59ef5fee05915908d17d2a50dab4b15cf343))
+
+## [6.12.7](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.6...v6.12.7) (2026-12-14)
+
+
+### Bug Fixes
+
+* **dx-core:** stop writing .vscode/mcp.json, warn on duplicates of root .mcp.json ([#311](https://github.com/easingthemes/dx-aem-flow/issues/311)) ([4b083a9](https://github.com/easingthemes/dx-aem-flow/commit/4b083a9dbaad768f9e74f340beae26d5765ab4d4))
+
+## [6.12.6](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.5...v6.12.6) (2026-12-14)
+
+
+### Bug Fixes
+
+* **dx-dor:** load pragmatism rules from the right path, always confirm change type in code ([#310](https://github.com/easingthemes/dx-aem-flow/issues/310)) ([935f39d](https://github.com/easingthemes/dx-aem-flow/commit/935f39dc6b724d357fddd3288a0150468e461410))
+
+## [6.12.5](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.4...v6.12.5) (2026-12-14)
+
+
+### Bug Fixes
+
+* **dx-dor:** stop inventing open questions, research facts before asking ([#308](https://github.com/easingthemes/dx-aem-flow/issues/308)) ([8f95cc7](https://github.com/easingthemes/dx-aem-flow/commit/8f95cc79da7367b6ea436d9fd1807ef80f18f950))
+
+## [6.12.4](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.3...v6.12.4) (2026-12-14)
+
+
+### Bug Fixes
+
+* **dx-agent-all:** gate done and next /dx-pr on implement.md state ([#309](https://github.com/easingthemes/dx-aem-flow/issues/309)) ([10205a8](https://github.com/easingthemes/dx-aem-flow/commit/10205a887513e1e2df2dbed4f9ecfac7e483b1b6))
+
+## [6.12.3](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.2...v6.12.3) (2026-12-11)
+
+
+### Bug Fixes
+
+* plugin directory fixes for run-result-close and MCP lockfiles ([#307](https://github.com/easingthemes/dx-aem-flow/issues/307)) ([5c448af](https://github.com/easingthemes/dx-aem-flow/commit/5c448af9369f08ef79ac5cbc20e53e99ccabbdc1))
+
+## [6.12.2](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.1...v6.12.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* **dx-simple:** mvn deploy guard reads the command from tool_input ([#306](https://github.com/easingthemes/dx-aem-flow/issues/306)) ([f96e35b](https://github.com/easingthemes/dx-aem-flow/commit/f96e35ba738c63f7cbe5e40eecaa98d2e1a062a5))
+
+## [6.12.1](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.0...v6.12.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* plugin directory fixes that keep behavior ([#305](https://github.com/easingthemes/dx-aem-flow/issues/305)) ([e8ce5b2](https://github.com/easingthemes/dx-aem-flow/commit/e8ce5b2fa33401ea5e8a4099f2a04eb9d25f5336))
+
+# [6.12.0](https://github.com/easingthemes/dx-aem-flow/compare/v6.11.6...v6.12.0) (2026-12-09)
+
+
+### Features
+
+* worktree-safe branch guard, branch scripts, run results and hub launch ([#304](https://github.com/easingthemes/dx-aem-flow/issues/304)) ([e341a37](https://github.com/easingthemes/dx-aem-flow/commit/e341a37bb5948f00292b7e60b8eb95334f25050f))
+
+## [6.11.6](https://github.com/easingthemes/dx-aem-flow/compare/v6.11.5...v6.11.6) (2026-12-09)
+
+
+### Bug Fixes
+
+* **dx-pr-review-all:** post, vote and save session the dx-pr-review way ([#303](https://github.com/easingthemes/dx-aem-flow/issues/303)) ([fe45dcf](https://github.com/easingthemes/dx-aem-flow/commit/fe45dcf4baf7c3346a77e3b1dba6f0cd4259461d))
+
+## [6.11.5](https://github.com/easingthemes/dx-aem-flow/compare/v6.11.4...v6.11.5) (2026-12-09)
+
+
+### Bug Fixes
+
+* address plugin directory review findings ([#301](https://github.com/easingthemes/dx-aem-flow/issues/301)) ([5657fdc](https://github.com/easingthemes/dx-aem-flow/commit/5657fdccb1104e57c83b1c8386da1db901700d1e))
+
+## [6.11.4](https://github.com/easingthemes/dx-aem-flow/compare/v6.11.3...v6.11.4) (2026-12-09)
+
+
+### Bug Fixes
+
+* pin MCP package versions and drop eol from CRLF fixture rule ([#300](https://github.com/easingthemes/dx-aem-flow/issues/300)) ([eebccd9](https://github.com/easingthemes/dx-aem-flow/commit/eebccd98249df8ab631c130d41a44d470066608a))
+
 ## [6.11.3](https://github.com/easingthemes/dx-aem-flow/compare/v6.11.2...v6.11.3) (2026-11-30)
 
 

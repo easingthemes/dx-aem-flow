@@ -3,7 +3,7 @@
     "axe-mcp-server": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "axe-mcp-server"]
+      "args": ["-y", "axe-mcp-server@1.10.0"]
     },
     "figma": {
       "type": "http",
@@ -22,7 +22,8 @@
         "--output-dir=.ai/playwright/screenshots",
         "--init-page",
         "${CLAUDE_PLUGIN_ROOT}/data/lib/playwright-basic-auth.cjs"
-      ]
+      ],
+      "env": { "CLAUDE_PLUGIN_OPTION_BASIC_AUTH_SITES": "${user_config.basic_auth_sites}" }
     }
   }
 }

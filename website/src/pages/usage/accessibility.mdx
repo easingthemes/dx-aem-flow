@@ -57,7 +57,7 @@ import CommandBlock from '../../components/CommandBlock.astro';
         </tr>
       </thead>
       <tbody>
-        <tr class="border-b border-gray-100"><td class="py-2 px-4">Node.js 22.19.0+</td><td class="py-2 px-4">axe MCP Server runs on the host via <code>npx -y axe-mcp-server</code> — nothing to start beforehand</td></tr>
+        <tr class="border-b border-gray-100"><td class="py-2 px-4">Node.js 22.19.0+</td><td class="py-2 px-4">axe MCP Server runs on the host via <code>npx -y axe-mcp-server@1.10.0</code> — nothing to start beforehand</td></tr>
         <tr class="border-b border-gray-100"><td class="py-2 px-4">Chromium (pinned)</td><td class="py-2 px-4">The server drives a Playwright Chromium matching its own Playwright version</td></tr>
         <tr class="border-b border-gray-100"><td class="py-2 px-4">Axe DevTools API key</td><td class="py-2 px-4">Required by the axe MCP Server for analysis</td></tr>
         <tr class="border-b border-gray-100"><td class="py-2 px-4">dx-core plugin</td><td class="py-2 px-4">The skill and MCP config live in this plugin</td></tr>
@@ -184,7 +184,7 @@ import CommandBlock from '../../components/CommandBlock.astro';
     "axe-mcp-server": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "axe-mcp-server"]
+      "args": ["-y", "axe-mcp-server@1.10.0"]
     }
   }
 }`}</CommandBlock>

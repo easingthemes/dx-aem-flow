@@ -11,13 +11,13 @@ VALIDATOR="$SCRIPT_DIR/validate-image.sh"
 TMPDIR=$(mktemp -d)
 trap 'rm -rf "$TMPDIR"' EXIT
 
-PASS=0
+PASSED=0
 FAIL=0
 
 assert_exit() {
   local desc="$1" expected="$2" actual="$3" stderr="$4"
   if [[ "$expected" == "$actual" ]]; then
-    PASS=$((PASS + 1))
+    PASSED=$((PASSED + 1))
     echo "  ok: $desc"
   else
     FAIL=$((FAIL + 1))
@@ -104,5 +104,5 @@ OUT=$(bash "$VALIDATOR" 2>&1); ST=$?
 assert_exit "no arg → usage error" 2 $ST "$OUT"
 
 echo
-echo "=== ${PASS} passed, ${FAIL} failed ==="
+echo "=== ${PASSED} passed, ${FAIL} failed ==="
 exit $(( FAIL > 0 ? 1 : 0 ))

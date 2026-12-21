@@ -62,7 +62,7 @@ The script handles:
 6. Sync Claude rules (`.claude/rules/`)
 7. Sync AI rules (`.ai/rules/`) — `pr-review.md` / `pr-answer.md` keep the AEM sections `aem-init` appended (only the part before the first `## AEM` / `## Sling` heading is replaced)
 8. Sync instructions (`.github/instructions/`)
-9. Sync VS Code MCP config (`.vscode/mcp.json` — mirrors ADO/Atlassian from root `.mcp.json`)
+9. Check legacy VS Code MCP config (warns when `.vscode/mcp.json` repeats servers from root `.mcp.json`; never writes it)
 10. Sync VS Code Chat settings (`.vscode/settings.json` — `chat.instructionsFilesLocations`, `chat.agentSkillsLocations`)
 11. Cleanup (remove rules not applicable to repo capabilities)
 12. Commit and push

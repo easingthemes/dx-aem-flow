@@ -109,6 +109,7 @@ Output rules:
 - No code snippets >5 lines; cite `path:line` instead.
 - Early-exit: once you've found the files that answer the search targets, stop. Don't keep exploring "for completeness".
 - If a search target is clearly irrelevant to this story's scope, skip it and say so in one line.
+- No live page fetches: do not curl, wget, or open QA/UAT/author/publish URLs; search the local tree.
 ```
 
 If an agent returns >1200 words anyway, the orchestrator must summarize the agent's report into ≤300 words *before* writing it into research.md. The raw report stays in the subagent context only.
@@ -200,3 +201,4 @@ Read `.ai/templates/spec/research.md.template` and follow that structure exactly
 - **Findings ≠ risks** — Key Findings should be factual discoveries ("component uses show/hide config", "no exporter exists"). Don't speculate about blockers or risks — that's for plan and plan-validate.
 - **Reuse-first is mandatory** — the "Existing Implementation Check" section is NOT optional. Every research.md MUST assess whether the feature already exists and what can be reused.
 - **Config vs UI changes** — configuration/dialog-only changes do not require design assets. Only flag missing design links as a risk if the story involves UI rendering changes.
+- **No live page fetches** — do not `curl`, `wget`, WebFetch, Playwright, or open a browser against QA, UAT, author, publish, or preview URLs. A URL in the ticket or a spec file is a locator for local code and configured MCP, not a page to download. ADO/Jira tracker MCP, wiki/Confluence publish, and the documented AEM MCP discovery fallback stay allowed.

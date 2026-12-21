@@ -13,9 +13,9 @@ SCRIPT="$HERE/sync-consumers.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-PASS=0; FAIL=0
+PASSED=0; FAIL=0
 check() { # check <label> <want> <got>
-  if [ "$2" = "$3" ]; then echo "PASS $1"; PASS=$((PASS + 1)); else echo "FAIL $1 (want $2, got $3)"; FAIL=$((FAIL + 1)); fi
+  if [ "$2" = "$3" ]; then echo "PASS $1"; PASSED=$((PASSED + 1)); else echo "FAIL $1 (want $2, got $3)"; FAIL=$((FAIL + 1)); fi
 }
 
 # Pull the needed function definitions out of the script.
@@ -62,5 +62,5 @@ check "step 7 uses sync_rule_keep_aem" yes "$(awk '/^step_7_ai_rules\(\)/,/^}/' 
 check "step 6 syncs basic-auth.md" yes "$(awk '/^step_6_claude_rules\(\)/,/^}/' "$SCRIPT" | grep -q 'universal-basic-auth.md.template.*rules/basic-auth.md' && echo yes || echo no)"
 check "qa-basic-auth.md no longer synced" no "$(grep -q 'qa-basic-auth' "$SCRIPT" && echo yes || echo no)"
 
-echo "sync-ai-rules: $PASS passed, $FAIL failed"
+echo "sync-ai-rules: $PASSED passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

@@ -9,7 +9,7 @@ You answer open review comments on your own Azure DevOps pull requests. For each
 
 ## Provider check
 
-Read `scm.provider` from `.ai/config.yaml` (missing means `ado`). Only `ado` is implemented: the steps below call the ADO MCP server (`mcp__ado__*`). If it is anything else (e.g. `github`), stop before any git push or MCP call and tell the user: "dx PR skills support only scm.provider: ado (found: <value>)."
+Read `scm.provider` from `.ai/config.yaml` (missing means `ado`). Only `ado` is implemented: the steps below call the ADO MCP server (`mcp__ado__*`). If it is anything else (e.g. `github`), stop before any git push or MCP call and tell the user: "dx PR skills support only scm.provider: ado (found: <value>)." No PR id yet, so write no result file.
 
 Also detects proposed code patches (unified diffs) in reviewer comments and offers to apply them — no need for a separate command.
 
@@ -68,6 +68,38 @@ git remote get-url origin
 Extract the repo name from the URL. Common ADO formats:
 - `vs-ssh.visualstudio.com:v3/<org>/<project>/<repo>` → repo name is the last segment
 - `<org>.visualstudio.com/<project>/_git/<repo>` → repo name after `_git/`
+
+## Before you stop
+
+**Start marker** — `dx-pr-answer` writes no progress file; leave `--progress-file` out.
+
+- **Single PR** (URL or id > 50): `--start` as soon as the id is parsed, before ToolSearch / ADO.
+- **List mode** (empty input or a count ≤ 50): repo resolve and `action: "list"` must run first. As soon as the list returns ids, `--start` each listed PR, including PRs later skipped for 0 threads. Do not wait until the user selects a PR, and do not `--start` before the list fetch.
+- Unselected PRs after the user picks a subset: write `--status done` with summary `not selected` for each started-but-unselected PR.
+
+`--id` is the PR number and must match `^[A-Za-z0-9][A-Za-z0-9_-]*$`. Do not invent a sentinel id for a run that never parsed a PR.
+
+```bash
+bash "${CLAUDE_PLUGIN_ROOT}/data/lib/run-result.sh" --start --skill dx-pr-answer --id <PR id>
+```
+
+Every exit that reached a PR id ends with the run-result write in `../../shared/run-result.md`. Multiple-PR mode: one result per PR. Never fail the skill because the result write failed.
+
+| Exit path | `--status` | `--verdict` | `--next` |
+|-----------|------------|-------------|----------|
+| Replies posted (and fixes applied, if any) | `done` | `pass` or `warn` per the Automation Return mapping | `none` |
+| Dry run | `done` | `pass` | `none` |
+| No open threads / Nothing to answer, PR id known | `done` | `pass` | `none` |
+| PR is not yours | `done` | `pass` | `none` |
+| Listed PR not selected by the user | `done` | `pass` | `none` |
+| Needs-human-input replies posted, or user declined posting, or cannot ask | `blocked` | `warn` | `/dx-pr-answer <id>` |
+| MCP tools cannot be loaded, after a PR id is known | `failed` | `fail` | `/dx-pr-answer <id>` |
+| ADO MCP unreachable or fatal error after the id is known | `failed` | `fail` | `/dx-pr-answer <id>` |
+| Provider is not `ado`, no PR id could be parsed, or MCP/list failed before any id was known | no result file | — | — |
+
+A run that reached a PR id and stops without the result write is a bug in the run, not a valid ending.
+
+If `mcp__ado__*` is missing or a required ADO call fails, retry `ToolSearch` once, then take the fatal-error row. MCP-load failure after a known id writes `--status failed --metric fail_at="Load MCP Tools"`. Do not fall back to `az repos` or `az devops`.
 
 ## Automation Mode (pipeline / orchestrated)
 
@@ -132,6 +164,8 @@ mcp__ado__repo_repository
 
 Save the `id` field — needed for all subsequent calls.
 
+On MCP failure after a PR id is known, write `--status failed --metric fail_at="Load MCP Tools"` per [Before you stop](#before-you-stop). If no id is known yet, write no result file. Do not fall back to `az`.
+
 ## 3. Fetch My PRs
 
 Detect the current user:
@@ -161,6 +195,8 @@ If not mine:
 This PR was created by <author> — not yours. Only your PRs can be answered. Use /dx-pr-review to review others' PRs instead.
 ```
 
+Write the run result, see [Before you stop](#before-you-stop).
+
 ### Multiple PR mode
 
 Fetch my active PRs:
@@ -173,6 +209,8 @@ mcp__ado__repo_pull_request
   status: "Active"
   top: <count>
 ```
+
+As soon as the list returns ids, `--start` each listed PR, see [Before you stop](#before-you-stop).
 
 ### Present PR List
 
@@ -194,6 +232,8 @@ Skip PRs with 0 active threads by default. If all PRs have 0 active threads:
 ```
 No open review threads on any of your <N> active PRs. Nothing to answer.
 ```
+
+Write the run result, see [Before you stop](#before-you-stop).
 
 ## 4. Check for Existing Session
 
@@ -809,7 +849,7 @@ Then (or immediately, in automation) follow `references/apply-fixes.md` for the 
 
 Machine-readable outcome for a tool that started this skill (dashboard, script, hub), per `../../shared/run-result.md`. Never fail the run because of it.
 
-**Start** — once per PR, when that PR is selected for processing (step 5):
+**Start** — see [Before you stop](#before-you-stop): single PR as soon as the id is parsed; list mode as soon as the list returns ids.
 
 ```bash
 bash "${CLAUDE_PLUGIN_ROOT}/data/lib/run-result.sh" --start --skill dx-pr-answer --id <PR id>
@@ -826,12 +866,7 @@ bash "${CLAUDE_PLUGIN_ROOT}/data/lib/run-result.sh" --skill dx-pr-answer --id <P
   --metric patches_applied=<n> --metric skipped=<n>
 ```
 
-| Exit | `--status` | `--next` |
-|------|------------|----------|
-| Replies posted (and fixes applied, if any) | `done` | `none` |
-| Threads left for a human (`needs-human-input`), or the user declined posting / cannot be asked | `blocked` | `/dx-pr-answer <id>` |
-| Nothing could be posted (ADO unreachable, fatal error) | `failed` | `/dx-pr-answer <id>` |
-Multiple-PR mode: one result per PR. Dry run → `done` with `--summary` saying nothing was posted.
+Exit paths and their `--status` / `--verdict` / `--next` are listed in [Before you stop](#before-you-stop). Multiple-PR mode: one result per PR. Dry run → `done` with `--summary` saying nothing was posted.
 
 
 ## Automation Return contract

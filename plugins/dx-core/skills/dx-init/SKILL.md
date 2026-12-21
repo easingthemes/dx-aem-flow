@@ -373,33 +373,15 @@ The Atlassian MCP server entry:
 
 **If both ADO code repos AND Jira tracker are used:** Both `ado` and `atlassian` entries should exist in `.mcp.json`. Do NOT remove the ADO entry when adding Atlassian.
 
-### 5g-ter. Generate VS Code MCP Config
+### 5g-ter. Legacy VS Code MCP Config
 
-VS Code Chat reads MCP servers from `.vscode/mcp.json` — it does NOT read the root `.mcp.json`. The format also differs: VS Code uses `"servers"` (not `"mcpServers"`).
+Root `.mcp.json` (`mcpServers`) is the only MCP file to write. Claude Code, Copilot CLI (the only file it reads since v1.0.22) and VS Code's Copilot harness all read it. `.vscode/mcp.json` (`servers`) is the editor-managed format of VS Code's deprecated Local harness (removed February 2027). **Do not create or write `.vscode/mcp.json`.**
 
-After generating/updating `.mcp.json` in steps 5g/5g-bis, mirror the same servers to `.vscode/mcp.json`:
-
-1. **Check if `.vscode/mcp.json` exists** (use Glob tool).
-2. **If it exists:** Read it. For each server in the root `.mcp.json`, check if a matching entry exists under `"servers"`. Add any missing entries. Do NOT remove existing VS Code-only entries (e.g., Playwright, BrowserMCP).
-3. **If it does not exist:** Create it.
-
-Convert the format: root `.mcp.json` uses `"mcpServers": {}`, VS Code uses `"servers": {}`. The server entries themselves are identical.
-
-Example — if root `.mcp.json` has:
-```json
-{ "mcpServers": { "ado": { "type": "stdio", "command": "npx", "args": ["-y", "@azure-devops/mcp", "<org>"] } } }
-```
-
-Then `.vscode/mcp.json` should have:
-```json
-{ "servers": { "ado": { "type": "stdio", "command": "npx", "args": ["-y", "@azure-devops/mcp", "<org>"] } } }
-```
-
-Same for Atlassian if present. Report "VS Code MCP config synced" or "Created .vscode/mcp.json".
+If `.vscode/mcp.json` already exists, read it. If a name under its `"servers"` is also under `"mcpServers"` in root `.mcp.json` (e.g. `ado`, `atlassian`), report: "`.vscode/mcp.json` repeats <names> from `.mcp.json` — remove them there, or run VS Code's MCP migration (Chat: Open Customizations → Migrations)". Do not edit the file: it may hold `${input:...}` secrets or VS Code-only servers that cannot migrate.
 
 ### 5g-quater. Configure VS Code Chat Settings
 
-VS Code Chat needs explicit settings to discover project instructions and plugin skills. After syncing MCP config (step 5g-ter), ensure `.vscode/settings.json` has the required Chat settings.
+VS Code Chat needs explicit settings to discover project instructions and plugin skills. After the MCP config check (step 5g-ter), ensure `.vscode/settings.json` has the required Chat settings.
 
 1. **Check if `.vscode/settings.json` exists** (use Glob tool).
 2. **If it exists:** Read it. Check if `chat.instructionsFilesLocations` and `chat.agentSkillsLocations` are present. Add any missing keys — do NOT overwrite existing settings.

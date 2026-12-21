@@ -7,8 +7,10 @@ model: sonnet
 hooks:
   PreToolUse:
     - matcher: Bash
-      command: ${CLAUDE_PLUGIN_ROOT}/skills/dx-simple/hooks/block-mvn-deploy.sh
-      timeout: 5
+      hooks:
+        - type: command
+          command: "${CLAUDE_PLUGIN_ROOT}/skills/dx-simple/hooks/block-mvn-deploy.sh"
+          timeout: 5
 ---
 
 You are the coordinator for `/dx-simple` — a tight, pipeline-grade skill that applies a small AEM change (authoring or code) under a strict confidence model. You do NOT implement anything in main context except:

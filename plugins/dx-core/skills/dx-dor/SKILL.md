@@ -23,6 +23,9 @@ digraph dx_dor {
     "Materialize comment → dor-report.md (Mode C)" [shape=box];
     "Parse wiki → build criteria" [shape=box];
     "Evaluate story against criteria" [shape=box];
+    "Facts to research?" [shape=diamond];
+    "Research facts" [shape=box];
+    "Filter questions" [shape=box];
     "Generate dor-report.md" [shape=box];
     "Post ADO comment" [shape=box];
     "Done" [shape=doublecircle];
@@ -39,10 +42,14 @@ digraph dx_dor {
     "Read checkbox state + compare story" -> "Changes detected?";
     "Changes detected?" -> "Re-fetch story + re-validate" [label="yes"];
     "Changes detected?" -> "Materialize comment → dor-report.md (Mode C)" [label="no"];
-    "Re-fetch story + re-validate" -> "Generate dor-report.md";
+    "Re-fetch story + re-validate" -> "Facts to research?";
     "Materialize comment → dor-report.md (Mode C)" -> "Done";
     "Parse wiki → build criteria" -> "Evaluate story against criteria";
-    "Evaluate story against criteria" -> "Generate dor-report.md";
+    "Evaluate story against criteria" -> "Facts to research?";
+    "Facts to research?" -> "Research facts" [label="yes"];
+    "Facts to research?" -> "Filter questions" [label="no"];
+    "Research facts" -> "Filter questions";
+    "Filter questions" -> "Generate dor-report.md";
     "Generate dor-report.md" -> "Post ADO comment";
     "Post ADO comment" -> "Done";
 }
@@ -105,7 +112,7 @@ Two change checks — either one triggers re-validation:
 
 - Re-fetch work item via MCP to get latest content (already fetched in "Fetch story" — reuse that data)
 - Update `$SPEC_DIR/raw-story.md` with fresh content
-- Re-run evaluation against wiki criteria
+- Re-run evaluation against wiki criteria, then continue with the same research + filter steps as a first run
 
 ### Materialize comment -> dor-report.md (Mode C)
 
@@ -127,7 +134,19 @@ Two change checks — either one triggers re-validation:
   - `recommended`: Pass or Warn
   - `human`: Warn always (needs human judgment)
 - Extract structured BA data (component, dialog, design, scope) per `references/wiki-parsing.md`
-- Generate open questions per pragmatism rules (read `rules/pragmatism.md`)
+- Draft candidate questions per `references/wiki-parsing.md` § Generate Open Questions; mark each a **fact** (code could answer) or a **business decision**
+
+### Facts to research?
+
+- **yes** if any candidate (or failed criterion, e.g. Change Type) is a fact; else **no**
+
+### Research facts
+
+- Per `references/wiki-parsing.md` § Research Candidates (read-only, ~5 lookups). Answered → Assumption with source
+
+### Filter questions
+
+- Apply all filters of `.ai/rules/pragmatism.md` (project override), else `../../rules/pragmatism.md`. Zero questions is the expected result for a clear story
 
 ### Generate dor-report.md
 
@@ -203,7 +222,7 @@ Detects existing `[DoRAgent]` comment. Checks for BA checkbox changes AND ticket
 
 - **Config-driven** — never hardcode wiki URLs, project names, or org details. Read everything from `.ai/config.yaml`.
 - **Idempotent** — safe to re-run. Detects existing comments and adapts (Mode A/B/C).
-- **Pragmatic questions** — self-discover answers before asking. Target 2-5 open questions, not an interrogation.
+- **Questions are optional** — no target count. Never invent scope, never offer options or recommendations; research facts instead of asking them.
 - **Interactive checkboxes** — ADO comments use `- [ ]` checkboxes so BAs can mark items resolved directly in ADO.
 - **Always use `[DoRAgent]` text signature** — never use HTML comments like `<!-- ai:role:dor-agent -->` for detection.
 

@@ -516,15 +516,20 @@ QA/stage Basic Auth is not configured here: dx-core's `basic-auth` rule (install
 Check if `AEM_INSTANCES` is already set in the shell environment:
 
 ```bash
-echo "$AEM_INSTANCES"
+[ -n "${AEM_INSTANCES:-}" ] && echo set || echo unset
 ```
+
+Never print the value itself: it holds passwords.
 
 1. **If set:** Report: "AEM_INSTANCES detected in shell environment — AEM MCP will use it." Skip items 2–3; still run the note below.
 
 2. **If not set:** Print setup instructions:
 
    ```
-   AEM MCP requires the AEM_INSTANCES environment variable.
+   AEM MCP reads the AEM_INSTANCES environment variable. In Claude Code you can set
+   the plugin's `aem_instances` option instead (/plugin configure dx-aem@<marketplace>);
+   the env var wins when both are set. Copilot CLI uses the env var only.
+   With neither, the server uses its defaults (http://localhost:4502, admin/admin).
    Add to your shell profile (~/.bashrc or ~/.zshrc):
 
      export AEM_INSTANCES="local:http://localhost:4502:admin:admin"

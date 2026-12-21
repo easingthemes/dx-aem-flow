@@ -10,9 +10,9 @@ AUDIT="$HERE/../playwright-owner-audit.sh"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 OLD='mcp__plugin_dx-aem''_playwright'   # split: repo-wide grep for it should find only history
 
-PASS=0; FAIL=0
+PASSED=0; FAIL=0
 check() { # check <label> <want> <got>
-  if [ "$2" = "$3" ]; then echo "  ok   $1"; PASS=$((PASS+1)); else echo "  FAIL $1 (want [$2], got [$3])"; FAIL=$((FAIL+1)); fi
+  if [ "$2" = "$3" ]; then echo "  ok   $1"; PASSED=$((PASSED+1)); else echo "  FAIL $1 (want [$2], got [$3])"; FAIL=$((FAIL+1)); fi
 }
 
 seed() { # seed <dir> — a project with old names in all three places + a foreign server
@@ -105,5 +105,5 @@ check "sed fails: file unchanged" 2 "$(grep -cE "$OLD(__|\")" "$P/.claude/settin
 # 7. Usage error
 bash "$AUDIT" --bogus >/dev/null 2>&1; check "unknown option: exit 2" 2 "$?"
 
-echo "playwright-owner-audit: $PASS passed, $FAIL failed"
+echo "playwright-owner-audit: $PASSED passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

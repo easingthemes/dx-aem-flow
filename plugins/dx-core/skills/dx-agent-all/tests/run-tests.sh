@@ -9,10 +9,10 @@ CHECK="$SCRIPT_DIR/../scripts/prepared-check.sh"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
-PASS=0
+PASSED=0
 FAIL=0
 check() {  # check <name> <expected> <actual>
-  if [ "$2" = "$3" ]; then echo "PASS: $1"; PASS=$((PASS+1))
+  if [ "$2" = "$3" ]; then echo "PASS: $1"; PASSED=$((PASSED+1))
   else echo "FAIL: $1"; echo "  expected [$2], got [$3]"; FAIL=$((FAIL+1)); fi
 }
 val() {  # val <key> <output>
@@ -80,5 +80,5 @@ touch "$SPEC/docs/plan-wiki.md"
 check "plan-wiki.md: PLAN_WIKI yes" "yes" "$(val PLAN_WIKI "$(bash "$CHECK" "$SPEC")")"
 
 echo "---"
-echo "Total: $((PASS+FAIL)), Pass: $PASS, Fail: $FAIL"
+echo "Total: $((PASSED+FAIL)), Pass: $PASSED, Fail: $FAIL"
 [ "$FAIL" -eq 0 ]

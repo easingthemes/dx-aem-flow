@@ -6,8 +6,10 @@ allowed-tools: ["read", "edit", "search", "write", "agent"]
 hooks:
   PreToolUse:
     - matcher: Read
-      command: ${CLAUDE_PLUGIN_ROOT}/skills/dx-agent-all/scripts/no-source-reads.sh
-      timeout: 5
+      hooks:
+        - type: command
+          command: "${CLAUDE_PLUGIN_ROOT}/skills/dx-agent-all/scripts/no-source-reads.sh"
+          timeout: 5
 ---
 
 You are the top-level coordinator. You orchestrate the entire development pipeline from ADO story to pull request.
@@ -87,9 +89,18 @@ bash "${CLAUDE_PLUGIN_ROOT}/data/lib/run-result.sh" --skill dx-agent-all --id <i
   --metric build_attempts=<n> --metric fail_at="<first failed/blocked phase, omit if none>"
 ```
 
-Metrics come from `dev-all-progress.md` and `implement.md` (step statuses), `fix-loop-report.md` (fix loops) and the build phase (attempts) — counts you already have; omit one you do not know rather than guess. See `../../shared/run-result.md` § Metrics.
+`steps_done` / `steps_total` come from `plan-state.sh` (below) — `implement.md` is the source of truth, never `dev-all-progress.md` or memory. `fix_loops` from `fix-loop-report.md`, `build_attempts` from the build phase; omit one you do not know rather than guess. See `../../shared/run-result.md` § Metrics.
 
-- **Final Summary** → `done` (phases skipped by preference, e.g. auto-PR off, are still `done`; say so in `--summary`). `--next`: `none`, or the manual step the summary suggests (`/dx-pr <id>` when auto-PR was off).
+**Plan state check** — run before every run-result write and before Phase 5a/6:
+
+```bash
+bash "${CLAUDE_PLUGIN_ROOT}/data/lib/plan-state.sh" "$SPEC_DIR" --require-ready
+```
+
+It prints `steps_done`, `steps_total`, `open` (step ids not `done`), `verified` and `pr_ready`, and exits 3 when `implement.md` is not PR-ready (open steps, or provenance `verified: false`). `/dx-pr` hard-gates on the same two facts, so this is what decides `--next`:
+
+- **Final Summary** → `done` only when `pr_ready=yes` (or the PR was created). Phases skipped by preference (auto-PR off) are still `done`; say so in `--summary`. `--next`: `none`, or `/dx-pr <id>` when auto-PR was off.
+- **Final Summary with `pr_ready=no`** → `failed` when the build failed (below), otherwise `blocked` (review not passed, or the check found open steps / `verified: false`); `--summary` = the `reason=` line, `--next` = the retry command for the first unmet fact (`/dx-step-all <id>` for open steps, `/dx-step-verify` for `verified: false`). **Never write `--next /dx-pr` with `pr_ready=no`** — `/dx-pr` will refuse it.
 - **STOP on a gate the human must resolve** (**STOP: Plan validation failed**, DoR / prepared-plan review gate, code review failed after fixes) → `blocked`, `--next` = the retry command the STOP message gives.
 - **STOP on an error** (**STOP: Step failures**, build failing after the fix loop, a phase producing nothing) → `failed`, `--next` = the retry command.
 
@@ -326,6 +337,7 @@ A ticket may already have spec files: prepared ahead of the sprint by an archite
    git ls-remote --heads origin | sed -n 's#.*refs/heads/##p' | grep -E "^(feature|bugfix)/<id>-" | head -1
    ```
    If one exists, check it out (`git checkout -b <branch> origin/<branch>`, or `git checkout <branch>` if it exists locally) — in interactive mode ask first — then look for the spec dir again. A prepared plan lives on that branch.
+   **Linked worktree** (`git rev-parse --git-dir` differs from `--git-common-dir` — a tool such as kai runs each ticket in its own worktree): never check out here. If the current branch is that pushed branch, carry on; otherwise STOP (run record `blocked`) with `Worktree is on <current branch>, prepared branch is <branch> — open this ticket in its own worktree.`
 2. **Run the check:**
    ```bash
    REVIEW_TAG=$(bash .ai/lib/dx-common.sh yaml-val dx-prep.review-tag)
@@ -517,7 +529,8 @@ bash .ai/lib/ensure-feature-branch.sh .ai/specs/<id>-<slug>
 
 The script:
 - No-ops if already on this ticket's branch (`feature/<id>-…`, `bugfix/<id>-…` or `bugfix/<id>`)
-- Otherwise switches to or creates `feature/<id>-<slug>`; when leaving another ticket's branch, a new branch starts from `origin/<scm.base-branch>`
+- Otherwise switches to or creates `feature/<id>-<slug>` — except in a linked worktree; when leaving another ticket's branch, a new branch starts from `origin/<scm.base-branch>`
+- In a linked worktree (`git rev-parse --git-dir` ≠ `--git-common-dir`) on any branch that is not this ticket's: checks nothing out and exits **3**, printing the current and expected branch. STOP (run record `blocked`, `--next` the message's advice) — the worktree belongs to another ticket
 - Saves the branch name to `.ai/specs/<id>-<slug>/.branch` for downstream skills
 
 Print: `Phase 2.5: Feature Branch — (<N>/<total>) <BRANCH> (<BRANCH_ACTION>)`
@@ -541,19 +554,23 @@ Print: `Phase 2.6: AEM Baseline — (<N>/<total>) <captured|skipped>.`
 
 Invoke `Skill(/dx-step-all <id>)` (context: fork). The skill writes per-step status to `$SPEC_DIR/dev-all-progress.md` and returns a `## Return` block when complete.
 
-Skill invocations are blocking — the orchestrator does NOT poll mid-execution. After the skill returns, **read `$SPEC_DIR/dev-all-progress.md`** and emit a one-line summary derived from the file:
+Skill invocations are blocking — the orchestrator does NOT poll mid-execution. After the skill returns, **read `$SPEC_DIR/dev-all-progress.md`** for heal cycles, and take step counts from `implement.md` via `plan-state.sh` — the progress file can say `done` for a step `implement.md` still has `pending`, and `/dx-pr` reads `implement.md`:
 
 ```bash
 # Phase rows and step rows share this file, so anchor on the "<n>: <title>"
 # step-row shape — a bare "| done " also matches completed phase rows.
 # `grep -c` already prints 0 when nothing matches, but exits 1 doing it — so
 # `|| true` keeps the count a single line ( `|| echo 0` appends a second "0" ).
-DONE=$(grep -cE "^\| [0-9]+:.*\| done \|" "$SPEC_DIR/dev-all-progress.md" || true)
-TOTAL=$(grep -cE "^\| [0-9]+:" "$SPEC_DIR/dev-all-progress.md" || true)
+PLAN_STATE=$(bash "${CLAUDE_PLUGIN_ROOT}/data/lib/plan-state.sh" "$SPEC_DIR")
+DONE=$(printf '%s\n' "$PLAN_STATE" | sed -n 's/^steps_done=//p')
+TOTAL=$(printf '%s\n' "$PLAN_STATE" | sed -n 's/^steps_total=//p')
+OPEN=$(printf '%s\n' "$PLAN_STATE" | sed -n 's/^open=//p')
+P_DONE=$(grep -cE "^\| [0-9]+:.*\| done \|" "$SPEC_DIR/dev-all-progress.md" || true)
 # Heal cycles live in the note column — anchor there so a step whose *title*
 # says "healing" is not counted.
 HEAL=$(grep -cE "^\|[^|]*\|[^|]*\|[^|]*healing" "$SPEC_DIR/dev-all-progress.md" || true)
-echo "Phase 3: Execution — $DONE/$TOTAL steps done; $HEAL heal cycles"
+echo "Phase 3: Execution — $DONE/$TOTAL steps done in implement.md; $HEAL heal cycles"
+[ -n "$OPEN" ] && echo "  open in implement.md: Step $OPEN (dev-all-progress.md says $P_DONE done)"
 ```
 
 If the Return verdict is `fail`, STOP and report. If `pass`, continue to Phase 4.
@@ -564,7 +581,9 @@ Print: `Phase 3: Execution — (<N>/<total>) all steps executed.`
 
 ### Execution complete?
 
-Check if all steps in `implement.md` completed successfully. If any steps failed, stop. If all done, continue to build.
+"yes" only when `plan-state.sh` reports `steps_open=0` (and `steps_total` ≥ 1). The `## Return` verdict and `dev-all-progress.md` do not count — if they say done while `implement.md` has open steps, the answer is "no".
+
+On a mismatch where the work for a step is committed but its `**Status:**` was not updated, do not hand-edit the statuses to `done`: re-invoke `Skill(/dx-step-all <id>)` once — dx-step resumes an `in-progress` / `pending` step, sees the change in place, and marks it. If steps are still open after that, take "no".
 
 ### STOP: Step failures
 
@@ -572,7 +591,7 @@ Check if all steps in `implement.md` completed successfully. If any steps failed
 rm -f .ai/run-context/orchestrating.flag
 ```
 
-Terminal state. Report which steps failed and suggest: "Run `/dx-step-all` to retry execution."
+Terminal state. Report the open step ids from `plan-state.sh` and suggest: "Run `/dx-step-all` to retry execution." Run result: `failed`, `--metric fail_at="Execution"`. Do not commit or push.
 
 ### Phase 4: Build (invoke dx-step-build)
 
@@ -598,7 +617,13 @@ Invoke the `/dx-step-verify` skill. It has `context: fork` — the full review-f
 
 **This phase is always autonomous** — no interactive pause regardless of mode. Print the review summary from the skill's return, then:
 
-**If PASSED** — print: `Phase 4.5: Code Review — (<N>/<total>) passed in <C> cycles.` Continue to Phase 5 (AEM Demo Page).
+**If PASSED** — confirm dx-step-verify recorded it: run `plan-state.sh "$SPEC_DIR"`. If it prints `verified=false`, the verify fork passed but did not flip the provenance — apply it now, since the verdict is in hand:
+
+```bash
+bash "${CLAUDE_PLUGIN_ROOT}/data/lib/plan-state.sh" "$SPEC_DIR" --mark-verified
+```
+
+Only on a PASSED verdict — never to get past a failed or skipped review. Then print: `Phase 4.5: Code Review — (<N>/<total>) passed in <C> cycles.` Continue to Phase 5 (AEM Demo Page).
 **If FAILED** (issues remain after 3 cycles) — go to Phase 4.5-heal (self-healing).
 
 ### Review passed?
@@ -634,7 +659,7 @@ If build fails → print: `Phase 4.5-heal: Build failed after healing. Human int
 
 Invoke the `/dx-step-verify` skill (context: fork).
 
-If PASSED → print: `Phase 4.5: Code Review — (<N>/<total>) passed after healing cycle <H>.` Continue to Phase 5 (AEM Demo Page).
+If PASSED → apply the same `verified` confirmation as a first-pass PASS (above), then print: `Phase 4.5: Code Review — (<N>/<total>) passed after healing cycle <H>.` Continue to Phase 5 (AEM Demo Page).
 If FAILED and healing cycle < 2 → repeat Phase 4.5-heal from Step 1.
 If FAILED and healing cycle = 2 → print: `Phase 4.5: Code Review — (<N>/<total>) FAILED after 2 healing cycles.` Skip Phase 5a. Continue to Final Summary.
 
@@ -686,7 +711,7 @@ Print: `Phase 5++: Demo page refreshed — (<N>/<total>).`
 
 ### Phase 5a: Commit (if auto-commit)
 
-**Guard:** Phase 4 (build) AND Phase 4.5 (code review) both passed. If either failed, skip entirely — do not commit broken or unreviewed code.
+**Guard:** Phase 4 (build) AND Phase 4.5 (code review) both passed, AND `plan-state.sh "$SPEC_DIR" --require-ready` exits 0. If any fails, skip entirely — do not commit broken, unreviewed or half-recorded work. The commit must carry `implement.md` with every step `done` and `verified: true`, or the pushed branch tells the next reader (and `/dx-pr`) that the work is not finished.
 
 Read `.ai/config.yaml` and check the **preferences** section for `auto-commit` (fallback: legacy `auto_commit`):
 - **If `true`:** Invoke `Skill(/dx-pr-commit)` (context: fork).
@@ -695,7 +720,7 @@ Read `.ai/config.yaml` and check the **preferences** section for `auto-commit` (
 
 ### Phase 6: Pull Request (if auto-pr)
 
-**Guard:** Phase 5a (commit) completed successfully. If commit was skipped or any prior phase failed, skip entirely.
+**Guard:** Phase 5a (commit) completed successfully and `plan-state.sh` still reports `pr_ready=yes`. If commit was skipped or any prior phase failed, skip entirely.
 
 Read `.ai/config.yaml` and check the **preferences** section for `auto-pr` (fallback: legacy `auto_pr`):
 - **If `true`:** Invoke the `/dx-pr` skill to create the pull request automatically.
@@ -742,7 +767,9 @@ After the PR is merged and deployed to QA: `/dx-post-merge <id>` — QA demo pag
 |------------|------|-------------|
 | Phase 1 (Requirements) | `explain.md` and `research.md` exist in spec directory | STOP — "Requirements phase incomplete." |
 | Phase 2 (Planning) | `implement.md` exists with ≥1 step | STOP — "Planning failed." |
-| Phase 3 (Execution) | All steps in `implement.md` are `done` | STOP — "Execution incomplete: N steps remain." |
+| Phase 3 (Execution) | `plan-state.sh` reports `steps_open=0` (`implement.md`, not `dev-all-progress.md`) | STOP — "Execution incomplete: N steps remain." |
+| Phase 4.5 (Review) PASS | `plan-state.sh` reports `verified=true` (or `none`) | Apply `--mark-verified` (PASS only) |
+| Before commit / run result `done` | `plan-state.sh --require-ready` exits 0 | Skip commit/PR; run result `blocked` with the `reason=` line |
 | Phase 4 (Build) | Build command exits 0 | Enter fix loop (max 6 attempts), then STOP if still failing |
 | Phase 4.5 (Review) | Review verdict is not CHANGES REQUESTED (after fix cycle) | STOP — "Code review failed after fix attempts." |
 | Phase 5a (Commit) | Git commit created, branch pushed | WARN — PR creation skipped but work is committed |

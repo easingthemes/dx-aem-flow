@@ -8,9 +8,9 @@ UP="$HERE/../upload-attachment.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-PASS=0 FAIL=0
+PASSED=0 FAIL=0
 check() { # name expected actual
-  if [ "$2" = "$3" ]; then PASS=$((PASS + 1)); else FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$1" "$2" "$3"; fi
+  if [ "$2" = "$3" ]; then PASSED=$((PASSED + 1)); else FAIL=$((FAIL + 1)); printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$1" "$2" "$3"; fi
 }
 command -v jq >/dev/null 2>&1 || { echo "upload-attachment: jq missing, skipped"; exit 0; }
 
@@ -132,5 +132,5 @@ bash "$UP" --org https://o --project p --id 12a --file "$TMP/shot.png" >/dev/nul
 bash "$UP" --org https://o --project p --id 1 --file "$TMP/missing.png" >/dev/null 2>&1; check "usage: missing file exits 1" 1 "$?"
 check "usage: no request sent" 0 "$( [ -f "$LOG" ] && wc -l < "$LOG" | tr -d ' ' || echo 0)"
 
-echo "upload-attachment: $PASS passed, $FAIL failed"
+echo "upload-attachment: $PASSED passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]
