@@ -1,3 +1,10 @@
+## [6.12.9](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.8...v6.12.9) (2026-12-21)
+
+
+### Bug Fixes
+
+* **dx-simple:** make classify-work.sh work on macOS bash 3.2 ([#317](https://github.com/easingthemes/dx-aem-flow/issues/317)) ([db96c47](https://github.com/easingthemes/dx-aem-flow/commit/db96c47a8a7ca09d2b569b080b79c6a3fa15f9e0))
+
 ## [6.12.8](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.7...v6.12.8) (2026-12-19)
 
 
