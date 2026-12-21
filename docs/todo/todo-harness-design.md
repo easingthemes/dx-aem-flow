@@ -352,6 +352,8 @@ Added from [2026-06-15-dev-agency-harness-review.md](../research/2026-06-15-dev-
 
 ### 10. Stop-Hook Verification Loop (Victory-Declaration Bias)
 
+**Update 2026-12-21 ([2026-12-21 check](../research/2026-12-21-claude-code-best-practices-check.md)):** `/dx-init` installs `stop-guard.sh`, which already blocks once on unfinished plan steps, uncommitted source, secrets and conflicts. Missing: a check that verify ran. Add it there, not as a new hook. The snippet below never fires: the `*` is inside quotes, so `-f` looks for a literal name, and nothing in the plugins sets `DX_TICKET`. Decide with #242 first, which wants fewer verification layers.
+
 **What LangChain proved (March 2026):** Their coding agent jumped 30th → 5th on Terminal Bench 2.0 without changing the model. The primary lever was a **self-verification system prompt loop** that ran before the agent declared done. Hooks enforced it.
 
 **The failure mode it fixes:** "Victory declaration bias" — agents frequently mark tasks complete without verifying the outcome. Confirmed as the #1 production failure mode across multiple teams.
