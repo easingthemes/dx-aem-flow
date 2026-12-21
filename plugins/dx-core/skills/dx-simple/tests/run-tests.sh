@@ -417,6 +417,25 @@ chmod +x "$TMP/nobc/bc"
 run "classify: still works without bc dependency" \
   bash -c "PATH=$TMP/nobc:\$PATH $SCRIPTS/classify-work.sh $TMP/parsed2.yaml $FIXTURES/dialog-map.json $FIXTURES/file-list.json $TMP/plan3.json"
 
+# Fix #4: every keyword cluster maps to its own field-name regex (the lookup must also
+# work on bash 3.2, the macOS /bin/bash, which has no associative arrays)
+cat > "$TMP/dialog-clusters.json" <<'EOF'
+{"jcr-path": "/content/x", "resource-type": "mysite/components/x",
+ "fields": {"ariaLabel": "textfield", "bgToken": "select", "marginTop": "select", "bodyCopy": "textarea", "iconRef": "pathfield"},
+ "values": {}}
+EOF
+while IFS='|' read -r what field; do
+  sed "s/^what:.*/what: $what/" "$TMP/parsed2.yaml" > "$TMP/cluster.yaml"
+  run "classify: '$what' picks $field" \
+    bash -c "$SCRIPTS/classify-work.sh $TMP/cluster.yaml $TMP/dialog-clusters.json $FIXTURES/file-list.json $TMP/cluster.json && jq -e '.authoring[0].property == \"$field\"' $TMP/cluster.json"
+done <<'EOF'
+Add an accessibility name|ariaLabel
+Use the dark background|bgToken
+Increase the padding|marginTop
+Swap the logo|iconRef
+Fix the wording|bodyCopy
+EOF
+
 # ===== block-mvn-deploy hook tests =====
 HOOK="$SCRIPT_DIR/../hooks/block-mvn-deploy.sh"
 
