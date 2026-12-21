@@ -60,15 +60,6 @@ if echo "$WHAT_LC" | grep -qE 'css[[:space:]]+class|class[[:space:]]+name|add[[:
   CSS_CLASS_HIT=1
 fi
 
-# Field-name regex per cluster (matched against dialog field NAMES, not what).
-declare -A PATTERNS=(
-  ["aria-label"]='aria.*label|accessibility.*label|screen.?reader'
-  ["color-token"]='color|bg|background|fill'
-  ["spacing"]='spacing|margin|padding'
-  ["copy"]='text|heading|title|body|copy'
-  ["icon"]='icon|(logo|image).?(ref|path)'
-)
-
 # Decide which cluster best fits the what text.
 # (Order matters when the description uses overlapping words — aria > copy.)
 CLUSTER=""
@@ -84,8 +75,16 @@ elif echo "$WHAT_LC" | grep -qE 'rename|label|heading|title|copy|text|wording|me
   CLUSTER="copy"
 fi
 
+# Field-name regex per cluster (matched against dialog field NAMES, not what).
+# A case, not an associative array: macOS /bin/bash is 3.2 and has no `declare -A`.
 PATTERN=""
-[[ -n "$CLUSTER" ]] && PATTERN="${PATTERNS[$CLUSTER]:-}"
+case "$CLUSTER" in
+  aria-label)  PATTERN='aria.*label|accessibility.*label|screen.?reader' ;;
+  color-token) PATTERN='color|bg|background|fill' ;;
+  spacing)     PATTERN='spacing|margin|padding' ;;
+  copy)        PATTERN='text|heading|title|body|copy' ;;
+  icon)        PATTERN='icon|(logo|image).?(ref|path)' ;;
+esac
 
 AUTH_FIELD=""
 AUTH_TYPE=""
