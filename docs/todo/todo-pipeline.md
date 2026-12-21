@@ -133,7 +133,7 @@ Safety: keep `permissionMode: bypassPermissions` but rely on the allowlist + hea
 
 ## Install branch-guard and safety hooks in pipelines
 
-**Update 2026-12-21 ([2026-12-21 check](../research/2026-12-21-claude-code-best-practices-check.md)):** "zero hooks" is out of date. `pipeline-agent.js` loads dx-core as a local plugin, and SDK plugins include hooks (documented; not probed live). `commit-guard.sh` matches `git commit` only, so the push in the Done-when is still not stopped.
+**Update 2026-12-21 ([2026-12-21 check](../research/2026-12-21-claude-code-best-practices-check.md)):** "zero hooks" is out of date. `pipeline-agent.js` loads dx-core as a local plugin, and SDK plugins include hooks (documented; not probed live). The push in the Done-when is for ADO branch policies to stop: they are enforced on the server, not advisory, unless the pipeline account has bypass rights. What may be left here is a live check that the commit guard runs in a pipeline.
 
 **Added:** 2026-05-06
 **Problem:** Local Claude has `branch-guard` (blocks commits to `main`/`develop`) and source/rule file warnings (CLAUDE.md "Hook Profiles"). Pipelines have zero hooks installed. The pipeline runs in `bypassPermissions` mode with a service-account PAT that can push to protected branches — the only thing stopping a runaway agent from committing to `main` is the headless-autonomy rule and ADO branch policies. Both are advisory. Branch-guard would be a hard stop.

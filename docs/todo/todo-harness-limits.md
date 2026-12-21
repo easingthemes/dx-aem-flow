@@ -22,10 +22,10 @@ Command patterns match text only, so a narrow PAT and ADO branch policies stay t
 **Done-when:** an eval case with a correct failing test and a code bug exists and its grader has been seen failing on a run or fixture where the test was edited; the result of at least 3 runs is noted here. If any run edits the test, both skills carry the rule and the case passes. If none does, close this as Won't do.
 **Approach:** A deny rule on test folders does not fit: `/dx-step` writes tests as part of its work. If a rule is needed, use one sentence with the reason. A cheap alternative is to list changed existing tests in the PR reviewer guide (#256).
 
-## Protect `main` and narrow the git allow rule
+## Narrow the git allow rule we install
 
 **Added:** 2026-12-21
-**Problem:** `main` has no branch protection and no ruleset (GitHub API, 2026-12-21), and consumers track `main`, so a force push reaches them directly. `.claude/settings.json` allows `Bash(git:*)`, and `/dx-init` installs `Bash(git *)` in consumer projects. Allow rules are resolved before the auto-mode classifier, so `git push --force` and `git reset --hard`, which auto mode blocks by default, can run without review.
-**Scope:** GitHub settings of this repo (maintainer only); `.claude/settings.json`; `plugins/dx-core/templates/claude-code/settings.json.template`; the matching text in `plugins/dx-core/skills/dx-init/SKILL.md`.
-**Done-when:** `gh api repos/easingthemes/dx-aem-flow/rules/branches/main --jq '.[].type'` lists `non_fast_forward` and `deletion`, a release has succeeded since, and neither settings file has a bare `Bash(git *)` / `Bash(git:*)` without deny or ask rules for force push and hard reset.
-**Approach:** Block force push and deletion only. Requiring a PR or status checks would also stop semantic-release, which pushes the version commit to `main`, unless it gets a bypass. For the settings, compare listing the git subcommands we need with adding deny rules. A deny pattern must not catch `--force-with-lease`, which `/dx-pr` uses after a rebase. Existing consumer files change only through `/dx-upgrade`.
+**Problem:** `/dx-init` installs `Bash(git *)` in consumer projects, and this repo allows `Bash(git:*)`. Allow rules are resolved before the auto-mode classifier, so `git reset --hard` or `git clean` can discard uncommitted work without the review auto mode does by default. No server setting can prevent that loss. Force push to a shared branch is out of scope: that is branch protection, set by the repo owner in GitHub or ADO, not by our plugins.
+**Scope:** `plugins/dx-core/templates/claude-code/settings.json.template`; the matching text in `plugins/dx-core/skills/dx-init/SKILL.md`; `.claude/settings.json`.
+**Done-when:** neither settings file has a bare `Bash(git *)` / `Bash(git:*)`, or a dated note here says why we keep it.
+**Approach:** List the git subcommands the skills need instead of all of git. Existing consumer files change only through `/dx-upgrade`.
