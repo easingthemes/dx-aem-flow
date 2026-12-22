@@ -1,3 +1,10 @@
+## [6.12.11](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.10...v6.12.11) (2026-12-22)
+
+
+### Bug Fixes
+
+* **dx-hub:** dx-pr stops in hub mode, fixes from the dx-hub audit ([#322](https://github.com/easingthemes/dx-aem-flow/issues/322)) ([d274c04](https://github.com/easingthemes/dx-aem-flow/commit/d274c042210230a894a0a958d14c04b7df0eb396))
+
 ## [6.12.10](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.9...v6.12.10) (2026-12-22)
 
 
