@@ -26,8 +26,6 @@ Four Claude Code plugins for AI-assisted Azure DevOps development workflows. The
 - **dx-automation** (`plugins/dx-automation/`) — Autonomous AI agents (DoR checker, DoD checker, DoD fixer, PR reviewer, PR answerer, BugFix agent, QA agent, DevAgent, DOCAgent, Estimation, SimpleAgent) running 24/7 as ADO pipelines. **Azure-native Service Hooks are the default trigger path and need no AWS at all; the Lambda router is optional, for teams that want central dedupe, rate limits and token-budget gating.** **SimpleAgent, BugFix, DoR and the multi-repo hub router ship with their own `resources.webhooks` listener (no Lambda)** — a work-item comment containing the agent's token (`@kai-simple`, `@kai-bugfix` on a Bug, `@kai-dor` on a User Story) fires the pipeline directly via its `resources.webhooks` Incoming WebHook. BugFix (`/dx-bug-all`) adds full resumable recovery over its triage→verify→fix steps (the per-ticket `bugfix/<id>-*` branch is the durable state store; `dx-bug-all.recovery.*` config); DoR is a stateless check (no recovery). The remaining WI agents (DoD, DoD fixer, QA, DevAgent, DOCAgent, Estimation) have no listener of their own yet — Azure-native they run via `ado-cli-hub.yml`, the hub router that resolves the agent from `agents.json` and fans out per repo, which is the Azure-native equivalent of `wi-router.mjs`; a per-agent hook means adding a `resources.webhooks` block mirroring `ado-cli-dor.yml`. PR Reviewer runs from an ADO build validation policy and never used AWS. PR Answerer is the one agent still Lambda-only, because its identity / self-comment / bot-loop gates live in `pr-router.mjs`. Do not describe Lambda as the default or as required. Requires dx. Skills prefixed `auto-*`.
   - **SimpleAgent** (`@kai-simple` comment trigger) applies small AEM changes (a11y / color / spacing / copy) by splitting work into authoring (AEM MCP write) or code (file edits → PR) paths. 9 confidence gates; ≤5 files / ≤50 lines / ≤10 JCR writes. Backed by the `/dx-simple` skill in dx-core. **Trigger is fully Azure-native (no Lambda):** a comment containing the configured token (default `@kai-simple`; `dx-simple.recovery.trigger-token`) on the work item fires an ADO **Service Hook** (event *work item commented on*, filter *comment contains the token*) → an **Incoming WebHook service connection** → the pipeline's `resources.webhooks` listener. The **same event covers both the first run and recovery** — the Lambda `wi-router.mjs` is **not** in this path (its `AGENTS` array has no `simple` entry). **Resumable recovery (TODO #141):** the per-ticket git branch is a durable state store — every phase/gate checkpoints `resume-state.json` (via `scripts/save-state.sh`); Phase 0 (`scripts/resume-check.sh`) discovers the branch by anchored ticket-id match and dispatches on `status` (fresh run vs. resume). A blocked/crashed run resumes when a human replies the token again. Token + attempt cap are config (`dx-simple.recovery.*`); requires `.ai/specs/` tracked in git; recovery is **human-re-triggered, never automatic**.
 
-AEM project knowledge (seed data) is now built into dx-aem — no separate plugin needed.
-
 ## Testing Changes
 
 ```bash
@@ -51,7 +49,7 @@ No compilation step. Verification happens at four levels:
 | Level | What it checks | How |
 |-------|----------------|-----|
 | Structural | naming, frontmatter, manifest/version consistency, collisions, plus Claude Code's own manifest/hook schema (`claude plugin validate --json` via `scripts/check-plugin-schema.sh`; CI installs a pinned CLI) | `scripts/validate-*.sh` — runs in CI on every PR |
-| Helper scripts | deterministic bash in `skills/*/scripts/`, `data/lib/` and `scripts/` | any `run-tests.sh` or `*.test.sh` under `plugins/` or `scripts/` — **discovered** and run in CI on every PR (14 today) |
+| Helper scripts | deterministic bash in `skills/*/scripts/`, `data/lib/` and `scripts/` | any `run-tests.sh` or `*.test.sh` under `plugins/` or `scripts/` — **discovered** and run in CI on every PR |
 | JS units | deterministic JS in `plugins/dx-core/data/lib/`, the `dx-automation` Lambda routers, and `cli/` | any `*.test.js` under `plugins/` or `cli/` — **discovered** and run in CI on every PR via `node --test` |
 | Behavioral (evals) | does the skill actually produce the right result | `claude plugin eval` against `plugins/<plugin>/evals/` — **not** wired to CI (billed agent runs) |
 
@@ -61,9 +59,9 @@ No compilation step. Verification happens at four levels:
 
 Everything not covered above is still manual — run the skill in a test project and check that config is read correctly, output files land in expected locations, and no hardcoded values leak in.
 
-**A structural check cannot tell you a script works.** The four `validate-*.sh` read frontmatter, manifests and counts; they pass happily over a script that dies on its first call. The suites above were local-only until 2026-09-17, and in that window a corrupt test fixture sat red on `main` and two fatal defects in `.ai/lib` shipped in a release ([#197](https://github.com/easingthemes/dx-aem-flow/pull/197), [#198](https://github.com/easingthemes/dx-aem-flow/pull/198)). Two habits follow: a change to anything under `data/lib/` or `skills/*/scripts/` needs its suite run, and `node --check` / `bash -n` are **not** verification — they parse syntax and cannot see a rejected argument, a schema change, or a wrong enum value. Run the thing.
+**A structural check cannot tell you a script works.** The four `validate-*.sh` read frontmatter, manifests and counts; they pass happily over a script that dies on its first call. Two habits follow: a change to anything under `data/lib/` or `skills/*/scripts/` needs its suite run, and `node --check` / `bash -n` are **not** verification — they parse syntax and cannot see a rejected argument, a schema change, or a wrong enum value. Run the thing.
 
-**CI discovers suites, it does not list them.** `validate.yml` globs for `*.test.js` under `plugins/` and `cli/`, and for `run-tests.sh` / `*.test.sh` under `plugins/` **and `scripts/`** (the validators are scripts too, and a validator nobody has watched fail is indistinguishable from a blind one — `scripts/validate-skills.test.sh`), so a new suite is picked up with no workflow change — a hardcoded list is how suites go unrun in the first place (that PR shipped with three of the six wired in, and review found a fourth before discovery found all six). The constraint this places on a new suite: **it must be hermetic** — no live ADO, AEM, or network, and no dependence on ambient git config. The existing suites seed throwaway git repos and set `user.email`/`user.name` per repo; they pass with `GIT_CONFIG_GLOBAL=/dev/null` and an empty `HOME`. Two patterns worth copying: `cli/test/helpers.js` also sets an unroutable `http.proxy` on each fixture repo so `git remote set-head origin --auto` fails instantly instead of dialling a real host, and `plugins/dx-automation/data/lambda/__tests__/helpers.js` clears `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` so dedupe, rate-limit and DLQ take their fail-open path and stub `globalThis.fetch` for the one remaining outbound call. A check that needs a live service belongs in a skill, not in a `*.test.sh`.
+**CI discovers suites, it does not list them.** `validate.yml` globs for `*.test.js` under `plugins/` and `cli/`, and for `run-tests.sh` / `*.test.sh` under `plugins/` **and `scripts/`** (the validators are scripts too, and a validator nobody has watched fail is indistinguishable from a blind one — `scripts/validate-skills.test.sh`), so a new suite is picked up with no workflow change — a hardcoded list is how suites go unrun in the first place. The constraint this places on a new suite: **it must be hermetic** — no live ADO, AEM, or network, and no dependence on ambient git config. The existing suites seed throwaway git repos and set `user.email`/`user.name` per repo; they pass with `GIT_CONFIG_GLOBAL=/dev/null` and an empty `HOME`. Two patterns worth copying: `cli/test/helpers.js` also sets an unroutable `http.proxy` on each fixture repo so `git remote set-head origin --auto` fails instantly instead of dialling a real host, and `plugins/dx-automation/data/lambda/__tests__/helpers.js` clears `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` so dedupe, rate-limit and DLQ take their fail-open path and stub `globalThis.fetch` for the one remaining outbound call. A check that needs a live service belongs in a skill, not in a `*.test.sh`.
 
 ### Behavioral evals (`plugins/<plugin>/evals/`)
 
@@ -74,7 +72,7 @@ TMPDIR=/tmp claude plugin eval plugins/dx-core --case <case-name> \
   --runs 3 --ablation none --scaffold --no-publish --allow-tools Write Bash
 ```
 
-`claude plugin eval` shipped as a documented command in Claude Code v2.1.269 (2026-09-11) — no early-access enablement needed any more; run `claude plugin eval --help` for the current flags. `TMPDIR=/tmp` keeps the sandbox from discovering `~/.claude/skills`. Pin `--model` and `--judge-model` before comparing scores over time, or a model rollout reads as a regression.
+Run `claude plugin eval --help` for the current flags. `TMPDIR=/tmp` keeps the sandbox from discovering `~/.claude/skills`. Pin `--model` and `--judge-model` before comparing scores over time, or a model rollout reads as a regression.
 
 Cost is real: agent runs are billed, `llm`/`baseline` graders add 3 judge calls each, and `--ablation with-without` doubles the run count. Structural graders (`regex`, `file_exists`, `tool_used`, `tool_order`) are free. Pilot with `--runs 1` and cap with `--max-cost-usd`. Don't wire this to every push — release tags or manual dispatch.
 
@@ -195,18 +193,18 @@ Model tiering is applied at two levels: agents use `model:` in their frontmatter
 
 Write `model: opus | sonnet | haiku` in frontmatter, never a version-pinned model id — the alias follows the current default generation, a pinned id goes stale.
 
-**Default effort moved with the 5.5 models.** Per the [model-config docs](https://code.claude.com/docs/en/model-config), Opus 5.5, Sonnet 5.5 and Haiku 5.5 default to `medium` — one level below Opus 5's `high` — while every other effort-capable model defaults to `high` (Opus 4.7: `xhigh`). The aliases resolve per provider: on the Anthropic API `opus`/`sonnet`/`haiku` are the 5.5 models; on Bedrock/Vertex/Foundry some resolve to older models with a `high` default. So the effort a `model:` line gets depends on where it runs — which is why Opus-tier files state `effort: high` instead of inheriting it (all five Opus skills and `dx-code-reviewer` do; TODO #222). Sonnet and Haiku agents deliberately inherit the vendor default.
+**Default effort depends on the model.** Per the [model-config docs](https://code.claude.com/docs/en/model-config), Fable 5.2, Opus 5.5 and later, Sonnet 5.5 and later, and Haiku 5.5 default to `medium`; other effort-capable models default to `high` (Opus 4.7: `xhigh`). The aliases resolve per provider (`haiku` is still an older model on some), so the effort a `model:` line gets depends on where it runs — which is why Opus-tier files state `effort: high` instead of inheriting it (all five Opus skills and `dx-code-reviewer` do; TODO #222). Sonnet and Haiku agents deliberately inherit the vendor default.
 
 **Copilot agents carry the same tiers** (`plugins/*/templates/agents/*.agent.md.template`, TODO #228). A template whose `<!-- Source: -->` is a tiered Claude agent or skill sets `model:` as a fallback list of display names, newest first — `['Claude Opus 5.5', 'Claude Opus 5']` — which both Copilot CLI (v1.0.24+) and VS Code Chat accept, plus `reasoning-effort:` where the source sets `effort:` (Copilot CLI applies it since v1.0.88; VS Code ignores it). Templates for untiered skills and the coordinators leave `model:` unset and follow the user's picker. Every template also sets `include-custom-instructions: true`: Copilot (v1.0.86+) gives the project's `AGENTS.md` / `CLAUDE.md` / `copilot-instructions.md` to a custom agent selected with `/agent` either way, but to one run as a **subagent** only on that opt-in (verified v1.0.109) — Claude Code agents get `CLAUDE.md` by default (TODO #202). Bump the lists with the upstream sweeps. `validate-structure.sh` requires frontmatter on line 1 (the `<!-- Source: -->` comment goes below it) and `model:` as a list.
 
 **Tier escalation:** with `effort: high` set explicitly, every Opus skill/agent gets deep reasoning. Use `xhigh` only as a deliberate step **above** that baseline: when a step has demonstrably failed at `high`, or when reviewing >5 files of changes. `xhigh` costs more and runs slower — it's not a free upgrade. The **lean system prompt is also default** (all models except Haiku/Sonnet/Opus ≤4.7), so skills need less hand-holding prose — see the concise-body audit ([TODO #113](docs/todo/todo-skill-conventions.md)).
 
-**`effort:` frontmatter only started taking effect in v2.1.267 (2026-09-09)**, which fixed `effort:` on custom commands, skills and subagents being **silently ignored** on models whose default effort is pinned (Opus 4.7, Opus 4.8, Fable 5). Any `effort:` we set before that release was a no-op on those models — so the tiering above is only now actually in force, and the `xhigh` skills have never been measured against `high`. Re-check before assuming an escalation helped. Related: the same release added a `maxEffortLevel` setting (top-level or per-model under `modelSettings`) that caps effort across every provider — useful as a cost ceiling for `dx-automation` pipeline runs.
+No skill or agent sets `effort: xhigh` today. Measure it against `high` before adopting it. The `maxEffortLevel` setting (top-level or per-model under `modelSettings`) caps effort across every provider — useful as a cost ceiling for `dx-automation` pipeline runs.
 
 ### MCP Servers
 
-- **dx:** ADO MCP (`@azure-devops/mcp`) — work items, PRs, repos
-- **dx:** Atlassian MCP — Jira issues, Confluence pages
+- **project-level:** ADO MCP (`@azure-devops/mcp`) — work items, PRs, repos
+- **project-level:** Atlassian MCP — Jira issues, Confluence pages
 - **dx:** Figma MCP — design extraction, screenshots, tokens
 - **dx:** axe MCP — accessibility testing
 - **dx:** Playwright MCP (`@playwright/mcp`) — browser automation. Shipped by dx-core so non-AEM projects get a browser; dx-aem's browser skills use it too (dx-core is a dx-aem prerequisite)
@@ -393,14 +391,7 @@ All TODOs live in `docs/todo/`. Structure:
 ```
 docs/todo/
 ├── TODO.md              # Master tracker — numbered table with links
-├── todo-testing.md      # Detail file per topic
-├── todo-copilot-cli.md
-├── todo-automation.md
-├── todo-config.md
-├── todo-website.md
-├── todo-naming-ux.md
-├── todo-pipeline.md
-└── todo-bugs.md
+└── todo-<topic>.md      # One detail file per topic — run `ls docs/todo` for the list
 ```
 
 **Rules:**
