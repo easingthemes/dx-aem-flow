@@ -341,6 +341,7 @@
 | 302 | `dx-pr` still dispatches by itself in hub mode | High | Open | 2026-12-22 | [todo-skill-quality.md](todo-skill-quality.md#dx-pr-still-dispatches-by-itself-in-hub-mode) — runs `claude -p` with `bypassPermissions`, against the hub protocol |
 | 303 | Decisions from the dx-hub audit | Medium | Open | 2026-12-22 | [todo-skill-quality.md](todo-skill-quality.md#decisions-from-the-dx-hub-audit) — seven behaviour points the audit did not edit |
 | 304 | Decisions from the contributor config audit | Low | Open | 2026-12-22 | [todo-skill-quality.md](todo-skill-quality.md#decisions-from-the-contributor-config-audit) — `demo-vscode` tool prefix, missing `effort:`, unused test skills |
+| 305 | `dx-prep` runs report no finished step | Medium | Open | 2026-12-22 | [todo-kai-factory.md](todo-kai-factory.md#dx-prep-runs-report-no-finished-step) — kai reports show "steps 0/N, last phase unknown" for runs that end done. The file also describes kai-factory, the companion project that reads dx run results and progress files (local runs first, remote deferred) |
 
 **Counts:** 249 items, numbered to #252 — 72 done, 8 implemented, 6 superseded, 6 merged, 1 fixed upstream, 134 open, 2 in progress, 10 watch, 3 blocked, 2 pending, 2 decision needed, 1 ready, 1 ongoing, 1 actionable. Recounted 2026-10-17 from the table rows. History of additions and closures: `git log -p docs/todo/TODO.md`.
 
