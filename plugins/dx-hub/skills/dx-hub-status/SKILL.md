@@ -17,7 +17,7 @@ Hub mode is not enabled. Run `/dx-hub-init` first.
 
 - No argument → show all active dispatches (summary table)
 - `<ticket-id>` → detailed view for that one ticket
-- `--clean` → remove state entries older than `hub.state-ttl`, report count
+- `--clean` → remove finished state entries older than `hub.state-ttl`, report count
 - `--json` (alone or with `<ticket-id>`) → machine-readable output for tools: see **JSON mode** below, then STOP
 
 Read from config:
@@ -32,7 +32,7 @@ Print the status files as **one JSON array** and nothing else — no table, no p
 bash "${CLAUDE_SKILL_DIR}/scripts/status-json.sh" state [<ticket-id>]
 ```
 
-(`${CLAUDE_SKILL_DIR}` is this skill's directory; on a host that does not substitute it, run `scripts/status-json.sh` from this skill's folder.) Each element is a `state/<id>/status.json` object as `/dx-hub-dispatch` wrote it — `ticket`, `title`, `type`, `project`, `skill`, `engine`, `launcher`, `started`, `repos` (`<repo>: pending | running | done | blocked | failed`; `pending` = launch command written, session not started yet), `sessions` (`<repo>: <session id>`, for the `copilot` engine and whenever `launch` is there) and, for the `terminal` and `print` launchers, `launch` (`<repo>: {cwd, command, script}`). Older dispatches lack some of these fields. An unreadable file becomes `{"ticket": "<dir>", "error": "unreadable status.json"}`. No dispatches → `[]` (not the "No active dispatches" message). STOP after printing.
+(`${CLAUDE_SKILL_DIR}` is this skill's directory; on a host that does not substitute it, run `scripts/status-json.sh` from this skill's folder.) Each element is a `state/<id>/status.json` object as `/dx-hub-dispatch` wrote it — `ticket`, `title`, `type`, `project`, `skill`, `engine`, `launcher`, `started`, `repos` (`<repo>: pending | running | done | blocked | failed`; `pending` = launch command written, session not started yet), `sessions` (`<repo>: <session id>`; older dispatches with the `claude` engine and vscode-automator have none) and, for the `terminal` and `print` launchers, `launch` (`<repo>: {cwd, command, script}`). Older dispatches lack some of these fields. An unreadable file becomes `{"ticket": "<dir>", "error": "unreadable status.json"}`. No dispatches → `[]` (not the "No active dispatches" message). STOP after printing.
 
 ## 2. Load Status Files
 
@@ -106,14 +106,14 @@ Context file: state/<ticket-id>/context.md
 1. Parse `hub.state-ttl` — support `7d`, `30d`, `24h` formats. Convert to seconds.
 2. Check each `state/<dir>/status.json`:
    - Read `started` timestamp
-   - If age exceeds TTL AND no repo is `running`, delete the directory with one `rm -rf state/<ticket-id>` per directory, the ticket id written out literally — never `state` or `state/` itself, no shell variable, loop or `$(...)` as the target (Claude Code v2.1.281+ stops on those for a permission prompt even in bypass mode, which stalls a pipeline run)
-   - Never clean dispatches where any repo is still `running`
+   - If age exceeds TTL AND every repo is `done` or `failed`, delete the directory with one `rm -rf state/<ticket-id>` per directory, the ticket id written out literally — never `state` or `state/` itself, no shell variable, loop or `$(...)` as the target (Claude Code v2.1.281+ stops on those for a permission prompt even in bypass mode, which stalls a pipeline run)
+   - Never clean a dispatch where any repo is `running`, `pending` or `blocked` — that ticket is still open
 3. Print summary:
 
 ```
 Hub State Cleaned
 ─────────────────
-Removed: <N> dispatch dir(s) older than <hub.state-ttl>
+Removed: <N> finished dispatch dir(s) older than <hub.state-ttl>
 Retained: <M> dispatch dir(s)
 ```
 
@@ -141,7 +141,7 @@ Prints `[{"ticket": "2471234", "repos": {...}, "sessions": {...}, ...}]` — one
 ```
 /dx-hub-status --clean
 ```
-Removes dispatch state directories older than `hub.state-ttl` (default 7 days).
+Removes finished dispatch state directories (every repo `done` or `failed`) older than `hub.state-ttl` (default 7 days).
 
 ## Troubleshooting
 
@@ -157,5 +157,5 @@ Removes dispatch state directories older than `hub.state-ttl` (default 7 days).
 
 - **Read config first** — always check `hub.enabled` before doing anything else
 - **Never hardcode paths** — state dir is always `state/` relative to hub CWD
-- **Respect running dispatches** — never clean entries where any repo is `running`
+- **Respect open dispatches** — never clean entries where any repo is `running`, `pending` or `blocked`
 - **Generic examples only** — no client org names, project names, or real repo names

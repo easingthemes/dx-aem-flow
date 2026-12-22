@@ -69,7 +69,8 @@ digraph discover {
     "Tier 2: cross-repo table?" -> "Emit JSON array" [label="non-empty"];
     "Tier 2: cross-repo table?" -> "Tier 3: LLM choose from registry" [label="empty"];
 
-    "Tier 3: LLM choose from registry" -> "Emit JSON array";
+    "Tier 3: LLM choose from registry" -> "Emit JSON array" [label="match"];
+    "Tier 3: LLM choose from registry" -> "Emit structured error" [label="no-match"];
 }
 ```
 

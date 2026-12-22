@@ -235,7 +235,7 @@ The master copy. Copied into each repo's spec directory during pre-seeding.
 
 ### Cleanup
 
-Entries older than `hub.state-ttl` (default: `7d`) may be removed by `/dx-hub-status --clean`. Running dispatches are never cleaned.
+Entries older than `hub.state-ttl` (default: `7d`) may be removed by `/dx-hub-status --clean` once every repo is `done` or `failed`. A dispatch with a repo still `running`, `pending` or `blocked` is never cleaned.
 
 ## 4. Hub Does NOT
 
@@ -258,7 +258,7 @@ All hub settings live under `hub:` in `.ai/config.yaml`:
 | `hub.model` | *(unset)* | Model passed as `--model` to that CLI; unset = the CLI's default |
 | `hub.terminal-delay` | `5` | Seconds to wait for Claude to start in terminal (`claude` engine) |
 | `hub.launcher` | `auto` | How sessions start: `auto`, `vscode-automator`, `terminal`, `none` (table above) |
-| `hub.state-ttl` | `7d` | How long to keep completed state entries |
+| `hub.state-ttl` | `7d` | How long to keep finished state entries (every repo `done` or `failed`) |
 
 The `repos:` list is a top-level key (not nested under `hub:`):
 

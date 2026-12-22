@@ -338,8 +338,8 @@
 | 299 | First full skill audit run | High | Open | 2026-12-22 | [todo-skill-quality.md](todo-skill-quality.md#first-full-audit-run) — `scripts/skill-quality.sh`; only `dx-hub` audited so far |
 | 300 | One eval per plugin | Medium | Open | 2026-12-22 | [todo-skill-quality.md](todo-skill-quality.md#one-eval-per-plugin) — only dx-core has evals, so other plugins' prompt edits cannot be checked for behaviour |
 | 301 | Compare skill quality runs over time | Low | Deferred | 2026-12-22 | [todo-skill-quality.md](todo-skill-quality.md#compare-runs-over-time) — deferred until two real runs exist to compare |
-| 302 | `dx-pr` still dispatches by itself in hub mode | High | Open | 2026-12-22 | [todo-skill-quality.md](todo-skill-quality.md#dx-pr-still-dispatches-by-itself-in-hub-mode) — runs `claude -p` with `bypassPermissions`, against the hub protocol |
-| 303 | Decisions from the dx-hub audit | Medium | Open | 2026-12-22 | [todo-skill-quality.md](todo-skill-quality.md#decisions-from-the-dx-hub-audit) — seven behaviour points the audit did not edit |
+| 302 | `dx-pr` still dispatches by itself in hub mode | High | Done | 2026-12-22 | [todo-skill-quality.md](todo-skill-quality.md#dx-pr-still-dispatches-by-itself-in-hub-mode) — runs `claude -p` with `bypassPermissions`, against the hub protocol |
+| 303 | Decisions from the dx-hub audit | Medium | Done | 2026-12-22 | [todo-skill-quality.md](todo-skill-quality.md#decisions-from-the-dx-hub-audit) — seven behaviour points the audit did not edit |
 | 304 | Decisions from the contributor config audit | Low | Open | 2026-12-22 | [todo-skill-quality.md](todo-skill-quality.md#decisions-from-the-contributor-config-audit) — `demo-vscode` tool prefix, missing `effort:`, unused test skills |
 | 305 | `dx-prep` runs report no finished step | Medium | Open | 2026-12-22 | [todo-kai-factory.md](todo-kai-factory.md#dx-prep-runs-report-no-finished-step) — kai reports show "steps 0/N, last phase unknown" for runs that end done. The file also describes kai-factory, the companion project that reads dx run results and progress files (local runs first, remote deferred) |
 

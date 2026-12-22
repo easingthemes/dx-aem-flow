@@ -13,10 +13,10 @@ You set up a `.hub/` directory that orchestrates work across multiple repos via 
 
 ```dot
 digraph hub_init {
+    "Determine hub path" [shape=box];
     "Validate CLI" [shape=box];
     "CLI compatible?" [shape=diamond];
     "STOP: CLI incompatible" [shape=doublecircle];
-    "Determine hub path" [shape=box];
     "Hub already exists?" [shape=diamond];
     "Confirm reinit" [shape=diamond];
     "STOP: User cancelled" [shape=doublecircle];
@@ -31,10 +31,10 @@ digraph hub_init {
     "Create .code-workspace" [shape=box];
     "Summary" [shape=doublecircle];
 
+    "Determine hub path" -> "Validate CLI";
     "Validate CLI" -> "CLI compatible?";
-    "CLI compatible?" -> "Determine hub path" [label="yes"];
+    "CLI compatible?" -> "Hub already exists?" [label="yes"];
     "CLI compatible?" -> "STOP: CLI incompatible" [label="no"];
-    "Determine hub path" -> "Hub already exists?";
     "Hub already exists?" -> "Confirm reinit" [label="yes"];
     "Hub already exists?" -> "Discover repos" [label="no"];
     "Confirm reinit" -> "Discover repos" [label="yes, reinit"];
@@ -55,32 +55,6 @@ digraph hub_init {
 
 ## Node Details
 
-### Validate CLI
-
-Run:
-```bash
-claude --version
-claude -p --help 2>&1 | grep -q 'output-format'
-```
-
-Both must succeed. If `claude --version` fails, the CLI is not installed. If `output-format` is absent, the CLI version is too old to support hub dispatch (requires `--output-format` flag for machine-readable output).
-
-Fail with clear message:
-```
-ERROR: Hub mode requires Claude Code CLI with --output-format support.
-  - Install: https://docs.anthropic.com/en/docs/claude-code
-  - Minimum version: one that supports `claude -p --output-format`
-```
-
-### CLI compatible?
-
-- **yes** — both checks passed → proceed to "Determine hub path"
-- **no** — either check failed → go to "STOP: CLI incompatible"
-
-### STOP: CLI incompatible
-
-Print the error message from "Validate CLI". STOP.
-
 ### Determine hub path
 
 If the user provided an argument, use it as the hub path. Otherwise default to `../.hub` relative to the current working directory.
@@ -93,6 +67,28 @@ HUB_PATH=$(realpath "<the argument, or ../.hub when none was given>")
 ```
 
 Print: `Hub path: $HUB_PATH`
+
+### Validate CLI
+
+Dispatch starts one interactive CLI session per repo, `claude` or `copilot` per `hub.engine`. Check which are installed with `claude --version` and `copilot --version`.
+
+Pick the engine: `hub.engine` from `$HUB_PATH/.ai/config.yaml` when that file exists (a reinit); else `claude` when it is installed, else `copilot`. Keep it for **Build config**. The check passes when the CLI of that engine runs.
+
+Fail with clear message:
+```
+ERROR: Hub mode needs the CLI named in hub.engine (<engine>), and it is not installed.
+  - Claude Code: https://docs.anthropic.com/en/docs/claude-code
+  - Or set hub.engine to the CLI you use (claude | copilot)
+```
+
+### CLI compatible?
+
+- **yes** — the engine's CLI runs → proceed to "Hub already exists?"
+- **no** — neither CLI is installed, or the existing `hub.engine` names one that is not → go to "STOP: CLI incompatible"
+
+### STOP: CLI incompatible
+
+Print the error message from "Validate CLI". STOP.
 
 ### Hub already exists?
 
@@ -179,7 +175,7 @@ Merge selected repos into a hub `config.yaml`. Write **every** key below, defaul
 ```yaml
 hub:
   enabled: true
-  engine: claude          # claude | copilot — CLI /dx-hub-dispatch starts per repo
+  engine: <from Validate CLI>  # claude | copilot — CLI /dx-hub-dispatch starts per repo
   # model:                # optional — passed as --model to that CLI
   terminal-delay: 5       # seconds for Claude to start in a vscode-automator terminal
   launcher: auto          # auto | vscode-automator | terminal | none — see below
@@ -341,6 +337,8 @@ Write `$HUB_PATH/.mcp.json`:
 }
 ```
 
+Then add `vscode-automator` to `enabledMcpjsonServers` in `$HUB_PATH/.claude/settings.json` (Step 2), when that file exists and the list lacks it — a server that is not listed waits for approval and is not started (checked with `claude mcp list` on Claude Code 2.1.354), and dispatch falls back to printing commands.
+
 Report: "Created `.mcp.json` — MCP servers: <list of server names> + vscode-automator"
 
 ### Generate CLAUDE.md
@@ -476,8 +474,8 @@ If `../.hub/.ai/config.yaml` already exists, prompts for confirmation, then over
 ## Troubleshooting
 
 ### "CLI incompatible" error
-**Cause:** `claude --version` failed or `--output-format` flag is not available in the installed CLI version.
-**Fix:** Update Claude Code CLI to the latest version. Hub dispatch relies on `claude -p --output-format json` for machine-readable subagent output.
+**Cause:** the CLI named in `hub.engine` (or, on a first init, neither `claude` nor `copilot`) is not installed.
+**Fix:** Install that CLI, or set `hub.engine` to the one you use. Dispatch starts it interactively, one session per repo.
 
 ### No repos discovered
 **Cause:** Sibling directories either have no `.ai/config.yaml`, or their config does not contain a `scm:` key.
