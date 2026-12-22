@@ -335,6 +335,10 @@
 | 296 | `ALLOWED_TOOLS` does not limit pipeline agents | High | Open | 2026-12-21 | [todo-harness-limits.md](todo-harness-limits.md#allowed_tools-does-not-limit-pipeline-agents) — `bypassPermissions` approves unlisted tools, so "read-only" agents can write and push. Live probe first, then `disallowedTools` or `dontAsk`. Before #119 |
 | 297 | Agents may weaken a failing test | Medium | Open | 2026-12-21 | [todo-harness-limits.md](todo-harness-limits.md#agents-may-weaken-a-failing-test) — only the architecture test is protected today. Eval first; close if it never happens |
 | 298 | Protect `main` and narrow the git allow rule | Medium | Open | 2026-12-21 | [todo-harness-limits.md](todo-harness-limits.md#protect-main-and-narrow-the-git-allow-rule) — no force-push protection on `main`; `Bash(git *)` also ships to consumers and skips the auto-mode classifier |
+| 299 | First full skill audit run | High | Open | 2026-12-22 | [todo-skill-quality.md](todo-skill-quality.md#first-full-audit-run) — `scripts/skill-quality.sh`; only `dx-hub` audited so far |
+| 300 | One eval per plugin | Medium | Open | 2026-12-22 | [todo-skill-quality.md](todo-skill-quality.md#one-eval-per-plugin) — only dx-core has evals, so other plugins' prompt edits cannot be checked for behaviour |
+| 301 | Compare skill quality runs over time | Low | Deferred | 2026-12-22 | [todo-skill-quality.md](todo-skill-quality.md#compare-runs-over-time) — deferred until two real runs exist to compare |
+| 302 | `dx-pr` still dispatches by itself in hub mode | High | Open | 2026-12-22 | [todo-skill-quality.md](todo-skill-quality.md#dx-pr-still-dispatches-by-itself-in-hub-mode) — runs `claude -p` with `bypassPermissions`, against the hub protocol |
 
 **Counts:** 249 items, numbered to #252 — 72 done, 8 implemented, 6 superseded, 6 merged, 1 fixed upstream, 134 open, 2 in progress, 10 watch, 3 blocked, 2 pending, 2 decision needed, 1 ready, 1 ongoing, 1 actionable. Recounted 2026-10-17 from the table rows. History of additions and closures: `git log -p docs/todo/TODO.md`.
 
