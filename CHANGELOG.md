@@ -1,3 +1,10 @@
+## [6.12.10](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.9...v6.12.10) (2026-12-22)
+
+
+### Bug Fixes
+
+* **dx-hub:** correct stale paths, files and commands from the skill audit ([#321](https://github.com/easingthemes/dx-aem-flow/issues/321)) ([ff0ca7e](https://github.com/easingthemes/dx-aem-flow/commit/ff0ca7e2256a667ecd64b1a2b622f69d146df5e8))
+
 ## [6.12.9](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.8...v6.12.9) (2026-12-21)
 
 
