@@ -70,6 +70,14 @@ Costs are list prices reported by Claude Code (measured 2026-12-22: `hub` audit 
 
 **Scope:** `plugins/dx-hub/skills/{dx-hub-init,dx-hub-status,dx-hub-dispatch,dx-discover-repos}/`, `plugins/dx-core/shared/hub-dispatch.md`.
 **Done-when:** each of the seven points above is marked fixed, or declined in `docs/reference/skill-audit-prompt.md`.
+**Status:** Done 2026-12-22 — all seven fixed:
+1. `dx-hub-init` checks the CLI of `hub.engine` (on a first init: `claude` if installed, else `copilot`).
+2. `--clean` removes a dispatch only when every repo is `done` or `failed`; the docs say so.
+3. `dx-hub-dispatch` writes `status.json` with every repo `pending` before launch, then updates it without overwriting what a session wrote.
+4. The claude engine under vscode-automator starts with `DX_RUN_ID` and `--session-id`; `sessions` is written for every launcher.
+5. `dx-discover-repos` graph has the tier 3 `no-match` edge.
+6. `dx-hub-init` adds `vscode-automator` to `enabledMcpjsonServers`. Not yet checked on a fresh hub.
+7. `dx-core/shared/hub-dispatch.md` follows the dx-hub copy; the history note is gone.
 
 ## Decisions from the contributor config audit
 

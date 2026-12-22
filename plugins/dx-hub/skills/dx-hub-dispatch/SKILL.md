@@ -32,7 +32,7 @@ bash "${CLAUDE_SKILL_DIR}/scripts/dx-core-lib.sh" run-result.sh --start --skill 
   --spec-dir "state/<ticket-id>" --progress-file hub-dispatch-progress.md
 ```
 
-**Progress** — `state/<ticket-id>/hub-dispatch-progress.md`, each row `in_progress` before it starts: `Pre-flight` → `Fetch ticket` → `Determine repos` → `Confirm dispatch` → `Prepare state` (state dir, raw ticket, context.md, pre-seed) → `Launch` (one note per repo) → `Write status.json`.
+**Progress** — `state/<ticket-id>/hub-dispatch-progress.md`, each row `in_progress` before it starts: `Pre-flight` → `Fetch ticket` → `Determine repos` → `Confirm dispatch` → `Prepare state` (state dir, raw ticket, context.md, pre-seed, pending status.json) → `Launch` (one note per repo) → `Update status.json`.
 
 ```bash
 DX_PROGRESS_FILE="hub-dispatch-progress.md" DX_PROGRESS_TITLE="/dx-hub-dispatch Progress" DX_PROGRESS_LABEL="Step" \
@@ -97,13 +97,14 @@ digraph hub_dispatch {
     "Save raw ticket" [shape=box];
     "Write context.md" [shape=box];
     "Pre-seed repos" [shape=box];
+    "Write pending status.json" [shape=box];
     "Choose launcher" [shape=box];
     "Launcher?" [shape=diamond];
     "Launch terminals" [shape=box];
     "Write launch commands" [shape=box];
     "Open Terminal windows?" [shape=diamond];
     "Open Terminal windows" [shape=box];
-    "Write status.json" [shape=box];
+    "Update status.json" [shape=box];
     "Summary" [shape=doublecircle];
 
     "Parse arguments" -> "Fetch ticket";
@@ -118,16 +119,17 @@ digraph hub_dispatch {
     "Create state dir" -> "Save raw ticket";
     "Save raw ticket" -> "Write context.md";
     "Write context.md" -> "Pre-seed repos";
-    "Pre-seed repos" -> "Choose launcher";
+    "Pre-seed repos" -> "Write pending status.json";
+    "Write pending status.json" -> "Choose launcher";
     "Choose launcher" -> "Launcher?";
     "Launcher?" -> "Launch terminals" [label="vscode-automator"];
     "Launcher?" -> "Write launch commands" [label="terminal or print"];
-    "Launch terminals" -> "Write status.json";
+    "Launch terminals" -> "Update status.json";
     "Write launch commands" -> "Open Terminal windows?";
     "Open Terminal windows?" -> "Open Terminal windows" [label="terminal"];
-    "Open Terminal windows?" -> "Write status.json" [label="print"];
-    "Open Terminal windows" -> "Write status.json";
-    "Write status.json" -> "Summary";
+    "Open Terminal windows?" -> "Update status.json" [label="print"];
+    "Open Terminal windows" -> "Update status.json";
+    "Update status.json" -> "Summary";
 }
 ```
 
@@ -346,6 +348,10 @@ cp "$STATE_DIR/<raw-story.md|raw-bug.md>" "$REPO_SPEC_DIR/"
 
 This pre-seeds each repo so `dx-req` / `dx-bug-triage` will find `raw-story.md` / `raw-bug.md` already present and skip the ADO/Jira fetch.
 
+### Write pending status.json
+
+Before any session starts, write `$STATE_DIR/status.json` with the fields of **Update status.json** that are known now — every one but `sessions` and `launch` — and every target repo `pending`. A session that finishes fast then finds the file and its update is kept.
+
 ### Choose launcher
 
 Resolve one of three outcomes — `vscode-automator`, `terminal` or `print` — and print it with its reason (`Launcher: print — vscode-automator tools not in this session`):
@@ -373,14 +379,14 @@ For each target repo (tool names in their Claude Code form — see **Tool names 
 
 1. `mcp__vscode-automator__vscode_new_terminal` — wait 1 second.
 2. `mcp__vscode-automator__vscode_type` `text: "cd <launch-dir>"`, then `mcp__vscode-automator__vscode_keystroke` `key: "return"` — wait 1 second.
-3. Start the CLI, per `engine`:
-   - **`claude` (default):** type `claude` (with `model` set: `claude --model <model>`), keystroke `return`, wait `terminal_delay` seconds, then type the **delegation prompt** and keystroke `return`.
-   - **`copilot`:** the prompt goes on the command line, so this is one command. Make a **lowercase** session id per repo — Copilot CLI uses it as the session folder name (`~/.copilot/session-state/<uuid>/`), which lets a tool read that terminal's usage — and keep it for **Write status.json**. The same id goes into `DX_RUN_ID`, so the repo's run result (`.ai/run-results/`, `run_id`) points back to this terminal:
-     ```bash
-     uuidgen | tr 'A-Z' 'a-z'
-     ```
-     Type `DX_RUN_ID=<uuid> copilot --session-id <uuid> [--model <model>] -i "<delegation prompt>"` and keystroke `return`.
-4. Wait 2 seconds before the next repo (avoids focus conflicts).
+3. Make a **lowercase** session id per repo and keep it for **Update status.json**. It is the CLI's `--session-id` (Copilot CLI also uses it as the session folder name, `~/.copilot/session-state/<uuid>/`, which lets a tool read that terminal's usage) and the repo's `DX_RUN_ID`, so its run result (`.ai/run-results/`, `run_id`) points back to this terminal:
+   ```bash
+   uuidgen | tr 'A-Z' 'a-z'
+   ```
+4. Start the CLI, per `engine`:
+   - **`claude` (default):** type `DX_RUN_ID=<uuid> claude --session-id <uuid>` (with `model` set, add `--model <model>`), keystroke `return`, wait `terminal_delay` seconds, then type the **delegation prompt** and keystroke `return`.
+   - **`copilot`:** the prompt goes on the command line, so this is one command. Type `DX_RUN_ID=<uuid> copilot --session-id <uuid> [--model <model>] -i "<delegation prompt>"` and keystroke `return`.
+5. Wait 2 seconds before the next repo (avoids focus conflicts).
 
 **Delegation prompt** — one line; no `"`, `$` or backticks (the command-line paths put it inside a shell double-quoted string):
 
@@ -406,12 +412,12 @@ Start nothing in this node. For each target repo:
 
    It prints the command line — `DX_RUN_ID=<uuid> copilot --session-id <uuid> [--model <model>] -i "<prompt>"` or `DX_RUN_ID=<uuid> claude --session-id <uuid> [--model <model>] "<prompt>"` — and writes an executable script that `cd`s into the repo and runs it. Exit 2 means a bad argument (usually a `"`, `$` or backtick in the prompt): fix the prompt and run it again.
 
-Keep `cwd`, `command`, `script` (absolute path) and the session id per repo for **Write status.json**.
+Keep `cwd`, `command`, `script` (absolute path) and the session id per repo for **Update status.json**.
 
 ### Open Terminal windows?
 
 - **terminal** → "Open Terminal windows"
-- **print** → "Write status.json" (each repo stays `pending`)
+- **print** → "Update status.json" (each repo stays `pending`)
 
 ### Open Terminal windows
 
@@ -423,9 +429,9 @@ osascript -e "tell application \"Terminal\" to do script \"bash '<absolute scrip
 
 Wait 2 seconds between repos. A non-zero exit (usually macOS asking to allow automation of Terminal) → leave that repo `pending`, print the error, and carry on with the next repo; the summary lists its command. Repos whose window opened are `running`.
 
-### Write status.json
+### Update status.json
 
-Write `$STATE_DIR/status.json`:
+Read `$STATE_DIR/status.json` again and change only what this run adds — a repo session may already have written to it. The full shape:
 
 ```json
 {
@@ -437,14 +443,8 @@ Write `$STATE_DIR/status.json`:
   "engine": "<claude | copilot>",
   "launcher": "<vscode-automator | terminal | print>",
   "started": "<ISO timestamp>",
-  "repos": {
-    "<repo-a>": "running",
-    "<repo-b>": "pending"
-  },
-  "sessions": {
-    "<repo-a>": "<uuid>",
-    "<repo-b>": "<uuid>"
-  },
+  "repos": { "<repo-a>": "running", "<repo-b>": "pending" },
+  "sessions": { "<repo-a>": "<uuid>", "<repo-b>": "<uuid>" },
   "launch": {
     "<repo-a>": { "cwd": "<repo-a launch dir>", "command": "<command line>", "script": "<abs path to launch/<repo-a>.sh>" },
     "<repo-b>": { "cwd": "<repo-b launch dir>", "command": "<command line>", "script": "<abs path to launch/<repo-b>.sh>" }
@@ -452,8 +452,8 @@ Write `$STATE_DIR/status.json`:
 }
 ```
 
-- `repos.<name>`: `running` once a session was started (vscode-automator, or a Terminal window that opened); `pending` when nothing started it yet. The repo sessions set `done` / `blocked` / `failed`; `/dx-hub-status` reads it.
-- `sessions`: written for the `copilot` engine and whenever `launch` is written.
+- `repos.<name>`: set `running` for a repo whose session was started (vscode-automator, or a Terminal window that opened), but only while it is still `pending` — never overwrite `done` / `blocked` / `failed`, which the repo sessions set; `/dx-hub-status` reads it. A repo nothing started stays `pending`.
+- `sessions`: one id per repo, every launcher and engine.
 - `launch`: written for the `terminal` and `print` launchers — run `script` (or `command` in `cwd`), one terminal per repo.
 
 ### Summary
@@ -501,6 +501,6 @@ A Copilot CLI run without vscode-automator, and fixes for terminals not opening,
 - **No silent defaults** — every value the config lacks is printed with the default used
 - **Always pass the ADO project** — from the candidates, then the ticket's `System.TeamProject`
 - **Pre-seed raw files** — copy to each repo so skills skip redundant ADO fetches
-- **One session per repo** — each gets its own independent Claude Code or Copilot CLI session (`hub.engine`); with `copilot`, each repo has its own lowercase `--session-id`, recorded in `status.json` `sessions`
+- **One session per repo** — each gets its own independent Claude Code or Copilot CLI session (`hub.engine`) with its own lowercase `--session-id` and `DX_RUN_ID`, recorded in `status.json` `sessions`
 - **Missing launcher → print, never improvise** — without vscode-automator tools the commands are written and shown; only `hub.launcher: terminal` opens windows another way
 - **vscode-automator and the `terminal` launcher are macOS only** — `print` works everywhere

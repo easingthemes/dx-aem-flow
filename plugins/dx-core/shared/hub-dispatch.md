@@ -4,7 +4,7 @@ Reference document for how coordinator skills detect and handle multi-repo scope
 
 ## When This Applies
 
-Hub mode lets a single `.hub/` directory orchestrate work across multiple repos. The hub opens independent Claude Code sessions in VS Code terminals — one per repo — via the `vscode-automator` MCP server. Each session has its own CWD, full plugin access, and MCP tools.
+Hub mode lets a single `.hub/` directory orchestrate work across multiple repos. `/dx-hub-dispatch` starts one independent CLI session per repo — Claude Code or Copilot CLI (`hub.engine`), opened the way `hub.launcher` selects (see the dx-hub copy of this file). Each session has its own CWD, full plugin access, and MCP tools.
 
 ## Decision Tree (Per Skill)
 
@@ -12,7 +12,7 @@ Before executing any cross-repo work item, evaluate in order:
 
 ```
 Is DX_PIPELINE_MODE=true?
-  → yes: delegate via ADO pipeline (see repo-discovery.md — stop here)
+  → yes: work on this repo only — the KAI-HUB router queues one run per repo (see repo-discovery.md)
 
 Is hub.enabled=true AND cwd ends with .hub/?
   → yes: print "Hub mode detected. Use /dx-hub-dispatch <id> to dispatch."
@@ -25,8 +25,6 @@ Is cross-repo scope detected?
 Otherwise:
   → execute locally (standard behavior)
 ```
-
-**Key change:** Individual skills no longer dispatch via `claude -p`. Hub dispatch is now a dedicated skill (`/dx-hub-dispatch`) that opens VS Code terminals. When a coordinator skill detects hub mode, it stops and tells the user to use `/dx-hub-dispatch` instead.
 
 ## Hub Detection
 
