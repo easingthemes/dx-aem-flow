@@ -87,6 +87,17 @@ Cost is real: agent runs are billed, `llm`/`baseline` graders add 3 judge calls 
 
 Current coverage is three suites in `dx-core/evals/`: `plan-validate-finds-gap` (see its README for a judge that passed a report its rubric said to fail), `dor-no-invented-questions` (six regex graders: a clear story must get zero blocking questions, no invented scope, no proposals, and a researched "existing component" — TODO #288) and `routing` (14 Skill-routing cases, `tool_used: Skill` graders; its no-skill grader has not yet been seen failing — TODO #252).
 
+### Periodic skill quality run (`scripts/skill-quality.sh`)
+
+Every few months, or after a big change, audit the plugin prompts for stale facts, conflicts and dated prompting. Local only: each run uses Claude, so never wire it to CI and ask before running it. Without arguments it only lists the groups.
+
+```bash
+scripts/skill-quality.sh --group hub       # one group; --all for every group, --since <tag> for changed ones
+scripts/skill-quality.sh --all --evals     # evals are off unless --evals or --evals-only
+```
+
+It works in a throwaway worktree of `HEAD` and leaves a report and a patch per group in `.ai/logs/skill-quality/`; nothing is applied. The audit instructions, with what to keep and which findings were declined, are in `docs/reference/skill-audit-prompt.md`. Procedure and plan: `docs/todo/todo-skill-quality.md`.
+
 ### Standalone CLI (`cli/`)
 
 `cli/bin/dx-scaffold.js` is a zero-dependency Node.js utility that replicates `/dx-init` + `/aem-init` output for any AI coding agent. It reads templates from `plugins/` at runtime — no bundling needed. When adding new templates or data files, the scaffold picks them up automatically (it iterates directories). Only changes to the scaffolding logic itself (new file categories, new placeholders) require updating `cli/lib/scaffold.js`.
