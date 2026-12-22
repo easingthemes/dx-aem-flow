@@ -53,6 +53,7 @@ Costs are list prices reported by Claude Code (measured 2026-12-22: `hub` audit 
 **Problem:** Found by the trial audit. In a hub directory `dx-pr` runs `claude -p` in each repo with `bypassPermissions` and reads `state/<id>/results/`. `plugins/dx-core/shared/hub-dispatch.md` says skills no longer dispatch that way, and nothing writes that results folder.
 **Scope:** `plugins/dx-core/skills/dx-pr/SKILL.md`, hub section.
 **Done-when:** `grep -n 'bypassPermissions\|/results/' plugins/dx-core/skills/dx-pr/SKILL.md` prints nothing, and the hub section prints the `/dx-hub-dispatch` message and stops, like `dx-req`.
+**Status:** Done 2026-12-22 — the hub section now prints the message and stops. The old text also read `repos[].no-pr`, a field no config defines; it went with it.
 
 ## Decisions from the dx-hub audit
 
