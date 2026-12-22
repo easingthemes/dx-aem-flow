@@ -24,6 +24,13 @@ Costs are list prices reported by Claude Code (measured 2026-12-22: `hub` audit 
 **Scope:** all groups listed by `scripts/skill-quality.sh`.
 **Done-when:** every group has a `report.md` from one run, its accepted edits are merged, and declined findings are listed in `docs/reference/skill-audit-prompt.md`.
 **Approach:** `hub` first, then `automation`, `aem`, then the `core-*` groups. Roughly $35 list price in total, so split it over several plan windows with `--group` or `--resume`.
+**Status:** In progress, 2026-12-22 — only `hub` is audited and merged. The other 11 groups have not been started.
+- `bash scripts/test.sh --all` on 6.12.11: 59 passed, 0 failed.
+- Cost estimate for the 11 groups: $33 (flat $3 each) to $57 (scaled by lines from the `hub` run), so $35 may be too low.
+- Next: `scripts/skill-quality.sh --group automation,aem,aem-templates`, about $9–13. Proposed, not yet approved: ask before each run, it uses plan limits.
+- After each group: read `report.md`, propose what to accept and decline, one PR per plugin, declined findings to `docs/reference/skill-audit-prompt.md`.
+- In a cloud session `.ai/logs/` is lost with the container, so process each report in the session that made it; `--resume` does not work across sessions.
+- Evals exist only for dx-core. The cloud container had no `bwrap`, so check that the eval sandbox works there before the `core-*` groups.
 
 ## One eval per plugin
 
