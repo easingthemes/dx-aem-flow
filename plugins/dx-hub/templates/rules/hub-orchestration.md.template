@@ -18,10 +18,10 @@ The hub dispatches work by starting one independent CLI session (Claude Code or 
 
 **Hub does:**
 - Fetch tickets from ADO/Jira
-- Determine which repos are involved (by capabilities or explicit user selection)
+- Determine which repos are involved (explicit user selection, else repo name / keyword match, else capabilities)
 - Pre-seed raw ticket files into each repo's spec directory
 - Launch sessions (or print their commands) with delegation prompts
-- Track simple status (running/done/blocked/failed)
+- Track simple status (pending/running/done/blocked/failed)
 
 **Hub does NOT:**
 - Plan implementations — each repo does its own `/dx-req` + `/dx-plan`
@@ -38,11 +38,11 @@ The hub dispatches work by starting one independent CLI session (Claude Code or 
 
 ## Plugin System — Where to Find Info
 
-Four plugins are installed. To understand what a skill does, how to invoke it, or what it produces:
+The dx plugins below install independently; `enabledPlugins` in `.claude/settings.json` lists the ones this hub has. To understand what a skill does, how to invoke it, or what it produces:
 
 1. **Installed plugins (local):** Read skill files directly from the installed plugin directories. Each skill is a `SKILL.md` file with full instructions, inputs, outputs, and examples. Use Glob to find them:
    ```
-   ~/.claude/plugins/cache/dx-aem-flow/*/skills/*/SKILL.md
+   ~/.claude/plugins/cache/dx-aem-flow/<plugin>/<version>/skills/*/SKILL.md
    ```
 2. **Documentation (web):** Full docs, tutorials, architecture guides, and skill catalog are at:
    - **Docs site:** https://easingthemes.github.io/dx-aem-flow/
@@ -62,7 +62,7 @@ Four plugins are installed. To understand what a skill does, how to invoke it, o
 | Skill | Purpose |
 |-------|---------|
 | `/dx-hub-dispatch` | Dispatch a ticket to repos — one CLI session per repo (terminals, or printed commands) |
-| `/dx-hub-status` | Check dispatch progress (running/done/blocked/failed) |
+| `/dx-hub-status` | Check dispatch progress (pending/running/done/blocked/failed) |
 | `/dx-hub-config` | View/edit hub configuration (`fill-defaults` for an older hub) |
 | `/dx-hub-init` | Initialize or reinitialize the hub directory |
 
@@ -72,9 +72,9 @@ Four plugins are installed. To understand what a skill does, how to invoke it, o
 |-------|-----------|----------|--------------------|
 | Requirements | `/dx-req` | `explain.md`, `research.md` | `explain.md` exists |
 | Planning | `/dx-plan` | `implement.md` (numbered steps) | `implement.md` exists |
-| Execution | `/dx-step` | `step-N-*.md` per step + commits | Count step files vs total in plan |
-| Verification | `/dx-step-verify` | `step-N-verify.md` PASS/FAIL | All verify files show PASS |
-| PR | `/dx-pr` | `pr.md` + ADO Pull Request | `pr.md` exists |
+| Execution | `/dx-step` | Code changes + `**Status:**` per step in `implement.md` | Count `**Status:** done` vs total steps |
+| Verification | `/dx-step-verify` | `step-verify-progress.md`, `.ai/run-results/dx-step-verify-<id>.json` | Run result `status` is `done` |
+| PR | `/dx-pr` | ADO Pull Request (no spec file) | PR linked to the work item |
 
 ### Bug pipeline stages (dx-core)
 
@@ -95,11 +95,10 @@ To assess where a ticket stands:
    - No spec dir → not started
    - `raw-story.md` only → fetched but not analyzed
    - `explain.md` + `research.md` → requirements done, needs plan
-   - `implement.md` → planned, check step count for total
-   - `step-N-*.md` → in progress, N = current step
-   - All steps + verify PASS → ready for PR
-   - `pr.md` → PR created, check ADO for PR status
-5. **Check ADO for linked PRs** — are they open, approved, merged?
+   - `implement.md`, every step `**Status:** pending` → planned
+   - `implement.md` with steps `in-progress`, `done` or `blocked` → in progress; report done/total and any blocked step
+   - All steps `done` and the `dx-step-verify` run result `done` → ready for PR
+5. **Check ADO for linked PRs** — a linked PR means the PR stage is reached; is it open, approved, merged?
 
 ## Cross-Repo Context
 

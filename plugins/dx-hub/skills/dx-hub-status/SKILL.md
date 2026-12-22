@@ -32,7 +32,7 @@ Print the status files as **one JSON array** and nothing else — no table, no p
 bash "${CLAUDE_SKILL_DIR}/scripts/status-json.sh" state [<ticket-id>]
 ```
 
-(`${CLAUDE_SKILL_DIR}` is this skill's directory; on a host that does not substitute it, run `scripts/status-json.sh` from this skill's folder.) Each element is a `state/<id>/status.json` object as `/dx-hub-dispatch` wrote it — `ticket`, `title`, `type`, `skill`, `engine`, `started`, `repos` (`<repo>: pending | running | done | blocked | failed`; `pending` = a `--no-launch` dispatch not yet started), `sessions` (`<repo>: <session id>`, for the `copilot` engine and `--no-launch`) and, with `--no-launch`, `launch` (`<repo>: {cwd, command}`). An unreadable file becomes `{"ticket": "<dir>", "error": "unreadable status.json"}`. No dispatches → `[]` (not the "No active dispatches" message). STOP after printing.
+(`${CLAUDE_SKILL_DIR}` is this skill's directory; on a host that does not substitute it, run `scripts/status-json.sh` from this skill's folder.) Each element is a `state/<id>/status.json` object as `/dx-hub-dispatch` wrote it — `ticket`, `title`, `type`, `project`, `skill`, `engine`, `launcher`, `started`, `repos` (`<repo>: pending | running | done | blocked | failed`; `pending` = launch command written, session not started yet), `sessions` (`<repo>: <session id>`, for the `copilot` engine and whenever `launch` is there) and, for the `terminal` and `print` launchers, `launch` (`<repo>: {cwd, command, script}`). Older dispatches lack some of these fields. An unreadable file becomes `{"ticket": "<dir>", "error": "unreadable status.json"}`. No dispatches → `[]` (not the "No active dispatches" message). STOP after printing.
 
 ## 2. Load Status Files
 
@@ -88,11 +88,11 @@ Read the status file and print:
 ⚠ <repo-name> is blocked — switch to its terminal to investigate.
 ```
 
-**If any repo is `done`**, optionally check for spec files in that repo:
+**If any repo is `done`**, check for spec files in that repo — in `launch.<repo>.cwd` when `status.json` has it (the session may have run in a ticket worktree), else in the repo path from config:
 ```bash
-ls <repo-path>/.ai/specs/<ticket-id>-*/
+ls <launch cwd or repo path>/.ai/specs/<ticket-id>-*/
 ```
-Report which pipeline artifacts exist (raw-story.md, explain.md, implement.md, pr.md) as a quick progress indicator.
+Report which pipeline artifacts exist (`raw-story.md`, `explain.md`, `research.md`, `implement.md`; for a bug `raw-bug.md`, `triage.md`, `verification.md`, `implement.md`) as a quick progress indicator.
 
 ### Cross-repo context
 

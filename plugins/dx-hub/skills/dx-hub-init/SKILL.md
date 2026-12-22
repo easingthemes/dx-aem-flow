@@ -85,9 +85,11 @@ Print the error message from "Validate CLI". STOP.
 
 If the user provided an argument, use it as the hub path. Otherwise default to `../.hub` relative to the current working directory.
 
+The directory name must end in `.hub`: dx skills detect hub mode by that suffix. If the given path does not, say so and ask for one that does.
+
 Resolve to an absolute path for all subsequent operations:
 ```bash
-HUB_PATH=$(realpath "${ARGUMENT:-../.hub}")
+HUB_PATH=$(realpath "<the argument, or ../.hub when none was given>")
 ```
 
 Print: `Hub path: $HUB_PATH`
@@ -104,7 +106,8 @@ Check if `$HUB_PATH/.ai/config.yaml` exists.
 Print:
 ```
 Hub already exists at $HUB_PATH
-Reinitializing will overwrite config.yaml and CLAUDE.md (state/ and existing specs are preserved).
+Reinitializing overwrites CLAUDE.md and rebuilds config.yaml: repos you do not select again are dropped,
+values already set for the hub and for the repos you keep stay. state/ and existing specs are preserved.
 Continue? [y/N]
 ```
 
@@ -234,7 +237,7 @@ state/
 Copy rule templates from the dx-hub plugin's `templates/rules/` directory to `$HUB_PATH/.claude/rules/`:
 
 ```bash
-for tpl in ${CLAUDE_PLUGIN_DIR}/templates/rules/*.md.template; do
+for tpl in "${CLAUDE_SKILL_DIR}"/../../templates/rules/*.md.template; do
   dest="$HUB_PATH/.claude/rules/$(basename "$tpl" .template)"
   if [ ! -f "$dest" ]; then
     cp "$tpl" "$dest"
@@ -242,7 +245,7 @@ for tpl in ${CLAUDE_PLUGIN_DIR}/templates/rules/*.md.template; do
 done
 ```
 
-Strip the `.template` suffix. Do not overwrite existing files (user may have customized them).
+`${CLAUDE_SKILL_DIR}` is this skill's directory; on a host that does not substitute it (Copilot CLI), use the absolute path of this skill's folder. Strip the `.template` suffix. Do not overwrite existing files (user may have customized them).
 
 Report: "Installed hub rules: <list of rule filenames>"
 
@@ -377,7 +380,7 @@ Check sibling repos for dx workflow output:
 
 - Never edit code files from this directory
 - Use /dx-hub-status to check in-flight work
-- Dispatch happens via hub-enabled dx-core skills
+- Dispatch tickets with /dx-hub-dispatch — dx-core skills such as /dx-req stop in this directory
 - Config lives in `.ai/config.yaml` — edit it to add/remove repos
 - See `.claude/rules/` for detailed hub behavior rules
 ```
@@ -425,7 +428,7 @@ Print:
 **Location:** $HUB_PATH
 **Repos:** <N> repos configured
 **Engine / launcher:** <hub.engine> / <hub.launcher>
-**Terminal delay:** 5s (configurable via hub.terminal-delay)
+**Terminal delay:** <hub.terminal-delay>s
 **Repos without capabilities or keywords:** <list, or "none"> — dispatch can only reach these by name
 **Workspace file:** <created at hub.code-workspace | not created>
 
@@ -446,7 +449,7 @@ Print:
 
 ### Next steps:
 - Open $HUB_PATH in Claude Code to use hub mode
-- Run `/dx-hub-status` to verify connectivity
+- Run `/dx-hub-config show` to check the settings and repo list
 - Run `/dx-hub-dispatch` with a ticket ID to start coordinated work
 ```
 
@@ -460,7 +463,7 @@ Scans `..` for sibling repos with dx config, prompts for selection, creates `../
 
 ### Initialize hub at a custom path
 ```
-/dx-hub-init /workspace/my-hub
+/dx-hub-init /workspace/my-project.hub
 ```
 Same as above but creates the hub at the specified absolute path.
 
@@ -468,7 +471,7 @@ Same as above but creates the hub at the specified absolute path.
 ```
 /dx-hub-init
 ```
-If `../.hub/.ai/config.yaml` already exists, prompts for confirmation before overwriting config and CLAUDE.md. State and existing specs are preserved.
+If `../.hub/.ai/config.yaml` already exists, prompts for confirmation, then overwrites CLAUDE.md and rebuilds the config, keeping the values already set for the hub and the repos you keep. State and existing specs are preserved.
 
 ## Troubleshooting
 
@@ -499,6 +502,6 @@ If `../.hub/.ai/config.yaml` already exists, prompts for confirmation before ove
 ## Rules
 
 - **No hardcoded values** — all org names, project names, branch names, and URLs come from `.ai/config.yaml` in each repo
-- **Relative paths in config** — repo paths in `hub/config.yaml` are always relative to the hub directory (e.g., `../repo-name`)
+- **Relative paths in config** — init writes repo paths in `.ai/config.yaml` relative to the hub directory (e.g., `../repo-name`); absolute paths, as `/dx-hub-config add-repo` writes them, are valid too
 - **Preserve state on reinit** — `state/` and `.ai/specs/` are never deleted during reinit
 - **CLI check is mandatory** — never skip the CLI compatibility check; hub dispatch will silently fail without it

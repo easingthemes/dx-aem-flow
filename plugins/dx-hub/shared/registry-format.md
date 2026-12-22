@@ -38,7 +38,7 @@ Schemas + anonymized examples ship in this plugin at
 
 | Field | Required | Consumed by | Notes |
 |-------|----------|-------------|-------|
-| `repoId` | yes | (Part B / tooling) | ADO repository GUID |
+| `repoId` | yes | `dx-discover-repos` output | ADO repository GUID |
 | `adoProject` | yes | hub queue step | put in the per-repo queue URL so cross-project fan-out works |
 | `cloneUrl` | yes | worker clone step | PAT injected at clone time |
 | `defaultBranch` | yes | worker clone step | branch to clone + base work on |
@@ -51,7 +51,7 @@ Schemas + anonymized examples ship in this plugin at
 reads via `repos_table`. Because `route-targets.sh` parses a `config.yaml`-shaped
 `repos:` block (not JSON), the `dx-discover-repos` tier-1 step **synthesizes a
 temporary `repos:` YAML block from `repos.json`** and passes it as `CONFIG_FILE`.
-`repos.json` stays the single source of truth; route-targets is unchanged.
+`repos.json` is the single source of truth; the YAML block is throwaway.
 
 ## agents.json — keyed by agent tag
 
