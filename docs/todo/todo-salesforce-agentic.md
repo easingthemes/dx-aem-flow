@@ -7,6 +7,8 @@ the gaps worth closing.
 
 ## PR-feedback → rule-set learning loop (`dx-rule-learn`)
 
+**Update 2026-12-21 ([2026-12-21 check](../research/2026-12-21-claude-code-best-practices-check.md)):** propose only problems found in at least two merged PRs, and propose a test or lint rule first; a line in `.ai/rules/` only when neither can catch it.
+
 **Added:** 2026-05-30
 **Problem:** Salesforce's compounding accuracy gains came from **folding every round of
 PR-review feedback back into their markdown rule set**, so each subsequent agent run

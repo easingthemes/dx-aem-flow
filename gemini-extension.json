@@ -1,6 +1,6 @@
 {
   "name": "dx-aem-flow",
   "description": "AI-assisted Azure DevOps development workflows — requirements, planning, execution, review, and PR management",
-  "version": "6.12.8",
+  "version": "6.12.11",
   "contextFileName": "GEMINI.md"
 }

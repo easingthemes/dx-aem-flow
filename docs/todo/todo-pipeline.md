@@ -93,6 +93,8 @@ The next 5 items are sub-goals contributing to this. Each is independently shipp
 
 ## Expand `ALLOWED_TOOLS` to match local capability
 
+**Update 2026-12-21 ([2026-12-21 check](../research/2026-12-21-claude-code-best-practices-check.md)):** the premise below is wrong. The launcher runs `bypassPermissions`, where `allowedTools` does not restrict, so a missing `mvn` entry is not what blocks a build, and "rely on the allowlist" in the Approach gives no protection. Do [#296](todo-harness-limits.md#allowed_tools-does-not-limit-pipeline-agents) first; the per-agent matrix here is input for it.
+
 **Added:** 2026-05-06
 **Problem:** Pipeline YAMLs set `ALLOWED_TOOLS: "Skill,Read,Write,Edit,Glob,Grep,Bash(git *),Agent"` (e.g. `ado-cli-bug-fix.yml:69`). Locally, Claude has unrestricted Bash, plus `WebFetch`, `WebSearch`, `TaskCreate`/`TaskUpdate` (for live progress UI), `NotebookEdit`, `AskUserQuestion`, `EnterPlanMode`. As a result:
 - DevAgent cannot run `mvn`, `npm test`, `node`, or any non-git Bash → cannot self-verify builds before opening a PR.
@@ -130,6 +132,8 @@ Safety: keep `permissionMode: bypassPermissions` but rely on the allowlist + hea
 - Make each MCP optional (env-var-gated) and lazy: a pipeline that only needs ADO shouldn't pay the cold-start cost of spinning up Chrome.
 
 ## Install branch-guard and safety hooks in pipelines
+
+**Update 2026-12-21 ([2026-12-21 check](../research/2026-12-21-claude-code-best-practices-check.md)):** "zero hooks" is out of date. `pipeline-agent.js` loads dx-core as a local plugin, and SDK plugins include hooks (documented; not probed live). `commit-guard.sh` matches `git commit` only, so the push in the Done-when is still not stopped.
 
 **Added:** 2026-05-06
 **Problem:** Local Claude has `branch-guard` (blocks commits to `main`/`develop`) and source/rule file warnings (CLAUDE.md "Hook Profiles"). Pipelines have zero hooks installed. The pipeline runs in `bypassPermissions` mode with a service-account PAT that can push to protected branches — the only thing stopping a runaway agent from committing to `main` is the headless-autonomy rule and ADO branch policies. Both are advisory. Branch-guard would be a hard stop.

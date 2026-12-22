@@ -53,7 +53,7 @@ DX_PROGRESS_FILE="plan-progress.md" DX_PROGRESS_TITLE="/dx-plan Progress" DX_PRO
   bash "${CLAUDE_PLUGIN_ROOT}/shared/update-progress.sh" "$SPEC_DIR" "Read inputs" "in_progress"
 ```
 
-Steps, each marked `in_progress` before it starts: `Read inputs` → `Check existing plan` → `Design` (sections 3, 5: decisions, `plan-thinking.md`) → `Write implement.md`. Hub mode adds `Dispatch to repos` in place of the last two.
+Steps, each marked `in_progress` before it starts: `Read inputs` → `Check existing plan` → `Design` (sections 3, 5: decisions, `plan-thinking.md`) → `Write implement.md`.
 
 Read these files from `$SPEC_DIR` (in order of importance):
 - `research.md` — codebase findings (required for a good plan)
@@ -102,14 +102,8 @@ If prototype files exist, the plan MUST reference them. Implementation steps sho
 Read `../../shared/hub-dispatch.md` for hub detection logic.
 
 If hub mode is active (`hub.enabled: true` AND cwd is `.hub/`):
-1. Read `research.md` → `## Cross-Repo Scope` for per-repo scope
-2. If cross-repo scope detected:
-   a. Resolve target repos from config
-   b. For each repo, dispatch planning: `cd <repo.path> && claude -p "/dx-plan <ticket-id>" --output-format json --allowedTools "Bash,Read,Edit,Write,Glob,Grep" --permission-mode bypassPermissions`
-   c. Each repo generates its own `implement.md` locally
-   d. Collect and summarize: "Plans generated in <N> repos"
-3. Write state files
-4. Write the run result (`--status done --summary "plans generated in <N> repos"`, or `failed` with the repos that failed) and STOP — do not continue with local planning
+- Print: "Hub mode detected. Use `/dx-hub-dispatch <ticket-id>` to dispatch this ticket to repo terminals; each repo runs its own `/dx-plan`."
+- Write the run result (`--status blocked --summary "hub mode — nothing planned" --next "/dx-hub-dispatch <id>"`) and STOP — do not plan from the hub directory.
 
 If hub mode is not active: continue with normal flow below.
 
@@ -458,9 +452,9 @@ bash "${CLAUDE_PLUGIN_ROOT}/data/lib/run-result.sh" --skill dx-plan --id <id> --
 |------|------------|----------|
 | `implement.md` written | `done` | `/dx-plan-validate <id>` (`none` when orchestrated) |
 | Already up to date, or a prepared plan kept — nothing to do | `done` | `none` / `/dx-plan <id> --force` |
-| Hub mode: plans dispatched to the repos | `done` | `none` |
+| Hub mode: nothing planned in the hub directory | `blocked` | `/dx-hub-dispatch <id>` |
 | No `explain.md` and no `research.md` to plan from | `blocked` | `/dx-req <id>` |
-| `implement.md` could not be written, a hub repo run failed | `failed` | `/dx-plan <id>` |
+| `implement.md` could not be written | `failed` | `/dx-plan <id>` |
 
 Under `/dx-prep` or `/dx-agent-all` this is its own file (`dx-plan-<id>.json`); the caller's progress file has a `Planning` row for it.
 

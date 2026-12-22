@@ -78,7 +78,7 @@ Agents live in `plugins/{plugin}/agents/<name>.md`.
 
 ### MCP Servers
 
-Six MCP servers across plugins: ADO, Atlassian, Figma, axe (accessibility) and Playwright (browser) under dx-core; AEM under dx-aem.
+Six MCP servers: ADO and Atlassian are project-level; Figma, axe (accessibility) and Playwright (browser) ship with dx-core; AEM ships with dx-aem.
 
 ## Contributing
 
@@ -100,5 +100,5 @@ Six MCP servers across plugins: ADO, Atlassian, Figma, axe (accessibility) and P
 - Locally, run `bash scripts/test.sh` (affected suites only; `--list` shows why); CI runs all
 - Structural checks cannot tell you a script works, and `node --check` / `bash -n` only parse syntax — run the
   relevant suite when changing anything under `data/lib/` or `skills/*/scripts/`
-- Behavioral evals live in `plugins/<plugin>/evals/` and run via `claude plugin eval` — two suites so far in `dx-core/evals/` (`plan-validate-finds-gap`, `routing`); add one alongside non-trivial skill changes where practical
+- Behavioral evals live in `plugins/<plugin>/evals/` and run via `claude plugin eval` — see `dx-core/evals/` for the current suites; add one alongside non-trivial skill changes where practical
 - See `CLAUDE.md` for the full contributor guide with architecture details

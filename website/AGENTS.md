@@ -15,8 +15,8 @@ Instructions for AI agents maintaining this Astro + MDX + Tailwind documentation
 
 **Sidebar** (`SidebarLayout.astro`) shows page list for the current section. Config is in the `sidebars` object inside `SidebarLayout.astro`.
 
-**Sections with sidebar:** Learn, Workflows, Reference, Architecture, Contributing, Setup
-**Sections without sidebar (full-width):** Home, Overview, Demo
+**Sections with sidebar:** Learn, Usage, Reference, Architecture, Contributing, Setup, Demo
+**Sections without sidebar (full-width):** Home, Costs
 
 ### Adding a page to a section
 
@@ -98,6 +98,6 @@ Old URLs redirect to new locations (configured in `astro.config.mjs`). When movi
 
 ## Content Source
 
-Plugin docs at `dx-aem-flow/dx/docs/` are the source of truth for reference content. The website should be kept in sync when plugin docs change.
+The website holds the full documentation. `docs/reference/` holds the machine-readable catalogs and config schema that skills read; update the matching website page when one of those changes.
 
 The original React + MUI version is at `internal/presentations/web copy/` for visual reference only.

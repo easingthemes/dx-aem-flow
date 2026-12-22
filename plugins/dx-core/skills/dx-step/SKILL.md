@@ -53,6 +53,7 @@ digraph step {
     "Hub mode check" [shape=diamond];
     "Find next step" [shape=diamond];
     "All done" [shape=doublecircle];
+    "STOP: hub mode" [shape=doublecircle];
     "Step status?" [shape=diamond];
     "Mark in-progress" [shape=box];
     "AEM MCP Pre-Check" [shape=box];
@@ -75,7 +76,7 @@ digraph step {
 
     "Locate spec directory" -> "Hub mode check";
     "Hub mode check" -> "Find next step" [label="not hub mode"];
-    "Hub mode check" -> "All done" [label="hub dispatched"];
+    "Hub mode check" -> "STOP: hub mode" [label="hub mode"];
     "Find next step" -> "All done" [label="none pending"];
     "Find next step" -> "Step status?" [label="found"];
     "Step status?" -> "Mark in-progress" [label="pending"];
@@ -122,17 +123,13 @@ Read `implement.md` from `$SPEC_DIR`.
 
 Read `../../shared/hub-dispatch.md` for hub detection logic.
 
-If hub mode is active (`hub.enabled: true` AND cwd is `.hub/`):
-1. Determine which repo owns this step:
-   - Read `implement.md` step instructions for file paths
-   - Match file paths to repo capabilities from config
-   - Or: if step specifies a repo tag (from cross-repo plan), use that
-2. Dispatch to the correct repo: `cd <repo.path> && claude -p "/dx-step <ticket-id>" --output-format json --allowedTools "Bash,Read,Edit,Write,Glob,Grep" --permission-mode bypassPermissions`
-3. Collect result, write state
-4. Print: `✓ <repo> — step <N> <status>`
-5. Go to → "All done" (step executed in target repo)
+If hub mode is active (`hub.enabled: true` AND cwd is `.hub/`): go to "STOP: hub mode".
 
 If hub mode is not active: continue to "Find next step" (normal flow).
+
+### STOP: hub mode
+
+Print: "Hub mode detected. Use `/dx-hub-dispatch <ticket-id>` to dispatch this ticket to repo terminals; each repo runs its own `/dx-step`." Do not execute a step from the hub directory. End with the `## Return` block (`verdict: fail`, `summary: hub mode — no step run`, `next_action: /dx-hub-dispatch <ticket-id>`).
 
 ### Find next step
 

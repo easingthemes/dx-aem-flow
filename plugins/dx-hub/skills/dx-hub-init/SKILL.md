@@ -13,10 +13,10 @@ You set up a `.hub/` directory that orchestrates work across multiple repos via 
 
 ```dot
 digraph hub_init {
+    "Determine hub path" [shape=box];
     "Validate CLI" [shape=box];
     "CLI compatible?" [shape=diamond];
     "STOP: CLI incompatible" [shape=doublecircle];
-    "Determine hub path" [shape=box];
     "Hub already exists?" [shape=diamond];
     "Confirm reinit" [shape=diamond];
     "STOP: User cancelled" [shape=doublecircle];
@@ -31,10 +31,10 @@ digraph hub_init {
     "Create .code-workspace" [shape=box];
     "Summary" [shape=doublecircle];
 
+    "Determine hub path" -> "Validate CLI";
     "Validate CLI" -> "CLI compatible?";
-    "CLI compatible?" -> "Determine hub path" [label="yes"];
+    "CLI compatible?" -> "Hub already exists?" [label="yes"];
     "CLI compatible?" -> "STOP: CLI incompatible" [label="no"];
-    "Determine hub path" -> "Hub already exists?";
     "Hub already exists?" -> "Confirm reinit" [label="yes"];
     "Hub already exists?" -> "Discover repos" [label="no"];
     "Confirm reinit" -> "Discover repos" [label="yes, reinit"];
@@ -55,42 +55,40 @@ digraph hub_init {
 
 ## Node Details
 
-### Validate CLI
-
-Run:
-```bash
-claude --version
-claude -p --help 2>&1 | grep -q 'output-format'
-```
-
-Both must succeed. If `claude --version` fails, the CLI is not installed. If `output-format` is absent, the CLI version is too old to support hub dispatch (requires `--output-format` flag for machine-readable output).
-
-Fail with clear message:
-```
-ERROR: Hub mode requires Claude Code CLI with --output-format support.
-  - Install: https://docs.anthropic.com/en/docs/claude-code
-  - Minimum version: one that supports `claude -p --output-format`
-```
-
-### CLI compatible?
-
-- **yes** — both checks passed → proceed to "Determine hub path"
-- **no** — either check failed → go to "STOP: CLI incompatible"
-
-### STOP: CLI incompatible
-
-Print the error message from "Validate CLI". STOP.
-
 ### Determine hub path
 
 If the user provided an argument, use it as the hub path. Otherwise default to `../.hub` relative to the current working directory.
 
+The directory name must end in `.hub`: dx skills detect hub mode by that suffix. If the given path does not, say so and ask for one that does.
+
 Resolve to an absolute path for all subsequent operations:
 ```bash
-HUB_PATH=$(realpath "${ARGUMENT:-../.hub}")
+HUB_PATH=$(realpath "<the argument, or ../.hub when none was given>")
 ```
 
 Print: `Hub path: $HUB_PATH`
+
+### Validate CLI
+
+Dispatch starts one interactive CLI session per repo, `claude` or `copilot` per `hub.engine`. Check which are installed with `claude --version` and `copilot --version`.
+
+Pick the engine: `hub.engine` from `$HUB_PATH/.ai/config.yaml` when that file exists (a reinit); else `claude` when it is installed, else `copilot`. Keep it for **Build config**. The check passes when the CLI of that engine runs.
+
+Fail with clear message:
+```
+ERROR: Hub mode needs the CLI named in hub.engine (<engine>), and it is not installed.
+  - Claude Code: https://docs.anthropic.com/en/docs/claude-code
+  - Or set hub.engine to the CLI you use (claude | copilot)
+```
+
+### CLI compatible?
+
+- **yes** — the engine's CLI runs → proceed to "Hub already exists?"
+- **no** — neither CLI is installed, or the existing `hub.engine` names one that is not → go to "STOP: CLI incompatible"
+
+### STOP: CLI incompatible
+
+Print the error message from "Validate CLI". STOP.
 
 ### Hub already exists?
 
@@ -104,7 +102,8 @@ Check if `$HUB_PATH/.ai/config.yaml` exists.
 Print:
 ```
 Hub already exists at $HUB_PATH
-Reinitializing will overwrite config.yaml and CLAUDE.md (state/ and existing specs are preserved).
+Reinitializing overwrites CLAUDE.md and rebuilds config.yaml: repos you do not select again are dropped,
+values already set for the hub and for the repos you keep stay. state/ and existing specs are preserved.
 Continue? [y/N]
 ```
 
@@ -176,7 +175,7 @@ Merge selected repos into a hub `config.yaml`. Write **every** key below, defaul
 ```yaml
 hub:
   enabled: true
-  engine: claude          # claude | copilot — CLI /dx-hub-dispatch starts per repo
+  engine: <from Validate CLI>  # claude | copilot — CLI /dx-hub-dispatch starts per repo
   # model:                # optional — passed as --model to that CLI
   terminal-delay: 5       # seconds for Claude to start in a vscode-automator terminal
   launcher: auto          # auto | vscode-automator | terminal | none — see below
@@ -234,7 +233,7 @@ state/
 Copy rule templates from the dx-hub plugin's `templates/rules/` directory to `$HUB_PATH/.claude/rules/`:
 
 ```bash
-for tpl in ${CLAUDE_PLUGIN_DIR}/templates/rules/*.md.template; do
+for tpl in "${CLAUDE_SKILL_DIR}"/../../templates/rules/*.md.template; do
   dest="$HUB_PATH/.claude/rules/$(basename "$tpl" .template)"
   if [ ! -f "$dest" ]; then
     cp "$tpl" "$dest"
@@ -242,7 +241,7 @@ for tpl in ${CLAUDE_PLUGIN_DIR}/templates/rules/*.md.template; do
 done
 ```
 
-Strip the `.template` suffix. Do not overwrite existing files (user may have customized them).
+`${CLAUDE_SKILL_DIR}` is this skill's directory; on a host that does not substitute it (Copilot CLI), use the absolute path of this skill's folder. Strip the `.template` suffix. Do not overwrite existing files (user may have customized them).
 
 Report: "Installed hub rules: <list of rule filenames>"
 
@@ -338,6 +337,8 @@ Write `$HUB_PATH/.mcp.json`:
 }
 ```
 
+Then add `vscode-automator` to `enabledMcpjsonServers` in `$HUB_PATH/.claude/settings.json` (Step 2), when that file exists and the list lacks it — a server that is not listed waits for approval and is not started (checked with `claude mcp list` on Claude Code 2.1.354), and dispatch falls back to printing commands.
+
 Report: "Created `.mcp.json` — MCP servers: <list of server names> + vscode-automator"
 
 ### Generate CLAUDE.md
@@ -377,7 +378,7 @@ Check sibling repos for dx workflow output:
 
 - Never edit code files from this directory
 - Use /dx-hub-status to check in-flight work
-- Dispatch happens via hub-enabled dx-core skills
+- Dispatch tickets with /dx-hub-dispatch — dx-core skills such as /dx-req stop in this directory
 - Config lives in `.ai/config.yaml` — edit it to add/remove repos
 - See `.claude/rules/` for detailed hub behavior rules
 ```
@@ -425,7 +426,7 @@ Print:
 **Location:** $HUB_PATH
 **Repos:** <N> repos configured
 **Engine / launcher:** <hub.engine> / <hub.launcher>
-**Terminal delay:** 5s (configurable via hub.terminal-delay)
+**Terminal delay:** <hub.terminal-delay>s
 **Repos without capabilities or keywords:** <list, or "none"> — dispatch can only reach these by name
 **Workspace file:** <created at hub.code-workspace | not created>
 
@@ -446,7 +447,7 @@ Print:
 
 ### Next steps:
 - Open $HUB_PATH in Claude Code to use hub mode
-- Run `/dx-hub-status` to verify connectivity
+- Run `/dx-hub-config show` to check the settings and repo list
 - Run `/dx-hub-dispatch` with a ticket ID to start coordinated work
 ```
 
@@ -460,7 +461,7 @@ Scans `..` for sibling repos with dx config, prompts for selection, creates `../
 
 ### Initialize hub at a custom path
 ```
-/dx-hub-init /workspace/my-hub
+/dx-hub-init /workspace/my-project.hub
 ```
 Same as above but creates the hub at the specified absolute path.
 
@@ -468,13 +469,13 @@ Same as above but creates the hub at the specified absolute path.
 ```
 /dx-hub-init
 ```
-If `../.hub/.ai/config.yaml` already exists, prompts for confirmation before overwriting config and CLAUDE.md. State and existing specs are preserved.
+If `../.hub/.ai/config.yaml` already exists, prompts for confirmation, then overwrites CLAUDE.md and rebuilds the config, keeping the values already set for the hub and the repos you keep. State and existing specs are preserved.
 
 ## Troubleshooting
 
 ### "CLI incompatible" error
-**Cause:** `claude --version` failed or `--output-format` flag is not available in the installed CLI version.
-**Fix:** Update Claude Code CLI to the latest version. Hub dispatch relies on `claude -p --output-format json` for machine-readable subagent output.
+**Cause:** the CLI named in `hub.engine` (or, on a first init, neither `claude` nor `copilot`) is not installed.
+**Fix:** Install that CLI, or set `hub.engine` to the one you use. Dispatch starts it interactively, one session per repo.
 
 ### No repos discovered
 **Cause:** Sibling directories either have no `.ai/config.yaml`, or their config does not contain a `scm:` key.
@@ -499,6 +500,6 @@ If `../.hub/.ai/config.yaml` already exists, prompts for confirmation before ove
 ## Rules
 
 - **No hardcoded values** — all org names, project names, branch names, and URLs come from `.ai/config.yaml` in each repo
-- **Relative paths in config** — repo paths in `hub/config.yaml` are always relative to the hub directory (e.g., `../repo-name`)
+- **Relative paths in config** — init writes repo paths in `.ai/config.yaml` relative to the hub directory (e.g., `../repo-name`); absolute paths, as `/dx-hub-config add-repo` writes them, are valid too
 - **Preserve state on reinit** — `state/` and `.ai/specs/` are never deleted during reinit
 - **CLI check is mandatory** — never skip the CLI compatibility check; hub dispatch will silently fail without it

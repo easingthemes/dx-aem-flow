@@ -140,14 +140,8 @@ A run that stops without both writes is a bug in the run, not a valid ending.
 Read `../../shared/hub-dispatch.md` for hub detection logic.
 
 If hub mode is active (`hub.enabled: true` AND cwd is `.hub/`):
-1. The PR URL or ID determines the target repo:
-   - If URL provided: extract repo name from URL path
-   - If ID only: cannot determine repo — ask user which repo
-2. Match repo name to `repos:` config entry
-3. Dispatch: `cd <repo.path> && claude -p "/dx-pr-review <pr-url-or-id>" --output-format json --allowedTools "Bash,Read,Edit,Write,Glob,Grep" --permission-mode bypassPermissions`
-4. Collect result (review findings)
-5. Print review summary from the dispatched session
-6. STOP
+- Print: "Hub mode detected. Run `/dx-pr-review <pr-url-or-id>` in the terminal of the PR's repo — open one with `/dx-hub-dispatch <ticket-id>`."
+- STOP — do not review from the hub directory. The review needs that repo's checkout, rules and config.
 
 If hub mode is not active: continue with normal flow below.
 
