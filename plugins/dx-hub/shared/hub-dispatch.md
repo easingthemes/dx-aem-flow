@@ -1,12 +1,12 @@
 # Hub Dispatch Protocol
 
-Reference document for how hub mode dispatches work to repos via VS Code terminals.
+Reference document for how hub mode dispatches work to repos, one CLI session per repo.
 
 ## When This Applies
 
-Hub mode lets a single `.hub/` directory act as an orchestration point for multi-repo workflows. The hub opens independent interactive Claude Code sessions in VS Code terminals — one per repo. Each session has its own CWD, full plugin access, and MCP tools.
+Hub mode lets a single `.hub/` directory act as an orchestration point for multi-repo workflows. The hub starts independent interactive sessions — Claude Code or Copilot CLI (`hub.engine`), one per repo — in the way `hub.launcher` selects. Each session has its own CWD, full plugin access, and MCP tools.
 
-This document defines hub detection, repo resolution, the dispatch mechanism, and state tracking. It is the local alternative to pipeline delegation (see `repo-discovery.md`).
+This document defines hub detection, repo resolution, the dispatch mechanism, and state tracking. It is the local alternative to the KAI-HUB pipeline router (see `dx-core/shared/repo-discovery.md`).
 
 ## Decision Tree (Per Skill)
 
@@ -14,10 +14,12 @@ Before executing any cross-repo work item, evaluate in order:
 
 ```
 Is DX_PIPELINE_MODE=true?
-  → yes: delegate via ADO pipeline (see repo-discovery.md — stop here)
+  → yes: work on this repo only — the KAI-HUB router queues one run per repo
+         (see dx-core/shared/repo-discovery.md — stop here)
 
 Is hub.enabled=true AND cwd ends with .hub/?
-  → yes: use /dx-hub-dispatch to launch VS Code terminal sessions (this document)
+  → yes: print "Hub mode detected. Use /dx-hub-dispatch <id> to dispatch." and STOP —
+         only /dx-hub-dispatch starts repo sessions (this document)
 
 Is cross-repo scope detected?
   → yes: print "switch to {repo.name} at {repo.path}" (manual handoff)
@@ -132,9 +134,9 @@ For each target repo:
 2. **Set directory:** `vscode_type` "cd <abs-path>" → `vscode_keystroke` Enter → wait 1s
 3. **Start Claude:** `vscode_type` "claude" → `vscode_keystroke` Enter → wait `terminal-delay` seconds
 4. **Type prompt:** `vscode_type` "<delegation prompt>" → `vscode_keystroke` Enter
-
-With `hub.engine: copilot`, steps 3–4 are one command — `copilot --session-id <uuid> -i "<delegation prompt>"` — with a lowercase uuid per repo (recorded in `status.json` `sessions`) and the skill written plugin-prefixed (`/dx-core:dx-agent-all`), since Copilot CLI does not know plugin skills by their bare name. `hub.model`, when set, is passed as `--model` to either CLI.
 5. **Pause:** wait 2s before next terminal (avoid focus conflicts)
+
+With `hub.engine: copilot`, steps 3–4 are one command — `DX_RUN_ID=<uuid> copilot --session-id <uuid> -i "<delegation prompt>"` — with a lowercase uuid per repo (recorded in `status.json` `sessions`) and the skill written plugin-prefixed (`/dx-core:dx-agent-all`), since Copilot CLI does not know plugin skills by their bare name. `hub.model`, when set, is passed as `--model` to either CLI.
 
 ### Tool names by host
 
@@ -180,7 +182,7 @@ State is intentionally minimal in V1. The user can see all terminals live — co
 
 ### status.json
 
-Written by hub at dispatch start, updated by each repo session:
+Written by hub as the last dispatch step, once the sessions are launched (or their commands written), then updated by each repo session:
 
 ```
 state/<ticket-id>/status.json

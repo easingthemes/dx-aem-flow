@@ -31,4 +31,4 @@
 
 ### Raw ticket not found in repo
 **Cause:** Pre-seed step failed (directory permissions or path mismatch).
-**Fix:** Check that repo paths in config are correct. The raw file should be at `<repo>/.ai/specs/<id>-<slug>/raw-story.md`.
+**Fix:** Check that repo paths in config are correct. The raw file should be at `<repo>/.ai/specs/<id>-<slug>/raw-story.md` (`raw-bug.md` for a bug); with `--worktree-root`, look in the ticket's worktree instead of the repo path.

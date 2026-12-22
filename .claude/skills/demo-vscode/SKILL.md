@@ -190,7 +190,7 @@ Execute the plan actions sequentially using vscode-automator MCP tools.
 
 #### VS Code Layout
 
-VS Code has two distinct areas for running AI tools:
+VS Code has three distinct areas for running AI tools:
 - **Terminal Panel** (bottom) — standard integrated terminal. Claude Code runs here.
 - **Editor Area** (top/main) — where files and editor tabs live. Copilot CLI opens here via Command Palette.
 - **Chat Panel** (side panel) — VS Code Chat / Copilot Chat. Separate from both terminal and editor.

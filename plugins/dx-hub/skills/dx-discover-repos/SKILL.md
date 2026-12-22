@@ -88,8 +88,8 @@ If the story has a ` ```simple ` block, this is a `/dx-simple` ticket — route 
 its declared platform/brand/scope:
 
 1. `dx-simple/scripts/parse-simple-block.sh <raw-story.md> /tmp/block.yaml`
-   (resolve via `$PLUGIN_BASE_DIR/dx-core/skills/dx-simple/scripts/…` in the
-   pipeline; the worker keeps this script — only the routing brain moved here).
+   (a dx-core script: in the pipeline, resolve it via
+   `$PLUGIN_BASE_DIR/dx-core/skills/dx-simple/scripts/…`).
 2. **Bridge:** synthesize a `config.yaml`-shaped `repos:` block from the registry
    so `route-targets.sh` (which reads YAML via `repos_table`, not JSON) can
    consume it. `repos.json` stays the single source of truth:
@@ -140,10 +140,12 @@ guessing.
 ### Emit JSON array
 
 Each entry must carry `alias, repoId, adoProject, cloneUrl, branch, reason`.
-Write to the run-context output file the hub reads, and return it as the
-StructuredOutput result.
+Write the array to `.ai/run-context/discover-repos.json` (create the directory if
+needed) — the hub pipeline reads that file and fails the run when it is missing —
+and return the same JSON as the StructuredOutput result.
 
 ### Emit structured error
 
-`{ error, code, message }`. The hub posts the message to the work item as a
-clarification comment and queues nothing.
+`{ error, code, message }`, written to the same
+`.ai/run-context/discover-repos.json` and returned the same way. The hub posts
+the message to the work item as a clarification comment and queues nothing.

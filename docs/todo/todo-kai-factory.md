@@ -31,7 +31,7 @@ kai-factory (working name) is a separate project, in progress and not public yet
 | `dx-pr-answer` done in 0% of runs, phase unknown | TODO-293 |
 | `dx-prep` unknown-host tool call in most runs | TODO-294 |
 | `dx-pr-review` / `dx-agent-all` repeat the same call 3+ times; force-push | TODO-295 |
-| `dx-prep` runs report no finished step | TODO-299 (below) |
+| `dx-prep` runs report no finished step | TODO-305 (below) |
 
 ## dx-prep runs report no finished step
 
