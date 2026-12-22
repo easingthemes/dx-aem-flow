@@ -77,10 +77,10 @@ All prompts are typed first, then a single wait at the end for all to respond.
 7. **VS Code Chat prompts**: Use `@workspace` prefix for codebase questions. Can reference files with `#file:`. Agent mode is default.
 
 8. **Wait times**:
-   - After launching claude/copilot: 12s (init + MCP)
-   - After short prompts (slash commands): 8-12s
-   - After natural language prompts: 20-30s
-   - Final wait before screenshot: 10-15s extra buffer
+   - After launching Copilot CLI: 5s
+   - After launching Claude Code: 12s (init + MCP)
+   - After individual prompts: none, all tools run in parallel
+   - Final wait before screenshot: about 30s, once, for all tools
 
 9. **Use WebSearch if needed** to understand what a specific UI or command output looks like, so you can pick the most visually interesting prompt.
 

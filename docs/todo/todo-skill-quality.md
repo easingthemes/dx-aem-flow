@@ -53,3 +53,31 @@ Costs are list prices reported by Claude Code (measured 2026-12-22: `hub` audit 
 **Problem:** Found by the trial audit. In a hub directory `dx-pr` runs `claude -p` in each repo with `bypassPermissions` and reads `state/<id>/results/`. `plugins/dx-core/shared/hub-dispatch.md` says skills no longer dispatch that way, and nothing writes that results folder.
 **Scope:** `plugins/dx-core/skills/dx-pr/SKILL.md`, hub section.
 **Done-when:** `grep -n 'bypassPermissions\|/results/' plugins/dx-core/skills/dx-pr/SKILL.md` prints nothing, and the hub section prints the `/dx-hub-dispatch` message and stops, like `dx-req`.
+
+## Decisions from the dx-hub audit
+
+**Added:** 2026-12-22
+**Problem:** The `dx-hub` audit left seven points that change behaviour, so they were not edited. They come from the audit report and were not all re-checked:
+
+1. `dx-hub-init` blocks when `claude -p --output-format` is missing, but dispatch starts interactive sessions and never uses that flag. The check also blocks a hub that uses only Copilot CLI. Suggested: check for the CLI named in `hub.engine`.
+2. `dx-hub-status --clean` also deletes old `pending` and `blocked` dispatches, while `shared/hub-dispatch.md` and `config-reference.md` describe the TTL for finished ones.
+3. `dx-hub-dispatch` writes `status.json` after launch, so a session that ends early can find no file or have its update overwritten. Suggested: write `pending` entries first.
+4. `dx-hub-dispatch` says each session has its own `DX_RUN_ID`, but `claude` under vscode-automator starts without one.
+5. The `dx-discover-repos` graph has no edge from tier 3 to "Emit structured error", although tier 3 can return `no-match`.
+6. `dx-hub-init` copies `enabledMcpjsonServers` before it adds `vscode-automator` to `.mcp.json`, so that server may not be enabled. Check on a fresh hub.
+7. `plugins/dx-core/shared/hub-dispatch.md` still says "delegate via ADO pipeline" and has a "Key change" history note. The dx-hub copy is already corrected.
+
+**Scope:** `plugins/dx-hub/skills/{dx-hub-init,dx-hub-status,dx-hub-dispatch,dx-discover-repos}/`, `plugins/dx-core/shared/hub-dispatch.md`.
+**Done-when:** each of the seven points above is marked fixed, or declined in `docs/reference/skill-audit-prompt.md`.
+
+## Decisions from the contributor config audit
+
+**Added:** 2026-12-22
+**Problem:** The audit of this repo's own `.claude/` files left three points for a person:
+
+1. `.claude/skills/demo-vscode/SKILL.md` uses `mcp__playwright__*`, which `CLAUDE.md` lists as the wrong shorthand. Check where that server is registered.
+2. `demo-vscode` and `demo-planner` set `model: opus` without `effort:`, so they run at the model default. `validate-skills.sh` covers only `plugins/`.
+3. `test-parent` and `test-child` load their descriptions in every session, and nothing else in the repo uses them.
+
+**Scope:** `.claude/skills/`, `.claude/agents/demo-planner.md`.
+**Done-when:** the tool prefix matches the registered server, both opus files set `effort:`, and the two test skills are removed or their purpose is written in their description.
