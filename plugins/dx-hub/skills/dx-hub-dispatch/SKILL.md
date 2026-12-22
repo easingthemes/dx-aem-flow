@@ -32,7 +32,7 @@ bash "${CLAUDE_SKILL_DIR}/scripts/dx-core-lib.sh" run-result.sh --start --skill 
   --spec-dir "state/<ticket-id>" --progress-file hub-dispatch-progress.md
 ```
 
-**Progress** — `state/<ticket-id>/hub-dispatch-progress.md`, each row `in_progress` before it starts: `Pre-flight` → `Fetch ticket` → `Determine repos` → `Confirm dispatch` → `Prepare state` (state dir, raw ticket, context.md, pre-seed, pending status.json) → `Launch` (one note per repo) → `Update status.json`.
+**Progress** — `state/<ticket-id>/hub-dispatch-progress.md`, each row `in_progress` before it starts: `Pre-flight` → `Fetch ticket` → `Determine repos` → `Confirm dispatch` → `Prepare state` (state dir, raw ticket, context.md, pre-seed, launcher, pending status.json) → `Launch` (one note per repo) → `Update status.json`.
 
 ```bash
 DX_PROGRESS_FILE="hub-dispatch-progress.md" DX_PROGRESS_TITLE="/dx-hub-dispatch Progress" DX_PROGRESS_LABEL="Step" \
@@ -119,9 +119,9 @@ digraph hub_dispatch {
     "Create state dir" -> "Save raw ticket";
     "Save raw ticket" -> "Write context.md";
     "Write context.md" -> "Pre-seed repos";
-    "Pre-seed repos" -> "Write pending status.json";
-    "Write pending status.json" -> "Choose launcher";
-    "Choose launcher" -> "Launcher?";
+    "Pre-seed repos" -> "Choose launcher";
+    "Choose launcher" -> "Write pending status.json";
+    "Write pending status.json" -> "Launcher?";
     "Launcher?" -> "Launch terminals" [label="vscode-automator"];
     "Launcher?" -> "Write launch commands" [label="terminal or print"];
     "Launch terminals" -> "Update status.json";
@@ -348,10 +348,6 @@ cp "$STATE_DIR/<raw-story.md|raw-bug.md>" "$REPO_SPEC_DIR/"
 
 This pre-seeds each repo so `dx-req` / `dx-bug-triage` will find `raw-story.md` / `raw-bug.md` already present and skip the ADO/Jira fetch.
 
-### Write pending status.json
-
-Before any session starts, write `$STATE_DIR/status.json` with the fields of **Update status.json** that are known now — every one but `sessions` and `launch` — and every target repo `pending`. A session that finishes fast then finds the file and its update is kept.
-
 ### Choose launcher
 
 Resolve one of three outcomes — `vscode-automator`, `terminal` or `print` — and print it with its reason (`Launcher: print — vscode-automator tools not in this session`):
@@ -367,6 +363,10 @@ Resolve one of three outcomes — `vscode-automator`, `terminal` or `print` — 
 **Are the vscode-automator tools available?** Look for `vscode_new_terminal` from the `vscode-automator` server in your tool list, in your host's form (see **Tool names by host**). On Claude Code, if it is not loaded, one `ToolSearch` for `vscode_new_terminal` settles it. Found → available. Not found → not available: do **not** try other terminal tools, `ide` tools, shell tricks or AppleScript in its place — the fallback is `print`, which loses nothing (every command is written and shown).
 
 Copilot CLI sessions usually have no vscode-automator server, so with `launcher: auto` they land on `print`; set `hub.launcher: terminal` to have the hub open the sessions itself on macOS.
+
+### Write pending status.json
+
+Before any session starts, write `$STATE_DIR/status.json` with the fields of **Update status.json** that are known now — every one but `sessions` and `launch`, with `launcher` from **Choose launcher** — and every target repo `pending`. A session that finishes fast then finds the file and its update is kept.
 
 ### Launcher?
 

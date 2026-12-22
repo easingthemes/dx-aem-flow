@@ -13,10 +13,10 @@ You set up a `.hub/` directory that orchestrates work across multiple repos via 
 
 ```dot
 digraph hub_init {
+    "Determine hub path" [shape=box];
     "Validate CLI" [shape=box];
     "CLI compatible?" [shape=diamond];
     "STOP: CLI incompatible" [shape=doublecircle];
-    "Determine hub path" [shape=box];
     "Hub already exists?" [shape=diamond];
     "Confirm reinit" [shape=diamond];
     "STOP: User cancelled" [shape=doublecircle];
@@ -31,10 +31,10 @@ digraph hub_init {
     "Create .code-workspace" [shape=box];
     "Summary" [shape=doublecircle];
 
+    "Determine hub path" -> "Validate CLI";
     "Validate CLI" -> "CLI compatible?";
-    "CLI compatible?" -> "Determine hub path" [label="yes"];
+    "CLI compatible?" -> "Hub already exists?" [label="yes"];
     "CLI compatible?" -> "STOP: CLI incompatible" [label="no"];
-    "Determine hub path" -> "Hub already exists?";
     "Hub already exists?" -> "Confirm reinit" [label="yes"];
     "Hub already exists?" -> "Discover repos" [label="no"];
     "Confirm reinit" -> "Discover repos" [label="yes, reinit"];
@@ -55,28 +55,6 @@ digraph hub_init {
 
 ## Node Details
 
-### Validate CLI
-
-Dispatch starts one interactive CLI session per repo, `claude` or `copilot` per `hub.engine`. Check which are installed with `claude --version` and `copilot --version`.
-
-Pick the engine: on reinit, the existing `hub.engine`; else `claude` when it is installed, else `copilot`. Keep it for **Build config**. The check passes when the CLI of that engine runs.
-
-Fail with clear message:
-```
-ERROR: Hub mode needs the CLI named in hub.engine (<engine>), and it is not installed.
-  - Claude Code: https://docs.anthropic.com/en/docs/claude-code
-  - Or set hub.engine to the CLI you use (claude | copilot)
-```
-
-### CLI compatible?
-
-- **yes** — the engine's CLI runs → proceed to "Determine hub path"
-- **no** — neither CLI is installed, or the existing `hub.engine` names one that is not → go to "STOP: CLI incompatible"
-
-### STOP: CLI incompatible
-
-Print the error message from "Validate CLI". STOP.
-
 ### Determine hub path
 
 If the user provided an argument, use it as the hub path. Otherwise default to `../.hub` relative to the current working directory.
@@ -89,6 +67,28 @@ HUB_PATH=$(realpath "<the argument, or ../.hub when none was given>")
 ```
 
 Print: `Hub path: $HUB_PATH`
+
+### Validate CLI
+
+Dispatch starts one interactive CLI session per repo, `claude` or `copilot` per `hub.engine`. Check which are installed with `claude --version` and `copilot --version`.
+
+Pick the engine: `hub.engine` from `$HUB_PATH/.ai/config.yaml` when that file exists (a reinit); else `claude` when it is installed, else `copilot`. Keep it for **Build config**. The check passes when the CLI of that engine runs.
+
+Fail with clear message:
+```
+ERROR: Hub mode needs the CLI named in hub.engine (<engine>), and it is not installed.
+  - Claude Code: https://docs.anthropic.com/en/docs/claude-code
+  - Or set hub.engine to the CLI you use (claude | copilot)
+```
+
+### CLI compatible?
+
+- **yes** — the engine's CLI runs → proceed to "Hub already exists?"
+- **no** — neither CLI is installed, or the existing `hub.engine` names one that is not → go to "STOP: CLI incompatible"
+
+### STOP: CLI incompatible
+
+Print the error message from "Validate CLI". STOP.
 
 ### Hub already exists?
 
@@ -337,7 +337,7 @@ Write `$HUB_PATH/.mcp.json`:
 }
 ```
 
-Then add `vscode-automator` to `enabledMcpjsonServers` in `$HUB_PATH/.claude/settings.json` (Step 2), when that file exists and the list lacks it — a server that is not listed is not started, and dispatch falls back to printing commands.
+Then add `vscode-automator` to `enabledMcpjsonServers` in `$HUB_PATH/.claude/settings.json` (Step 2), when that file exists and the list lacks it — a server that is not listed waits for approval and is not started (checked with `claude mcp list` on Claude Code 2.1.354), and dispatch falls back to printing commands.
 
 Report: "Created `.mcp.json` — MCP servers: <list of server names> + vscode-automator"
 

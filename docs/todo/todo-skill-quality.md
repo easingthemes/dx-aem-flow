@@ -53,7 +53,7 @@ Costs are list prices reported by Claude Code (measured 2026-12-22: `hub` audit 
 **Problem:** Found by the trial audit. In a hub directory `dx-pr` runs `claude -p` in each repo with `bypassPermissions` and reads `state/<id>/results/`. `plugins/dx-core/shared/hub-dispatch.md` says skills no longer dispatch that way, and nothing writes that results folder.
 **Scope:** `plugins/dx-core/skills/dx-pr/SKILL.md`, hub section.
 **Done-when:** `grep -n 'bypassPermissions\|/results/' plugins/dx-core/skills/dx-pr/SKILL.md` prints nothing, and the hub section prints the `/dx-hub-dispatch` message and stops, like `dx-req`.
-**Status:** Done 2026-12-22 — the hub section now prints the message and stops. The old text also read `repos[].no-pr`, a field no config defines; it went with it.
+**Status:** Done 2026-12-22 — the hub section now prints the message and stops. The old text also read `repos[].no-pr`, a field no config defines; it went with it. PR review found the same `claude -p` dispatch in `dx-step`, `dx-plan` and `dx-pr-review`; they now print and stop too.
 
 ## Decisions from the dx-hub audit
 
@@ -76,7 +76,7 @@ Costs are list prices reported by Claude Code (measured 2026-12-22: `hub` audit 
 3. `dx-hub-dispatch` writes `status.json` with every repo `pending` before launch, then updates it without overwriting what a session wrote.
 4. The claude engine under vscode-automator starts with `DX_RUN_ID` and `--session-id`; `sessions` is written for every launcher.
 5. `dx-discover-repos` graph has the tier 3 `no-match` edge.
-6. `dx-hub-init` adds `vscode-automator` to `enabledMcpjsonServers`. Not yet checked on a fresh hub.
+6. `dx-hub-init` adds `vscode-automator` to `enabledMcpjsonServers`. Checked with `claude mcp list` (2.1.354) in a trusted folder: unlisted it stays "Pending approval", listed it starts.
 7. `dx-core/shared/hub-dispatch.md` follows the dx-hub copy; the history note is gone.
 
 ## Decisions from the contributor config audit
