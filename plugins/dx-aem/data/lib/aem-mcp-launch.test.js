@@ -39,7 +39,7 @@ test('resolveInstances: env wins over the userConfig value', () => {
 
 test('launcher passes the exact pinned version and env instances', { skip: !posix }, () => {
   const r = run({ AEM_INSTANCES: 'local:http://localhost:4502:admin:admin' });
-  assert.deepStrictEqual(r.argv, ['-y', 'aem-mcp-server@1.7.3', '-t', 'stdio', '-I', 'local:http://localhost:4502:admin:admin']);
+  assert.deepStrictEqual(r.argv, ['-y', 'aem-mcp-server@1.8.0', '-t', 'stdio', '-I', 'local:http://localhost:4502:admin:admin']);
 });
 
 test('launcher falls back to the userConfig value', { skip: !posix }, () => {
@@ -49,7 +49,7 @@ test('launcher falls back to the userConfig value', { skip: !posix }, () => {
 
 test('nothing configured: warns and starts without -I (server defaults)', { skip: !posix }, () => {
   const r = run({ CLAUDE_PLUGIN_OPTION_AEM_INSTANCES: '${user_config.aem_instances}' });
-  assert.deepStrictEqual(r.argv, ['-y', 'aem-mcp-server@1.7.3', '-t', 'stdio']);
+  assert.deepStrictEqual(r.argv, ['-y', 'aem-mcp-server@1.8.0', '-t', 'stdio']);
   assert.match(r.stderr, /no instances configured/);
 });
 

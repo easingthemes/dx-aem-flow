@@ -11,7 +11,7 @@ const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const AEM_MCP_VERSION = '1.7.3'; // keep in sync: scripts/validate-structure.sh checks every copy
+const AEM_MCP_VERSION = '1.8.0'; // keep in sync: scripts/validate-structure.sh checks every copy
 
 // Unset, empty, an unexpanded ADO macro "$(X)" or an unexpanded "${...}"
 // (hosts that ignore userConfig, e.g. Copilot CLI) all count as not set.
