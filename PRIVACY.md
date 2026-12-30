@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated:** 2026-04-04
+**Last updated:** 2026-12-30
 
 ## Overview
 
@@ -26,6 +26,8 @@ The plugins include configuration templates for connecting to third-party servic
 - Configured by the user in their own project (`.ai/config.yaml`)
 - Authenticated with the user's own credentials
 - Executed by the host tool, not by the plugins
+
+If you sign in to AEM with SSO, the AEM MCP server (`aem-mcp-server`) saves your AEM session and browser profile on your own machine, in `~/.aem-mcp/`. The browser skills reuse that session and write a copy to `.ai/playwright/` in your project. Neither is sent anywhere except to your AEM instance. Delete `~/.aem-mcp/` and `.ai/playwright/` to remove them.
 
 Refer to the privacy policies of the respective host tools and services for details on how they handle your data.
 

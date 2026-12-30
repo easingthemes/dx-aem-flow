@@ -57,7 +57,7 @@ pipelines_write`}</CommandBlock>
       title="AEM MCP"
       tags={[{ label: 'aem-mcp-server', color: 'warning' }]}
     >
-      Live JCR access — components, dialogs, pages, node queries. Multi-instance support (local + QA). Included with the dx-aem plugin; also available standalone via <a href="https://www.npmjs.com/package/aem-mcp-server">npm</a>.
+      Live JCR access — components, dialogs, pages, node queries. Multi-instance support (local + QA), with user/password or your own <a href={`${import.meta.env.BASE_URL}/setup/`}>SSO login</a> per instance. Included with the dx-aem plugin; also available standalone via <a href="https://www.npmjs.com/package/aem-mcp-server">npm</a>.
       <CommandBlock label="Tools">{`getNodeContent, scanPageComponents,
 createPage, updateComponent`}</CommandBlock>
     </ContentCard>
@@ -127,7 +127,7 @@ remediate -- suggest fixes`}</CommandBlock>
       OAuth with your Adobe ID, and every call runs with your own AEM permissions. Content and Cloud Manager
       tools can be limited to read-only. Useful next to KAI for ad-hoc work on AEMaaCS. dx-aem skills keep the
       bundled <code>AEM</code> server: they call its tools by name, and they also run against local SDK / 6.5
-      authors and in pipelines, where nobody can sign in.
+      authors and in pipelines, where nobody can sign in. The bundled server also supports SSO, on Managed Services and on-prem too.
     </ContentCard>
   </div>
 </Section>

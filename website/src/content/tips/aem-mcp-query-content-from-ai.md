@@ -29,6 +29,6 @@ actionItems:
     - mcp__plugin_dx-aem_AEM__searchContent — find content by query
     - mcp__plugin_dx-aem_AEM__getNodeContent — read any JCR node
     - mcp__plugin_dx-aem_AEM__scanPageComponents — list components on a page
-  - "**Configure AEM_INSTANCES** — Environment variable supports multiple AEM instances (local, QA, staging) for cross-environment comparison"
+  - "**Configure AEM_INSTANCES** — Environment variable supports multiple AEM instances (local, QA, staging) for cross-environment comparison. Leave out user:pass of a remote instance to sign in with your own SSO"
   - "**No more CRXDE tab-switching** — The AI reads JCR content directly while analyzing code. Component definitions, dialog configs, and content structures are all accessible from the terminal."
 ---

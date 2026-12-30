@@ -68,7 +68,7 @@ Hub directory management for coordinating work across multiple consumer repos â€
 
 ### [dx-aem](plugins/dx-aem/) â€” AEM Full-Flow
 
-The complete AEM development lifecycle: component dialog inspection, JCR content, page authoring, editorial QA with browser automation, snapshot/verify lifecycle, and demo capture. Includes the [AEM MCP server](https://www.npmjs.com/package/aem-mcp-server) for live JCR and dialog access. Purpose-built for AEM Cloud and on-premise projects.
+The complete AEM development lifecycle: component dialog inspection, JCR content, page authoring, editorial QA with browser automation, snapshot/verify lifecycle, and demo capture. Includes the [AEM MCP server](https://www.npmjs.com/package/aem-mcp-server) for live JCR and dialog access, with user/password or your own SSO login per AEM instance. Purpose-built for AEM Cloud and on-premise projects.
 
 Requires dx plugin.
 
