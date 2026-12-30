@@ -538,12 +538,12 @@ Never print the value itself: it holds passwords.
    Then restart your terminal or run: source ~/.zshrc
 
    SSO instead of user/pass (AEM Managed Services, on-prem SAML/IMS, AEMaaCS):
+   leave out user:pass of that instance.
 
-     export AEM_AUTH=browser
-     export AEM_INSTANCES="qa:https://qa-author.example.com"
+     export AEM_INSTANCES="local:http://localhost:4502:admin:admin,qa:https://qa-author.example.com"
 
-   The first AEM MCP call opens a browser window to sign in. AEM_AUTH applies to all
-   instances. Not for pipelines: nobody can sign in there.
+   The first AEM MCP call to it opens a browser window to sign in. AEM_AUTH=browser
+   forces SSO for all instances. Not for pipelines: nobody can sign in there.
 
    Alternative: add to .claude/settings.local.json under "env" (Claude Code only, not Copilot CLI).
    ```

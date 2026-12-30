@@ -179,7 +179,7 @@ steps:
       # argv format work. Without this, a broken MCP launch wastes the
       # agent's first ~6 turns on ToolSearch.
       echo "Smoke-testing aem-mcp-server ..."
-      timeout 30s npx -y "aem-mcp-server@1.8.0" --help >/dev/null 2>&1 || {
+      timeout 30s npx -y "aem-mcp-server@1.9.0" --help >/dev/null 2>&1 || {
         echo "ERROR: aem-mcp-server --help failed — check npm registry" >&2
         exit 1
       }

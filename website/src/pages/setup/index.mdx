@@ -125,9 +125,8 @@ export AEM_INSTANCES="local:http://localhost:4502:admin:admin"
 # Multi-instance example (local + QA):
 # export AEM_INSTANCES="local:http://localhost:4502:admin:admin,qa:https://qa-author.example.com:USER:PASS"
 
-# SSO instead of user/pass: sign in in a browser window, applies to all instances
-# export AEM_AUTH=browser
-# export AEM_INSTANCES="qa:https://qa-author.example.com"
+# QA over SSO: leave out user:pass, a browser window opens to sign in
+# export AEM_INSTANCES="local:http://localhost:4502:admin:admin,qa:https://qa-author.example.com"
 
 # Optional: accessibility testing
 # export AXE_API_KEY="your-axe-api-key"

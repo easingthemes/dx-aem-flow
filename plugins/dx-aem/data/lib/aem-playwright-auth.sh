@@ -20,9 +20,9 @@
 #   2) browser_set_storage_state  path: ".ai/playwright/aem-author-state.json"   (needs --caps=storage)
 #   3) browser_navigate  url: "<author-url>..."   -> already authenticated
 #
-# SSO: with AEM_AUTH=browser, or an instance without user:pass, no password is
+# SSO: for a remote instance without user:pass, or with AEM_AUTH=browser, no password is
 # used. The script reuses the session the AEM MCP server saved after the user's
-# browser sign-in (${AEM_MCP_HOME:-~/.aem-mcp}/sessions/, aem-mcp-server >= 1.8.0).
+# browser sign-in (${AEM_MCP_HOME:-~/.aem-mcp}/sessions/, supported file format, see its README).
 #
 # Exit: 0 ok, 1 usage/cred error, 2 login failed, 3 SSO sign-in needed.
 

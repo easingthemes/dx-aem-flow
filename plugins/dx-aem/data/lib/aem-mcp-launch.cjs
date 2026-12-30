@@ -6,16 +6,16 @@
 //      reaches this process as CLAUDE_PLUGIN_OPTION_AEM_INSTANCES via the .mcp.json env)
 // Format: name:host:user:pass, comma-separated. Never logged.
 // Auth mode comes from AEM_AUTH, then the `aem_auth` option, same order:
-//   auto (default) = user/pass from the instances; browser = each user signs in
-//   with their own SSO in a browser window, for ALL instances, and user:pass can
-//   be left out (name:https://host).
+//   auto (default) = per instance: user/pass when the entry has them, admin/admin
+//   for localhost without them, browser SSO for any other host (name:https://host).
+//   browser = SSO for ALL instances, user:pass is ignored.
 // With neither set, the server starts without -I and uses its own defaults
 // (http://localhost:4502, admin/admin).
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const AEM_MCP_VERSION = '1.8.0'; // keep in sync: scripts/validate-structure.sh checks every copy
+const AEM_MCP_VERSION = '1.9.0'; // keep in sync: scripts/validate-structure.sh checks every copy
 
 // Unset, empty, an unexpanded ADO macro "$(X)" or an unexpanded "${...}"
 // (hosts that ignore userConfig, e.g. Copilot CLI) all count as not set.
@@ -33,7 +33,7 @@ function resolveAuth(env) {
   const raw = [env.AEM_AUTH, env.CLAUDE_PLUGIN_OPTION_AEM_AUTH].find(usable);
   const mode = raw === undefined ? 'auto' : raw.trim().toLowerCase();
   if (mode !== 'auto' && mode !== 'browser') {
-    throw new Error(`unknown auth mode "${mode}" (AEM_AUTH or the aem_auth plugin option) — use "auto" (user/pass) or "browser" (SSO)`);
+    throw new Error(`unknown auth mode "${mode}" (AEM_AUTH or the aem_auth plugin option) — use "auto" (per instance) or "browser" (SSO for all)`);
   }
   return mode;
 }

@@ -15,6 +15,11 @@ check "numeric password" "AEM_URL=http://h AEM_USER=u AEM_PASS=123 " "$(inst 'qa
 check "SSO entry" "AEM_URL=https://qa.example.com AEM_USER= AEM_PASS= " "$(inst 'x:http://h:u:p,qa:https://qa.example.com')"
 check "SSO entry with port" "AEM_URL=https://qa.example.com:8443 AEM_USER= AEM_PASS= " "$(inst 'qa:https://qa.example.com:8443')"
 
+check "localhost without login" "AEM_URL=http://localhost:4502 AEM_USER=admin AEM_PASS=admin " "$(inst 'qa:http://localhost:4502')"
+check "localhost lookalike is remote" "AEM_URL=http://localhost.example.com AEM_USER= AEM_PASS= " "$(inst 'qa:http://localhost.example.com')"
+check "colon in password" "AEM_URL=https://h:8443 AEM_USER=u AEM_PASS=a:b " "$(inst 'qa:https://h:8443:u:a:b')"
+check "user without password: error" "" "$(inst 'qa:https://h:u')"
+
 mkdir -p "$TMP/bin" "$TMP/home/sessions" "$TMP/work/.ai/lib"
 cp "$COMMON" "$TMP/work/.ai/lib/dx-common.sh"
 printf '#!/bin/sh\necho called > "%s"\nprintf "Set-Cookie: login-token=form; Path=/\\r\\n"\n' "$TMP/curl-called" > "$TMP/bin/curl"

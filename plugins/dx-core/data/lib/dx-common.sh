@@ -213,8 +213,10 @@ require_dir() {
 # Usage: aem_instance <name> [field]
 #   field omitted  -> prints three eval-able lines: AEM_URL=... / AEM_USER=... / AEM_PASS=...
 #   field=url|user|pass -> prints just that value
-# An SSO entry has no login (name:https://host[:port]): user and pass come back empty.
-# Exit codes: 0 = found, 1 = AEM_INSTANCES unset or instance not found
+# Entry: name:host[:port][:user:pass], same rules as aem-mcp-server >= 1.9.0. Without
+# user:pass, localhost means admin/admin and any other host means SSO (user and
+# pass come back empty). The password may contain ":".
+# Exit codes: 0 = found, 1 = AEM_INSTANCES unset, instance not found or malformed
 aem_instance() {
   local name="${1:-qa}" field="${2:-}"
   local instances="${AEM_INSTANCES:-}"
@@ -222,17 +224,21 @@ aem_instance() {
     echo "ERROR: AEM_INSTANCES is not set" >&2
     return 1
   fi
-  local entry rest userpass url user pass
+  local entry rest url user pass
+  local re='^((https?://)?[^:]+(:[0-9]+)?)(:([^:]+):(.+))?$'
   local IFS=','
   for entry in $instances; do
     [ "${entry%%:*}" = "$name" ] || continue
     rest="${entry#*:}"        # url:user:pass
-    pass="${rest##*:}"        # after last colon
-    userpass="${rest%:*}"     # url:user
-    user="${userpass##*:}"    # after last colon of url:user
-    url="${userpass%:*}"      # url (may contain colons)
-    if [[ "$rest" =~ ^(https?://)?[^:/]+(:[0-9]+)?/*$ ]]; then
-      url="$rest" user="" pass=""   # SSO entry: no user:pass
+    # A bare "http(s)" as host means the entry did not fit (e.g. user without password)
+    if ! [[ "$rest" =~ $re ]] || [[ "${BASH_REMATCH[1]}" =~ ^https?$ ]]; then
+      echo "ERROR: instance '$name' is malformed (use name:host[:port][:user:pass])" >&2
+      return 1
+    fi
+    [[ "$rest" =~ $re ]]   # the check above reset BASH_REMATCH
+    url="${BASH_REMATCH[1]}" user="${BASH_REMATCH[5]}" pass="${BASH_REMATCH[6]}"
+    if [ -z "$user" ] && [[ "$url" =~ ^(https?://)?(localhost|127\.[0-9.]+)(:[0-9]+)?/*$ ]]; then
+      user="admin" pass="admin"
     fi
     case "$field" in
       url)  echo "$url" ;;
