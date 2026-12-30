@@ -5,13 +5,17 @@
 //   2. the plugin's `aem_instances` userConfig option (Claude Code only; it
 //      reaches this process as CLAUDE_PLUGIN_OPTION_AEM_INSTANCES via the .mcp.json env)
 // Format: name:host:user:pass, comma-separated. Never logged.
+// Auth mode comes from AEM_AUTH, then the `aem_auth` option, same order:
+//   auto (default) = per instance: user/pass when the entry has them, admin/admin
+//   for localhost without them, browser SSO for any other host (name:https://host).
+//   browser = SSO for ALL instances, user:pass is ignored.
 // With neither set, the server starts without -I and uses its own defaults
 // (http://localhost:4502, admin/admin).
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const AEM_MCP_VERSION = '1.7.3'; // keep in sync: scripts/validate-structure.sh checks every copy
+const AEM_MCP_VERSION = '1.9.0'; // keep in sync: scripts/validate-structure.sh checks every copy
 
 // Unset, empty, an unexpanded ADO macro "$(X)" or an unexpanded "${...}"
 // (hosts that ignore userConfig, e.g. Copilot CLI) all count as not set.
@@ -25,8 +29,18 @@ function resolveInstances(env) {
   return '';
 }
 
-function buildArgs(instances) {
+function resolveAuth(env) {
+  const raw = [env.AEM_AUTH, env.CLAUDE_PLUGIN_OPTION_AEM_AUTH].find(usable);
+  const mode = raw === undefined ? 'auto' : raw.trim().toLowerCase();
+  if (mode !== 'auto' && mode !== 'browser') {
+    throw new Error(`unknown auth mode "${mode}" (AEM_AUTH or the aem_auth plugin option) — use "auto" (per instance) or "browser" (SSO for all)`);
+  }
+  return mode;
+}
+
+function buildArgs(instances, auth = 'auto') {
   const args = ['-y', `aem-mcp-server@${AEM_MCP_VERSION}`, '-t', 'stdio'];
+  if (auth === 'browser') args.push('--auth', 'browser');
   if (instances) args.push('-I', instances);
   return args;
 }
@@ -53,7 +67,7 @@ function main() {
     console.error('AEM MCP: no instances configured (AEM_INSTANCES or the aem_instances plugin option) — using the server defaults (localhost:4502).');
   }
   let run;
-  try { run = npxCommand(process.platform === 'win32', buildArgs(instances)); } catch (e) {
+  try { run = npxCommand(process.platform === 'win32', buildArgs(instances, resolveAuth(process.env))); } catch (e) {
     console.error(`AEM MCP: ${e.message}`);
     process.exit(1);
   }
@@ -67,4 +81,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { usable, resolveInstances, buildArgs, npxCommand, AEM_MCP_VERSION };
+module.exports = { usable, resolveInstances, resolveAuth, buildArgs, npxCommand, AEM_MCP_VERSION };

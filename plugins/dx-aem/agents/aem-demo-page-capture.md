@@ -41,6 +41,8 @@ mcp__plugin_dx-core_playwright__browser_set_storage_state
   path: ".ai/playwright/aem-author-state.json"
 ```
 
+**SSO** (helper exits 3): there is no password to fill. Stop and report that the user must sign in first (any AEM MCP call on that instance opens the login window); do not use the fallback.
+
 **Fallback** — only if the helper is missing or a navigation still lands on `/libs/granite/core/content/login.html`: resolve creds with `eval "$(bash .ai/lib/dx-common.sh aem-instance "<local|qa>")"` → `$AEM_USER`/`$AEM_PASS` (localhost may fall back to `admin/admin`; for non-localhost, report that `AEM_INSTANCES` is not configured and stop — never hardcode credentials). Fill `#username`/`#password` via `browser_evaluate` (dispatch `input` events so Coral registers them), click `#submit-button`, then `browser_wait_for` the target page.
 
 ## Dialog screenshot (editor)

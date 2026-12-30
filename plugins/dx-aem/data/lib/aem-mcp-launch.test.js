@@ -6,7 +6,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { usable, resolveInstances, npxCommand } = require('./aem-mcp-launch.cjs');
+const { usable, resolveInstances, resolveAuth, npxCommand } = require('./aem-mcp-launch.cjs');
 
 const LAUNCHER = path.join(__dirname, 'aem-mcp-launch.cjs');
 const posix = process.platform !== 'win32';
@@ -39,7 +39,7 @@ test('resolveInstances: env wins over the userConfig value', () => {
 
 test('launcher passes the exact pinned version and env instances', { skip: !posix }, () => {
   const r = run({ AEM_INSTANCES: 'local:http://localhost:4502:admin:admin' });
-  assert.deepStrictEqual(r.argv, ['-y', 'aem-mcp-server@1.7.3', '-t', 'stdio', '-I', 'local:http://localhost:4502:admin:admin']);
+  assert.deepStrictEqual(r.argv, ['-y', 'aem-mcp-server@1.9.0', '-t', 'stdio', '-I', 'local:http://localhost:4502:admin:admin']);
 });
 
 test('launcher falls back to the userConfig value', { skip: !posix }, () => {
@@ -47,9 +47,29 @@ test('launcher falls back to the userConfig value', { skip: !posix }, () => {
   assert.deepStrictEqual(r.argv.slice(-2), ['-I', 'qa:https://qa:u:p']);
 });
 
+test('resolveAuth: default auto, env wins over the option, placeholders ignored', () => {
+  assert.strictEqual(resolveAuth({}), 'auto');
+  assert.strictEqual(resolveAuth({ CLAUDE_PLUGIN_OPTION_AEM_AUTH: '${user_config.aem_auth}' }), 'auto');
+  assert.strictEqual(resolveAuth({ CLAUDE_PLUGIN_OPTION_AEM_AUTH: 'browser' }), 'browser');
+  assert.strictEqual(resolveAuth({ AEM_AUTH: 'auto', CLAUDE_PLUGIN_OPTION_AEM_AUTH: 'browser' }), 'auto');
+  assert.strictEqual(resolveAuth({ AEM_AUTH: ' Browser ' }), 'browser');
+});
+
+test('AEM_AUTH=browser passes --auth browser', { skip: !posix }, () => {
+  const r = run({ AEM_AUTH: 'browser', AEM_INSTANCES: 'qa:https://qa.example.com' });
+  assert.deepStrictEqual(r.argv.slice(2), ['-t', 'stdio', '--auth', 'browser', '-I', 'qa:https://qa.example.com']);
+});
+
+test('unknown auth mode: exits 1 and never starts the server', { skip: !posix }, () => {
+  const r = run({ AEM_AUTH: 'sso', AEM_INSTANCES: 'qa:https://qa.example.com' });
+  assert.strictEqual(r.status, 1);
+  assert.strictEqual(r.argv, null);
+  assert.match(r.stderr, /unknown auth mode "sso"/);
+});
+
 test('nothing configured: warns and starts without -I (server defaults)', { skip: !posix }, () => {
   const r = run({ CLAUDE_PLUGIN_OPTION_AEM_INSTANCES: '${user_config.aem_instances}' });
-  assert.deepStrictEqual(r.argv, ['-y', 'aem-mcp-server@1.7.3', '-t', 'stdio']);
+  assert.deepStrictEqual(r.argv, ['-y', 'aem-mcp-server@1.9.0', '-t', 'stdio']);
   assert.match(r.stderr, /no instances configured/);
 });
 

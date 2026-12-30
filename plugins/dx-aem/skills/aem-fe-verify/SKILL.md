@@ -190,7 +190,7 @@ mcp__plugin_dx-core_playwright__browser_navigate
   url: "<author-url><page-path>.html?wcmmode=disabled"
 ```
 
-Handle AEM author login. **Preferred** (no password in context): `bash .ai/lib/aem-playwright-auth.sh author <local|qa>` → `browser_set_storage_state` with `.ai/playwright/aem-author-state.json` → navigate (already logged in). **Fallback:** if a navigation still lands on the login form, fill `#username`/`#password` via `browser_evaluate` with creds resolved from `AEM_INSTANCES` (`eval "$(bash .ai/lib/dx-common.sh aem-instance <local|qa>)"` → `$AEM_USER`/`$AEM_PASS`; localhost `admin/admin` default).
+Handle AEM author login. **Preferred** (no password in context): `bash .ai/lib/aem-playwright-auth.sh author <local|qa>` → `browser_set_storage_state` with `.ai/playwright/aem-author-state.json` → navigate (already logged in). **Fallback:** if a navigation still lands on the login form, fill `#username`/`#password` via `browser_evaluate` with creds resolved from `AEM_INSTANCES` (`eval "$(bash .ai/lib/dx-common.sh aem-instance <local|qa>)"` → `$AEM_USER`/`$AEM_PASS`; localhost `admin/admin` default). **SSO** (helper exits 3): there is no password to fill. Call an AEM MCP tool on that instance (e.g. `fetchSites`), let the user sign in in the browser window it opens, then run the helper again; do not use the fallback.
 
 **Wait for component to render:**
 Use `browser_evaluate` to find the component element in the DOM, scroll it into view. If not found, warn but continue — the full page screenshot is still useful evidence.

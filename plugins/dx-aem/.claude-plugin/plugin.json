@@ -15,8 +15,14 @@
     "aem_instances": {
       "type": "string",
       "title": "AEM instances",
-      "description": "name:host:user:pass entries joined by commas, e.g. local:http://localhost:4502:admin:admin. Optional: the AEM_INSTANCES environment variable, if set, takes precedence.",
+      "description": "name:host:user:pass entries joined by commas, e.g. local:http://localhost:4502:admin:admin. Leave out user:pass of a remote host to sign in with SSO in a browser window: qa:https://qa-author.example.com. Optional: the AEM_INSTANCES environment variable, if set, takes precedence.",
       "sensitive": true,
+      "required": false
+    },
+    "aem_auth": {
+      "type": "string",
+      "title": "AEM login mode",
+      "description": "auto (default): per instance, user and password when given, SSO for a remote host without them. browser: SSO for all instances, user and password are ignored. Optional: the AEM_AUTH environment variable, if set, takes precedence.",
       "required": false
     }
   },
