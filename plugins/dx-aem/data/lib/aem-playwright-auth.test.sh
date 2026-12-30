@@ -18,6 +18,16 @@ check "SSO entry with port" "AEM_URL=https://qa.example.com:8443 AEM_USER= AEM_P
 check "localhost without login" "AEM_URL=http://localhost:4502 AEM_USER=admin AEM_PASS=admin " "$(inst 'qa:http://localhost:4502')"
 check "localhost lookalike is remote" "AEM_URL=http://localhost.example.com AEM_USER= AEM_PASS= " "$(inst 'qa:http://localhost.example.com')"
 check "colon in password" "AEM_URL=https://h:8443 AEM_USER=u AEM_PASS=a:b " "$(inst 'qa:https://h:8443:u:a:b')"
+check "localhost, no protocol" "AEM_URL=http://localhost:4502 AEM_USER=admin AEM_PASS=admin " "$(inst 'qa:localhost:4502')"
+check "remote, no protocol" "AEM_URL=http://host.example.com:4502 AEM_USER=user AEM_PASS=pass " "$(inst 'qa:host.example.com:4502:user:pass')"
+hint() { AEM_INSTANCES="$1" bash "$COMMON" aem-instance qa ${2:-} 2>&1 >/dev/null | grep -c -- '--session-cookie'; }
+check "SSO entry: hint on stderr" 1 "$(hint 'qa:https://qa.example.com')"
+check "SSO entry, url only: no hint" 0 "$(hint 'qa:https://qa.example.com' url)"
+check "localhost: no hint" 0 "$(hint 'qa:http://localhost:4502')"
+check "user:pass: no hint" 0 "$(hint 'qa:https://qa.example.com:u:p')"
+EVAL_COPY="$LIB/../../../dx-core/evals/plan-validate-finds-gap/resources/spec/.ai/lib/dx-common.sh"
+fn() { sed -n '/^aem_instance() {/,/^}/p' "$1"; }
+check "eval fixture has the same parser" "$(fn "$COMMON")" "$(fn "$EVAL_COPY")"
 check "user without password: error" "" "$(inst 'qa:https://h:u')"
 
 mkdir -p "$TMP/bin" "$TMP/home/sessions" "$TMP/work/.ai/lib"
@@ -43,6 +53,7 @@ check "SSO entry: no token printed" 0 "$(grep -c sso-secret "$TMP/out")"
 check "SSO entry: no form login" no "$([ -e "$TMP/curl-called" ] && echo yes || echo no)"
 check "SSO entry: file is private" 600 "$(node -p '(require("fs").statSync(process.argv[1]).mode & 0o777).toString(8)' "$STATE")"
 
+session http://qa.example.com -1; auth "" "qa:qa.example.com"; check "SSO entry, no protocol: session found" 0 "$?"
 auth browser "qa:https://qa.example.com:u:p"; check "AEM_AUTH=browser wins over user:pass" "0 sso-secret" "$? $(jq -r '.cookies[0].value' "$STATE")"
 auth "" "qa:https://qa.example.com:u:p"; check "default: form login" "0 form" "$? $(jq -r '.cookies[0].value' "$STATE")"
 

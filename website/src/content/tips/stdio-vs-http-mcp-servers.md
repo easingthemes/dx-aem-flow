@@ -38,7 +38,7 @@ actionItems:
     - Worried about port conflicts? → stdio
   - |
     **stdio config example**
-    - "command": "npx", "args": ["aem-mcp-server@1.9.0", "-t", "stdio"]
+    - "command": "npx", "args": ["aem-mcp-server@1.10.0", "-t", "stdio"]
   - |
     **HTTP config example**
     - "type": "http", "url": "http://127.0.0.1:3845/mcp"

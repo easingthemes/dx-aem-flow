@@ -22,6 +22,7 @@ tools:
   - 'AEM/createPage'
   - 'AEM/addComponent'
   - 'AEM/updateComponent'
+  - 'AEM/createPageVersion'
   - 'ado/wit_work_item'
   - 'playwright/browser_tabs'
   - 'playwright/browser_set_storage_state'

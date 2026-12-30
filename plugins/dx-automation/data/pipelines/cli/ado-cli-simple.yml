@@ -156,6 +156,11 @@ steps:
       # Parse the 'qa' instance from AEM_INSTANCES using dx-common.sh.
       COMMON="$(Pipeline.Workspace)/dx-aem-flow/plugins/dx-core/data/lib/dx-common.sh"
       eval "$(bash "$COMMON" aem-instance "qa")"
+      if [ -n "$AEM_URL" ] && [ -z "$AEM_USER" ]; then
+        echo "ERROR: the 'qa' entry in AEM_INSTANCES has no user:pass. SSO needs a browser sign-in, which a pipeline cannot do." >&2
+        echo "  Fix: set it as qa:https://host:user:pass in the secret AEM_INSTANCES variable." >&2
+        exit 1
+      fi
       echo "Probing AEM QA at $AEM_URL ..."
       HTTP=$(curl -fsS -o /dev/null -w '%{http_code}' \
                   -u "$AEM_USER:$AEM_PASS" \
@@ -179,7 +184,7 @@ steps:
       # argv format work. Without this, a broken MCP launch wastes the
       # agent's first ~6 turns on ToolSearch.
       echo "Smoke-testing aem-mcp-server ..."
-      timeout 30s npx -y "aem-mcp-server@1.9.0" --help >/dev/null 2>&1 || {
+      timeout 30s npx -y "aem-mcp-server@1.10.0" --help >/dev/null 2>&1 || {
         echo "ERROR: aem-mcp-server --help failed — check npm registry" >&2
         exit 1
       }

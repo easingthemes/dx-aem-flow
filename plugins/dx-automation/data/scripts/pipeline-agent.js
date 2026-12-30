@@ -12,7 +12,8 @@
  *   ADO_MCP_DOMAINS       - comma-separated ADO MCP tool domains, default:
  *                           core,work,work-items,search,repositories,wiki
  *                           ("all" loads every domain)
- *   AEM_INSTANCES          - enables AEM MCP server (e.g. local:http://localhost:4502:admin:admin,qa:https://qa-host:user:pass)
+ *   AEM_INSTANCES          - enables AEM MCP server (e.g. local:http://localhost:4502:admin:admin,qa:https://qa-host:user:pass).
+ *                           Remote entries need user:pass: SSO cannot work in a pipeline
  *   AEM_AUTHOR_URL         - (pipeline) AEM author URL — composed into AEM_INSTANCES if AEM_INSTANCES is not set
  *   AEM_USER / AEM_PASS    - (pipeline) AEM credentials — composed into AEM_INSTANCES if AEM_INSTANCES is not set
  *   MAX_TURNS             - default: 30
@@ -86,14 +87,41 @@ if (process.env.ADO_MCP_AUTH_TOKEN) {
   };
 }
 // Build AEM_INSTANCES from individual vars (pipeline) or use pre-composed value (local dev)
-let aemInstances = process.env.AEM_INSTANCES || "";
-if (!aemInstances && process.env.AEM_AUTHOR_URL && process.env.AEM_USER) {
-  aemInstances = `qa:${process.env.AEM_AUTHOR_URL}:${process.env.AEM_USER}:${process.env.AEM_PASS || ""}`;
+// ADO passes an undefined variable as the literal "$(NAME)": treat it as not set.
+const adoVar = (name) => {
+  const v = (process.env[name] || "").trim();
+  return /^\$\(.*\)$/.test(v) ? "" : v;
+};
+let aemInstances = adoVar("AEM_INSTANCES");
+if (!aemInstances && adoVar("AEM_AUTHOR_URL") && adoVar("AEM_USER")) {
+  aemInstances = `qa:${adoVar("AEM_AUTHOR_URL")}:${adoVar("AEM_USER")}:${adoVar("AEM_PASS")}`;
+}
+// Names of the remote entries without user:pass. aem-mcp-server would open a
+// browser for SSO on those, and nobody can sign in on a build agent.
+// Entry: name:host[:port][:user:pass]; localhost without a login is admin/admin.
+function entriesWithoutLogin(instances) {
+  return instances.split(",").map((s) => s.trim()).filter(Boolean).filter((entry) => {
+    const rest = entry.slice(entry.indexOf(":") + 1);
+    const m = /^(?:https?:\/\/)?([^:/]+)[^:]*(?::\d+)?(?::([^:]+):(.+))?$/.exec(rest);
+    // A bare "http(s)" as host means the entry did not fit, e.g. user without password
+    if (m && m[2] && !/^https?$/i.test(m[1])) return false;
+    return !(m && /^(localhost|127\.[\d.]+)$/i.test(m[1]));
+  }).map((entry) => entry.split(":")[0]);
 }
 if (aemInstances) {
+  const noLogin = entriesWithoutLogin(aemInstances);
+  const forced = adoVar("AEM_AUTH").toLowerCase() === "browser";
+  if (noLogin.length || forced) {
+    process.stderr.write(
+      (forced ? "ERROR: AEM_AUTH=browser (SSO) does not work in a pipeline.\n"
+        : `ERROR: AEM instance without user:pass: ${noLogin.join(", ")}.\n`) +
+      "  SSO needs a browser sign-in, which a build agent cannot do.\n" +
+      "  Set AEM_INSTANCES as name:https://host:user:pass for every remote instance (secret pipeline variable).\n");
+    process.exit(1);
+  }
   mcpServers.AEM = {
     command: "npx",
-    args: ["-y", "aem-mcp-server@1.9.0", "-t", "stdio", "-I", aemInstances],
+    args: ["-y", "aem-mcp-server@1.10.0", "-t", "stdio", "-I", aemInstances],
   };
 }
 

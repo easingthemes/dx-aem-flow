@@ -215,7 +215,7 @@ Record per page: path, `created` (true/false), components on it.
 
 ### Configure component
 
-Only on pages this skill created, or a component this skill added. Never change authored values on a reused production page.
+Only on pages this skill created, or a component this skill added. Never change authored values on a reused production page. Before the first change on a page that already existed, call `createPageVersion` on it (backup).
 
 **With `LOCAL_SOURCE` (QA):** copy every local instance to the QA page, in the same order and container:
 - Same node name exists on QA → `updateComponent` with the local properties; missing → `addComponent` with the local `sling:resourceType`, then `updateComponent`. Recreate child nodes (multifield items) from the local subtree. Leave QA nodes that are not on local alone.

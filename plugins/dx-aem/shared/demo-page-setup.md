@@ -75,7 +75,7 @@ Some sites have duplicated country/lang segments: `/content/brand/ca/en/ca/en/..
 
 ## Demo Data Configuration
 
-**Priority: real data from existing instances.**
+**Priority: real data from existing instances.** On a page that already existed, call `createPageVersion` before the first change.
 
 1. Find a page with an authored instance of the component
 2. `getNodeContent` (depth 5) on that instance to extract properties

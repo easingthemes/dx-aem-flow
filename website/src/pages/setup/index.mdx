@@ -167,7 +167,8 @@ export AEM_INSTANCES="local:http://localhost:4502:admin:admin"
     <li>It needs Chrome or Edge on your machine. If the first call asks you to sign in, finish the login and try again.</li>
     <li>The session is saved in <code>{"~/.aem-mcp/"}</code>, and the browser skills (<code>/aem-qa</code>, <code>/aem-fe-verify</code>, <code>/aem-demo-page</code>) reuse it. Treat that folder like a password.</li>
     <li><code>AEM_AUTH=browser</code> forces SSO for all instances.</li>
-    <li>Pipelines must keep user and password: nobody can sign in there.</li>
+    <li>Scripts can reuse the session: <code>npx -y aem-mcp-server@1.10.0 -H https://qa-author.example.com --session-cookie</code> prints the cookie. Writes also need the CSRF token from <code>/libs/granite/csrf/token.json</code>.</li>
+    <li>Pipelines must keep user and password: nobody can sign in there. A remote instance without them stops the pipeline with an error.</li>
   </ul>
 
   <h3 class="text-lg font-semibold text-brand-900 mb-3 mt-6">Run these commands in order:</h3>

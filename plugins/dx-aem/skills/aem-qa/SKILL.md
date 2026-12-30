@@ -110,7 +110,7 @@ mcp__plugin_dx-core_playwright__browser_navigate
   url: "<author-url>/crx/de"
 ```
 
-Handle AEM login. **Preferred:** `bash .ai/lib/aem-playwright-auth.sh author <local|qa>` then `mcp__plugin_dx-core_playwright__browser_set_storage_state` with `.ai/playwright/aem-author-state.json`, then navigate (no password in context). **Fallback:** if a navigation lands on the login form, fill credentials resolved from `AEM_INSTANCES` (localhost `admin/admin` default). **SSO** (helper exits 3): there is no password to fill. Call an AEM MCP tool on that instance (e.g. `fetchSites`), let the user sign in in the browser window it opens, then run the helper again; do not use the fallback.
+Handle AEM login. **Preferred:** `bash .ai/lib/aem-playwright-auth.sh author <local|qa>` then `mcp__plugin_dx-core_playwright__browser_set_storage_state` with `.ai/playwright/aem-author-state.json`, then navigate (no password in context). **Fallback:** if a navigation lands on the login form, fill credentials resolved from `AEM_INSTANCES` (localhost `admin/admin` default). **SSO** (helper exits 3): there is no password to fill. Call an AEM MCP tool on that instance (e.g. `fetchSites`), let the user sign in in the browser window it opens, then run the helper again; do not use the fallback. For a script against such an instance see `../../shared/aem-mcp-tools.md`.
 
 ### AEM reachable?
 
