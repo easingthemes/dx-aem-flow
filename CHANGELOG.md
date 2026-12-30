@@ -1,3 +1,10 @@
+## [6.13.1](https://github.com/easingthemes/dx-aem-flow/compare/v6.13.0...v6.13.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **dx-aem:** document SSO login on the website, README and privacy page ([#326](https://github.com/easingthemes/dx-aem-flow/issues/326)) ([b9ac7de](https://github.com/easingthemes/dx-aem-flow/commit/b9ac7de1f2044010b1fd7663a0012a71d5f2e286))
+
 # [6.13.0](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.11...v6.13.0) (2026-12-30)
 
 
