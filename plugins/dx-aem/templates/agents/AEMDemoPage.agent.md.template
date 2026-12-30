@@ -62,7 +62,7 @@ Follow the `aem-demo-page` skill (`skills/aem-demo-page/SKILL.md` in the dx-aem 
 6. **Local source (QA)** — read-only on `instance: "local"`: the local page from `demo-page.md`, else `<aem.demo-parent-path>/<spec-slug>`. If it has the component, take all its instances (variants) as the source.
 7. **Page** — with a local source: same path on QA if it is under `aem.demo-parent-path`, else `<aem.demo-parent-path>/<spec-slug>`; create if missing. Without: reuse the best existing page with the component; create under `aem.demo-parent-path` only for a new component.
 8. **Configure** — local source → copy every instance (properties + child nodes) to QA, note references missing on QA. Otherwise real authored values first; mock only new fields with no data. Never change a reused production page.
-9. **Screenshots** — authenticate with `bash .ai/lib/aem-playwright-auth.sh author <local|qa>` and load the storage state; dialog via the Granite editor API (only when changed), preview at `<author><page>.html?wcmmode=disabled`. Save to `demo/<local|qa>/`.
+9. **Screenshots** — authenticate with `bash .ai/lib/aem-playwright-auth.sh author <local|qa>` and load the storage state (exit 3 = SSO instance: ask the user to sign in through any AEM MCP call on it, then run it again); dialog via the Granite editor API (only when changed), preview at `<author><page>.html?wcmmode=disabled`. Save to `demo/<local|qa>/`.
 10. **Upload (QA)** — `bash .ai/lib/upload-attachment.sh --org … --project … --id <id> --file … --name <id>-<file>`.
 11. **Write `demo/demo-page.md`** — replace only this environment's block.
 

@@ -138,6 +138,38 @@ export AEM_INSTANCES="local:http://localhost:4502:admin:admin"
     These env vars work in both Claude Code and Copilot CLI.
   </HighlightBox>
 
+  <h3 class="text-lg font-semibold text-brand-900 mb-3 mt-6">AEM login: user/password or SSO</h3>
+  <p class="text-sm text-gray-600 mb-3">Each <code>AEM_INSTANCES</code> entry has its own login, so you can mix them, for example local with a password and QA with SSO.</p>
+  <table class="w-full text-sm border-collapse bg-white rounded overflow-hidden">
+    <thead>
+      <tr class="bg-brand-100">
+        <th class="text-left p-3 font-semibold">Entry</th>
+        <th class="text-left p-3 font-semibold">Login</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="border-t border-gray-200">
+        <td class="p-3"><code>qa:https://qa-author.example.com:USER:PASS</code></td>
+        <td class="p-3">User and password</td>
+      </tr>
+      <tr class="border-t border-gray-200">
+        <td class="p-3"><code>qa:https://qa-author.example.com</code></td>
+        <td class="p-3">SSO: a browser window opens on the first AEM call, you sign in as usual</td>
+      </tr>
+      <tr class="border-t border-gray-200">
+        <td class="p-3"><code>local:http://localhost:4502</code></td>
+        <td class="p-3"><code>admin/admin</code></td>
+      </tr>
+    </tbody>
+  </table>
+  <ul class="text-sm text-gray-600 mt-3 list-disc pl-5">
+    <li>SSO is for AEM Managed Services, on-prem with SAML or IMS login, and AEM as a Cloud Service. Calls run with your own AEM permissions.</li>
+    <li>It needs Chrome or Edge on your machine. If the first call asks you to sign in, finish the login and try again.</li>
+    <li>The session is saved in <code>{"~/.aem-mcp/"}</code>, and the browser skills (<code>/aem-qa</code>, <code>/aem-fe-verify</code>, <code>/aem-demo-page</code>) reuse it. Treat that folder like a password.</li>
+    <li><code>AEM_AUTH=browser</code> forces SSO for all instances.</li>
+    <li>Pipelines must keep user and password: nobody can sign in there.</li>
+  </ul>
+
   <h3 class="text-lg font-semibold text-brand-900 mb-3 mt-6">Run these commands in order:</h3>
 
   <div class="grid md:grid-cols-2 gap-4">
