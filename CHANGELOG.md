@@ -1,3 +1,10 @@
+# [6.14.0](https://github.com/easingthemes/dx-aem-flow/compare/v6.13.1...v6.14.0) (2026-12-30)
+
+
+### Features
+
+* **dx-aem:** update aem-mcp-server to 1.10.0, guide for its new tools and SSO in scripts ([#327](https://github.com/easingthemes/dx-aem-flow/issues/327)) ([05df67e](https://github.com/easingthemes/dx-aem-flow/commit/05df67ef959ef3945af5e554dc7e93e688ba9158))
+
 ## [6.13.1](https://github.com/easingthemes/dx-aem-flow/compare/v6.13.0...v6.13.1) (2026-12-30)
 
 
