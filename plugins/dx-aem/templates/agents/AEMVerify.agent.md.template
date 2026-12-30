@@ -56,7 +56,7 @@ Otherwise, find a page with the component using AEM search.
 
 ### 2. Navigate and handle login
 
-Navigate Chrome to the target page. Check for AEM login redirect — if redirected, authenticate with the AEM **form login** credentials resolved from `AEM_INSTANCES` (`eval "$(bash .ai/lib/dx-common.sh aem-instance <local|qa>)"` → `$AEM_USER`/`$AEM_PASS`; falls back to `admin/admin` for localhost only), then wait for page load.
+Navigate Chrome to the target page. Check for AEM login redirect — if redirected, authenticate with the AEM **form login** credentials resolved from `AEM_INSTANCES` (`eval "$(bash .ai/lib/dx-common.sh aem-instance <local|qa>)"` → `$AEM_USER`/`$AEM_PASS`; falls back to `admin/admin` for localhost only), then wait for page load. If `$AEM_USER` is empty the instance uses SSO: run `bash .ai/lib/aem-playwright-auth.sh author <local|qa>` and load `.ai/playwright/aem-author-state.json` instead; if it exits 3, ask the user to sign in through any AEM MCP call first.
 
 ### 3. Follow reproduction steps
 

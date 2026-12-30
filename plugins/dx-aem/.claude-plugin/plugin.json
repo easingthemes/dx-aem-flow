@@ -18,6 +18,12 @@
       "description": "name:host:user:pass entries joined by commas, e.g. local:http://localhost:4502:admin:admin. Optional: the AEM_INSTANCES environment variable, if set, takes precedence.",
       "sensitive": true,
       "required": false
+    },
+    "aem_auth": {
+      "type": "string",
+      "title": "AEM login mode",
+      "description": "auto (default): user and password from AEM instances. browser: sign in with your own SSO in a browser window, for all instances; user:pass can then be left out. Optional: the AEM_AUTH environment variable, if set, takes precedence.",
+      "required": false
     }
   },
   "keywords": ["claude-code", "claude-plugin", "agent-skills", "copilot-cli", "cursor", "codex", "aem", "adobe", "adobe-experience-manager", "component", "dialog", "verification", "qa", "seed-data", "multi-platform", "mcp", "skill-marketplace", "aem-qa", "figma", "accessibility", "playwright"],

@@ -213,6 +213,7 @@ require_dir() {
 # Usage: aem_instance <name> [field]
 #   field omitted  -> prints three eval-able lines: AEM_URL=... / AEM_USER=... / AEM_PASS=...
 #   field=url|user|pass -> prints just that value
+# An SSO entry has no login (name:https://host[:port]): user and pass come back empty.
 # Exit codes: 0 = found, 1 = AEM_INSTANCES unset or instance not found
 aem_instance() {
   local name="${1:-qa}" field="${2:-}"
@@ -230,6 +231,9 @@ aem_instance() {
     userpass="${rest%:*}"     # url:user
     user="${userpass##*:}"    # after last colon of url:user
     url="${userpass%:*}"      # url (may contain colons)
+    if [[ "$rest" =~ ^(https?://)?[^:/]+(:[0-9]+)?/*$ ]]; then
+      url="$rest" user="" pass=""   # SSO entry: no user:pass
+    fi
     case "$field" in
       url)  echo "$url" ;;
       user) echo "$user" ;;

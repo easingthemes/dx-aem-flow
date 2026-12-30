@@ -100,6 +100,8 @@ mcp__plugin_dx-core_playwright__browser_set_storage_state
 ```
 Then navigate — already logged in.
 
+**SSO** (helper exits 3): there is no password to fill. Call an AEM MCP tool on that instance (e.g. `fetchSites`), let the user sign in in the browser window it opens, then run the helper again; do not use the fallback.
+
 **Fallback** — if no helper, or a navigation still lands on `/libs/granite/core/content/login.html`, fill credentials resolved from `AEM_INSTANCES` (`bash .ai/lib/dx-common.sh aem-instance <local|qa>` → `$AEM_USER`/`$AEM_PASS`; falls back to `admin`/`admin` for localhost only). Substitute the real values into the script:
 
 ```js

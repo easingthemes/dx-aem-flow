@@ -31,6 +31,7 @@ Skills never print a credential. Check **presence** only — `[ -n "${VAR_NAME:-
 | Variable | Purpose | Used By |
 |----------|---------|---------|
 | `AEM_INSTANCES` | AEM MCP multi-instance config — also the single source for the **AEM author form login** in browser agents (resolve via `bash .ai/lib/dx-common.sh aem-instance <name>`). Format: `name:host:user:pass` comma-separated. Example: `local:http://localhost:4502:admin:admin,qa:https://qa-author.example.com:user:pass` | AEM MCP `.mcp.json` (stdio transport); Playwright agents (form login) |
+| `AEM_AUTH` | How to log in to AEM. `auto` (default): user/pass from `AEM_INSTANCES`. `browser`: each user signs in with their own SSO in a browser window on the first AEM MCP call; `user:pass` can be left out (`qa:https://qa-author.example.com`). Applies to **all** instances, they cannot be mixed. Needs Chrome or Edge on the user's machine, so not for pipelines. Claude Code alternative: the dx-aem `aem_auth` option (env var wins; helper scripts read only the env var, but treat an entry without `user:pass` as SSO). The session is saved in `~/.aem-mcp/sessions/`. | AEM MCP launcher, `aem-playwright-auth.sh` |
 
 ### Automation (dx-automation) — Pipeline Only
 
