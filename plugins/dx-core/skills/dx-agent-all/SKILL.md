@@ -528,8 +528,8 @@ bash .ai/lib/ensure-feature-branch.sh .ai/specs/<id>-<slug>
 ```
 
 The script:
-- No-ops if already on a `feature/*` or `bugfix/*` branch whose name contains this ticket's id
-- Switches to (or creates) `feature/<id>-<slug>` from a protected branch, any other branch, or another ticket's feature/bugfix branch — except in a linked worktree
+- No-ops if already on this ticket's branch (`feature/<id>-…`, `bugfix/<id>-…` or `bugfix/<id>`)
+- Otherwise switches to or creates `feature/<id>-<slug>` — except in a linked worktree; when leaving another ticket's branch, a new branch starts from `origin/<scm.base-branch>`
 - In a linked worktree (`git rev-parse --git-dir` ≠ `--git-common-dir`) on any branch that is not this ticket's: checks nothing out and exits **3**, printing the current and expected branch. STOP (run record `blocked`, `--next` the message's advice) — the worktree belongs to another ticket
 - Saves the branch name to `.ai/specs/<id>-<slug>/.branch` for downstream skills
 
