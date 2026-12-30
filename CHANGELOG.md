@@ -1,3 +1,10 @@
+# [6.13.0](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.11...v6.13.0) (2026-12-30)
+
+
+### Features
+
+* **dx-aem:** update aem-mcp-server to 1.9.0, add SSO login per instance ([#325](https://github.com/easingthemes/dx-aem-flow/issues/325)) ([3392a36](https://github.com/easingthemes/dx-aem-flow/commit/3392a36540d7a29dca76e9028689dc371629ee0a))
+
 ## [6.12.11](https://github.com/easingthemes/dx-aem-flow/compare/v6.12.10...v6.12.11) (2026-12-22)
 
 
