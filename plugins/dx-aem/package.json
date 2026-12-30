@@ -3,6 +3,6 @@
   "private": true,
   "description": "Records the exact MCP server package data/lib/aem-mcp-launch.cjs starts with npx, and its resolved dependencies in package-lock.json. Not installed by the plugin; keep the version in sync with the launcher.",
   "dependencies": {
-    "aem-mcp-server": "1.9.0"
+    "aem-mcp-server": "1.10.0"
   }
 }

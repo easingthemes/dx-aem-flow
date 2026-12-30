@@ -90,6 +90,8 @@ fulltext: {component_name}
 limit: {limit-per-path or 5}
 ```
 
+The limit is on purpose: when `hasMore` is true, report the number as "at least N" (`total` has the full count).
+
 ### Search Experience Fragments
 
 If `always-search-xf` is true (default), also search XF for each market:

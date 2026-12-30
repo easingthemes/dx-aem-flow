@@ -193,10 +193,8 @@ fi
 
 # --- aem-mcp-server pin: the launcher holds the version; every other copy must name the same exact version ---
 echo "Checking aem-mcp-server pin..."
-AEM_PINS=$(grep -rhoE 'aem-mcp-server@[^"` )]+' \
-  "$REPO_ROOT/plugins/dx-aem/.mcp.json" \
-  "$REPO_ROOT/plugins/dx-automation/data/pipelines" \
-  "$REPO_ROOT/plugins/dx-automation/data/scripts/pipeline-agent.js" 2>/dev/null | sort -u || true)
+AEM_PINS=$(grep -rhoE 'aem-mcp-server@[^"'"'"'` )<$]+' --exclude-dir=node_modules \
+  "$REPO_ROOT/plugins" "$REPO_ROOT/website/src" 2>/dev/null | sort -u || true)
 LAUNCH_VER=$(grep -oE "AEM_MCP_VERSION = '[0-9]+\.[0-9]+\.[0-9]+'" "$REPO_ROOT/plugins/dx-aem/data/lib/aem-mcp-launch.cjs" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || true)
 PIN_COUNT=$(printf '%s\n' "$AEM_PINS" | grep -c . || true)
 if [ -z "$LAUNCH_VER" ]; then

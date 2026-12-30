@@ -641,7 +641,13 @@ For each item in `work-plan.authoring[]`:
    `"value drifted: expected <before>, got <actual>"` when `actual` is neither
    `before` nor `after`.
 
-2. Apply the write:
+2. Before the first write on a page, back it up (page path = `<jcr-path>` up to
+   `/jcr:content`). If it fails, note it in `report.md` and continue: the rollback
+   uses `authoring-diff.json`, not the version.
+   ```
+   mcp__plugin_dx-aem_AEM__createPageVersion with pagePath=<page-path>, comment="before <ticket-id>"
+   ```
+   Then apply the write:
    ```
    mcp__plugin_dx-aem_AEM__updateComponent with path=<jcr-path>, properties={<property>: <after>}
    ```

@@ -206,16 +206,16 @@ require_dir() {
 # value the AEM MCP server reads. Format (comma-separated entries):
 #   name:url:user:pass        e.g. local:http://localhost:4502:admin:admin,qa:https://qa-author.example.com:user:pass
 # The URL contains colons (scheme + port), so we anchor: name = before the
-# FIRST colon, pass = after the LAST colon, user = the field before pass, and
-# url = everything in between. (A literal ':' in a password is unsupported —
-# same limitation as the AEM MCP server's own parser.)
+# FIRST colon, then the host with its optional numeric port, then user, and
+# pass = everything after it.
 #
 # Usage: aem_instance <name> [field]
 #   field omitted  -> prints three eval-able lines: AEM_URL=... / AEM_USER=... / AEM_PASS=...
 #   field=url|user|pass -> prints just that value
 # Entry: name:host[:port][:user:pass], same rules as aem-mcp-server >= 1.9.0. Without
-# user:pass, localhost means admin/admin and any other host means SSO (user and
-# pass come back empty). The password may contain ":".
+# a protocol, http:// is added. Without user:pass, localhost means admin/admin and
+# any other host means SSO: user and pass come back empty and a hint goes to stderr.
+# The password may contain ":".
 # Exit codes: 0 = found, 1 = AEM_INSTANCES unset, instance not found or malformed
 aem_instance() {
   local name="${1:-qa}" field="${2:-}"
@@ -237,8 +237,13 @@ aem_instance() {
     fi
     [[ "$rest" =~ $re ]]   # the check above reset BASH_REMATCH
     url="${BASH_REMATCH[1]}" user="${BASH_REMATCH[5]}" pass="${BASH_REMATCH[6]}"
-    if [ -z "$user" ] && [[ "$url" =~ ^(https?://)?(localhost|127\.[0-9.]+)(:[0-9]+)?/*$ ]]; then
-      user="admin" pass="admin"
+    [[ "$url" == http://* || "$url" == https://* ]] || url="http://$url"
+    if [ -z "$user" ]; then
+      if [[ "$url" =~ ^https?://(localhost|127\.[0-9.]+)(:[0-9]+)?/*$ ]]; then
+        user="admin" pass="admin"
+      elif [ "$field" != "url" ]; then
+        echo "NOTE: '$name' is an SSO instance (no user:pass). Use the AEM MCP tools; a script gets the session cookie with: npx -y aem-mcp-server@1.10.0 -H $url --session-cookie" >&2
+      fi
     fi
     case "$field" in
       url)  echo "$url" ;;

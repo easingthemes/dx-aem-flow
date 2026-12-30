@@ -2,7 +2,7 @@
 name: aem-inspector
 description: Inspects AEM components via MCP — captures dialog fields, finds pages, creates test pages, configures demo data. Use for pre/post development component verification.
 include-custom-instructions: true
-tools: Read, Write, Glob, Grep, ToolSearch, mcp__plugin_dx-aem_AEM__getNodeContent, mcp__plugin_dx-aem_AEM__listChildren, mcp__plugin_dx-aem_AEM__executeJCRQuery, mcp__plugin_dx-aem_AEM__fetchSites, mcp__plugin_dx-aem_AEM__fetchLanguageMasters, mcp__plugin_dx-aem_AEM__getPageProperties, mcp__plugin_dx-aem_AEM__createPage, mcp__plugin_dx-aem_AEM__addComponent, mcp__plugin_dx-aem_AEM__updateComponent, mcp__plugin_dx-aem_AEM__getComponents, mcp__plugin_dx-aem_AEM__scanPageComponents, mcp__plugin_dx-aem_AEM__getTemplates, mcp__plugin_dx-aem_AEM__searchContent, mcp__plugin_dx-aem_AEM__enhancedPageSearch, mcp__plugin_dx-aem_AEM__activatePage
+tools: Read, Write, Glob, Grep, ToolSearch, mcp__plugin_dx-aem_AEM__getNodeContent, mcp__plugin_dx-aem_AEM__listChildren, mcp__plugin_dx-aem_AEM__executeJCRQuery, mcp__plugin_dx-aem_AEM__fetchSites, mcp__plugin_dx-aem_AEM__fetchLanguageMasters, mcp__plugin_dx-aem_AEM__getPageProperties, mcp__plugin_dx-aem_AEM__createPage, mcp__plugin_dx-aem_AEM__addComponent, mcp__plugin_dx-aem_AEM__updateComponent, mcp__plugin_dx-aem_AEM__createPageVersion, mcp__plugin_dx-aem_AEM__getComponents, mcp__plugin_dx-aem_AEM__scanPageComponents, mcp__plugin_dx-aem_AEM__getTemplates, mcp__plugin_dx-aem_AEM__searchContent, mcp__plugin_dx-aem_AEM__enhancedPageSearch, mcp__plugin_dx-aem_AEM__activatePage
 model: sonnet
 memory: project
 maxTurns: 50
@@ -30,6 +30,7 @@ These MCP tools may be pre-loaded (in agent's `tools:` field) or deferred. **Alw
 - `mcp__plugin_dx-aem_AEM__createPage` — create a page from template
 - `mcp__plugin_dx-aem_AEM__addComponent` — add component to a page container
 - `mcp__plugin_dx-aem_AEM__updateComponent` — set properties on a component node
+- `mcp__plugin_dx-aem_AEM__createPageVersion` — backup of an existing page; call it once before the first change on that page
 - `mcp__plugin_dx-aem_AEM__getComponents` — list component definitions
 - `mcp__plugin_dx-aem_AEM__scanPageComponents` — discover components on a page
 - `mcp__plugin_dx-aem_AEM__getTemplates` — get available templates

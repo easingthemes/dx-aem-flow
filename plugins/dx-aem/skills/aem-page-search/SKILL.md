@@ -46,6 +46,8 @@ limit: 20
 ```
 Derive the XF path from the content path pattern.
 
+If a response has `hasMore: true`, repeat it with `offset` = `nextOffset` until all hits are read (more in `../../shared/aem-mcp-tools.md`).
+
 ### If initial search returns 0 results
 
 Try multiple strategies before concluding 0 pages:
